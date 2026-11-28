@@ -62,5 +62,9 @@ describe('Screen RouteGuard', () => {
 
   it('goes back to the quiz from a page of a mode that was switched off', () => {
     expect(target(open('games'))).toBe('/screen/' + pathsScreen.connect);
+    // also while a game is there: the mode's page doesn't stay open
+    dataAvailable = true;
+    expect(target(open('games'))).toBe('/screen/' + pathsScreen.main);
+    expect(target(open('games/results'))).toBe('/screen/' + pathsScreen.main);
   });
 });

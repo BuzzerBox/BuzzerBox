@@ -28,8 +28,8 @@ export class RouteGuard  {
       case pathsScreen.connect:
         return this.handleConnectRoute();
       default:
-        // e.g. a page of a mode that was switched off
-        return this.handleMainRoute();
+        // e.g. a page of a mode that was switched off: the quiz's page instead
+        return this.game.dataAvailable() ? this.redirect(pathsScreen.main) : this.redirectToConnect();
     }
   }
 
