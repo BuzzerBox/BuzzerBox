@@ -5,6 +5,8 @@ import { defaultsDeep } from 'lodash';
 
 export class ConfigService {
 	private static instance: ConfigService;
+	// startServer({wirelessBuzzers: false}): the wireless buzzers' services stay off, whatever the config says
+	private static areWirelessBuzzersOff = false;
 
 	private constructor() {
 		// hide public constructor
@@ -21,11 +23,16 @@ export class ConfigService {
 	 * Get the config dependent on the running mode
 	 */
 	public static getConfig(): typeof config {
-		if (this.getInstance().isDevMode()) {
-			return defaultsDeep(configDev, config);
-		} else {
-			return config;
-		}
+		const merged: typeof config = this.getInstance().isDevMode() ? defaultsDeep(configDev, config) : config;
+		return this.areWirelessBuzzersOff ? {...merged, udpBuzzer: {...merged.udpBuzzer, enabled: false}} : merged;
+	}
+
+	/**
+	 * Keeps the wireless buzzers off (udpBuzzer.enabled false): no UDP socket and no looking for buzzers on USB. Called
+	 * by startServer() before the services start.
+	 */
+	public static turnOffWirelessBuzzers(): void {
+		this.areWirelessBuzzersOff = true;
 	}
 
 	/**

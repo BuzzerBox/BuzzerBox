@@ -127,3 +127,22 @@
     name: buzzerbox-server.service
     enabled: true
     daemon_reload: "{{ not ansible_facts.is_chroot }}"
+
+# A release built with other extensions (BUZZERBOX_EXTRA_PAYLOAD of image/build.sh) brings their hooks, which an update
+# runs through post-install.sh. A fresh box runs them here, once, with the same environment. BUZZERBOX_OFFLINE=1 tells
+# them that systemd isn't running (the image is built in a chroot): they enable their services and don't start them.
+# Unlike in an update, a hook that fails stops the build.
+- name: Run the extensions' install hooks
+  when: not current_release.stat.exists
+  ansible.builtin.shell: |
+    set -euo pipefail
+    for hook in "{{ buzzerbox_install_dir }}/current/hooks/post-install.d/"*.sh; do
+      [ -f "${hook}" ] || continue
+      echo "running $(basename "${hook}")"
+      INSTALL_DIR="{{ buzzerbox_install_dir }}" PREVIOUS_VERSION="" BUZZERBOX_OFFLINE="{{ '1' if ansible_facts.is_chroot else '' }}" \
+        SYSTEMD_OFFLINE="{{ '1' if ansible_facts.is_chroot else '0' }}" bash "${hook}"
+    done
+  args:
+    executable: /bin/bash
+  register: extension_hooks
+  changed_when: extension_hooks.stdout | length > 0

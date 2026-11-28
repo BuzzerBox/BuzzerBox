@@ -48,6 +48,11 @@ installed packages. Options:
     - ssh-ed25519 AAAA... you@laptop
   ```
 
+A build with other extensions sets `BUZZERBOX_EXTRA_PAYLOAD` and `BUZZERBOX_VERSION_SUFFIX` as for an update bundle;
+the image then has the extensions' files in its release and has run their install hooks, and `BUZZERBOX_IMAGE_NAME`
+may name it (see
+[extensions](../docs/extensions.md#builds-with-other-extensions)).
+
 If `install/.assets/update-public-key.pem` exists, it goes into the image. Without it, the box can't install updates
 (see [operations](../docs/operations.md#signing)).
 
@@ -75,6 +80,7 @@ skip the OS customisation, the box ignores it), balenaEtcher or
 The boot partition (`bootfs`, which any computer can read) holds `buzzerbox.txt`:
 
 ```
+MODES=buzzer
 WIFI_SSID=BuzzerBoxNetwork
 WIFI_PASSPHRASE=12TheBuzzerBox_IncredibleNetwork34
 WIFI_COUNTRY_CODE=DE
@@ -133,6 +139,11 @@ The display always stays the master (`client/src/app/helper/kiosk.helper.ts`, fo
 the screen and the dev board, links open no new window, and a long press opens no context menu and selects no text. Chromium's policies (`/etc/chromium/policies/managed/buzzerbox-kiosk.json`)
 also turn off the developer tools, file and print dialogs, other profiles and Chromium's own pages in both kiosk
 browsers.
+
+`MODES` says what the box runs: `buzzer` for the quiz with its buzzers, and the modes of the extensions a build brings
+(`box_modes` in `group_vars/all.yml` is the default). The box starts in the first one. The script writes it to
+`/etc/buzzerbox/box.conf`, where the game server and the extensions' services read it when they start (see
+[extensions](../docs/extensions.md#modes-of-the-box)).
 
 `ANALOG_BUZZERS=no` is for a box without buzzer ports, like the compact one with a touch display. The game server then
 lists none of the box's buzzers and leaves the serial port alone, and the master offers only the wireless buzzers. The

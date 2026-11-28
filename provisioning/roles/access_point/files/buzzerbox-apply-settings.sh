@@ -86,6 +86,7 @@ isValid() {
   # count bytes, not characters
   local LC_ALL=C
   case "${key}" in
+    MODES) [[ "${value}" =~ ^[A-Za-z0-9-]+([[:space:]]*,[[:space:]]*[A-Za-z0-9-]+)*$ ]] ;;
     WIFI_SSID) [ "${#value}" -ge 1 ] && [ "${#value}" -le 32 ] ;;
     WIFI_PASSPHRASE) [[ "${value}" =~ ^[[:print:]]{8,63}$ ]] ;;
     WIFI_COUNTRY_CODE) [[ "${value}" =~ ^[A-Za-z]{2}$ ]] ;;
@@ -205,7 +206,18 @@ chgrp dialout "${WIRELESS_BUZZERS_FILE}"
 # The game server's settings of this box (BoxSettingsService), which it reads when it starts. Defaults from before
 # ANALOG_BUZZERS don't have it: such a box has its analog buzzers, as before.
 ANALOG_BUZZERS="${settings[ANALOG_BUZZERS]:-yes}"
-printf 'ANALOG_BUZZERS=%s\n' "${ANALOG_BUZZERS,,}" | writeIfChanged "${BOX_SETTINGS_FILE}" 644 || true
+# MODES: which of the quiz ("buzzer") and the extensions' modes the box runs, the first one at the start; the game
+# server and the extensions' services read it from here. Defaults from before it don't have it: such a box runs every
+# mode of its build, as before.
+MODES="${settings[MODES]:-}"
+MODES="${MODES,,}"
+MODES="${MODES//[[:space:]]/}"
+{
+  printf 'ANALOG_BUZZERS=%s\n' "${ANALOG_BUZZERS,,}"
+  if [ -n "${MODES}" ]; then
+    printf 'MODES=%s\n' "${MODES}"
+  fi
+} | writeIfChanged "${BOX_SETTINGS_FILE}" 644 || true
 
 # The box itself needs the hostnames too: the master stores media as full URLs on the host it was opened under (e.g.
 # http://buzzer.box:4202/media/...), and the kiosk loads them. The box doesn't ask that dnsmasq, so they go into

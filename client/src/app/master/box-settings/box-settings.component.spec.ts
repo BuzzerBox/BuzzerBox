@@ -51,8 +51,9 @@ describe('BoxSettingsComponent', () => {
     settings = new ReplaySubject(1);
     responses = new Subject();
     game = jasmine.createSpyObj<GameService>('GameService', ['observeBoxSettings', 'observeBoxSettingsResponses',
-      'requestBoxSettings', 'saveBoxSettings', 'restartBox', 'addSshKey', 'removeSshKey']);
+      'requestBoxSettings', 'saveBoxSettings', 'restartBox', 'addSshKey', 'removeSshKey', 'isQuizEnabled']);
     game.observeBoxSettings.and.returnValue(settings);
+    game.isQuizEnabled.and.returnValue(true);
     game.observeBoxSettingsResponses.and.returnValue(responses);
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
     await TestBed.configureTestingModule({
@@ -83,6 +84,17 @@ describe('BoxSettingsComponent', () => {
     expect(text()).toContain('„99“ in der Datei ist ungültig');
     expect(text()).toContain('EDIT_IN_MASTER=true');
     expect(buttons().some(b => b.includes('Bearbeiten'))).toBeFalse();
+  });
+
+  it('shows the updates only on a box without the quiz, which has no home page with them', () => {
+    const updateCard = () => (fixture.nativeElement as HTMLElement).querySelector('app-update-card');
+    fixture.detectChanges();
+    settings.next(makeInfo(false));
+    fixture.detectChanges();
+    expect(updateCard()).toBeNull();
+    game.isQuizEnabled.and.returnValue(false);
+    fixture.detectChanges();
+    expect(updateCard()).not.toBeNull();
   });
 
   it('saves only the changed settings when the file allows editing', () => {

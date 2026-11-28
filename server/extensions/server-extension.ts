@@ -79,4 +79,10 @@ export interface IExtensionHost {
      * switches it; an extension only finds out which one is on.
      */
     getActiveExtension(): string | null;
+
+    /**
+     * Whether the box runs that mode (MODES of buzzerbox.txt, see ModesHelper): ModesHelper.QUIZ ("buzzer") for the
+     * quiz with its buzzers, or an extension's ID. True for every mode on a box that doesn't say.
+     */
+    isModeEnabled(mode: string): boolean;
 }

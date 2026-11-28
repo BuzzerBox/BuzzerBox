@@ -12,7 +12,8 @@ can read.
 
 The gear icon at the top of the game master's home page opens the page **BuzzerBox settings** (Einstellungen der
 BuzzerBox). It shows the settings, the box's hardware (model, memory, storage, temperature, software version) and who can
-log in over SSH. It is only there while no game is set up.
+log in over SSH. It is only there while no game is set up. A box that doesn't run the quiz has no home page: the
+page is reached from the mode it runs, and then also has the updates.
 
 By default the page only shows the settings. To change them there, the file has to allow it once: add the line
 `EDIT_IN_MASTER=true` to `buzzerbox.txt` on the memory card (see below). Whoever can take out the card decides, so
@@ -44,6 +45,7 @@ Without `EDIT_IN_MASTER=true`, or to change that line itself:
 
    | Line | What it is | Allowed |
    |---|---|---|
+   | `MODES` | What the box runs: `buzzer` for the quiz, and other modes its software brings. The box starts in the first one | names separated by commas, e.g. `buzzer` |
    | `WIFI_SSID` | The name of the box's WiFi | up to 32 characters |
    | `WIFI_PASSPHRASE` | Its password | 8 to 63 characters |
    | `WIFI_COUNTRY_CODE` | The country the box is used in, e.g. `DE`, `AT`, `CH`, `GB`, `US` | two letters |

@@ -241,6 +241,7 @@
       "confirm": "Discard"
     },
     "groups": {
+      "modes": "Modes",
       "wifi": "WiFi",
       "buzzers": "Buzzers",
       "network": "Network",
@@ -248,6 +249,10 @@
       "hardware": "Hardware"
     },
     "fields": {
+      "MODES": {
+        "label": "Modes",
+        "hint": "buzzer for the quiz, and the modes of extensions, separated by commas. The box starts in the first one."
+      },
       "WIFI_SSID": {
         "label": "WiFi name",
         "hint": "1 to 32 characters"

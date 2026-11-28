@@ -6,6 +6,7 @@ import {
     EGameStates,
     EGradeResults,
     GameStateHelper,
+    ModesHelper,
     EMediaStates,
     MediaHelper,
     EPacketTypes,
@@ -105,6 +106,11 @@ export class GameService {
     private readonly startedExtensionIds = new Set<string>();
     // the extension whose mode is on, which the master and the screens follow, or null for the quiz
     private activeExtensionId: string | null = null;
+    // MODES of buzzerbox.txt, see startExtensions(); undefined: every mode of the build
+    private configuredModes: string[] | undefined;
+    // the modes the box runs (ModesHelper.QUIZ for the quiz, extension IDs), in their order; undefined: every mode of
+    // the build, of which the server doesn't know which extensions have one, so it takes any that started
+    private modes: string[] | undefined;
 
     private constructor() {
         if (!this.validateConfig()) {
@@ -163,7 +169,12 @@ export class GameService {
     /**
      * Starts the extensions, see IServerExtension. One that fails to start is left out; the game runs without it.
      */
-    public startExtensions(extensions: IServerExtension[]): void {
+    /**
+     * Starts the extensions, see IServerExtension. One that fails to start is left out; the game runs without it. Then
+     * the box starts in the first of the modes it runs (MODES of buzzerbox.txt, see ModesHelper), the quiz without them.
+     */
+    public startExtensions(extensions: IServerExtension[], configuredModes?: string[]): void {
+        this.configuredModes = configuredModes;
         for (const extension of extensions) {
             try {
                 extension.start(this.makeExtensionHost());
@@ -173,6 +184,26 @@ export class GameService {
                 LoggerService.error(`Could not start the extension ${extension.id}`, e);
             }
         }
+        if (configuredModes == null) {
+            return;
+        }
+        this.modes = ModesHelper.resolve(configuredModes, [...this.startedExtensionIds]);
+        const ignored = configuredModes.filter(mode => !this.modes!.includes(mode));
+        if (ignored.length > 0) {
+            LoggerService.warn(`Ignoring the modes ${ignored.join(', ')} of ${ModesHelper.KEY}, which this build doesn't have`);
+        }
+        if (this.modes[0] !== ModesHelper.QUIZ) {
+            this.activeExtensionId = this.modes[0];
+        }
+        LoggerService.log(`The box runs ${this.modes.join(', ')} and starts in ${this.modes[0]}`);
+    }
+
+    private isModeEnabled(mode: string): boolean {
+        return this.configuredModes == null || this.configuredModes.includes(mode);
+    }
+
+    private makeActiveExtensionPacket(): ISetActiveExtensionPacket {
+        return {packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId, modes: this.modes ?? null};
     }
 
     private makeExtensionHost(): IExtensionHost {
@@ -199,7 +230,8 @@ export class GameService {
             sendToMaster: packet => this.sendToMaster(packet),
             sendToAllScreens: packet => this.sendToAllScreens(packet),
             isGameRunning: () => this.isGameRunning(),
-            getActiveExtension: () => this.activeExtensionId
+            getActiveExtension: () => this.activeExtensionId,
+            isModeEnabled: mode => this.isModeEnabled(mode)
         };
     }
 
@@ -327,7 +359,9 @@ export class GameService {
      */
     private onSetActiveExtensionPacket(packet: ISetActiveExtensionPacket): void {
         const extensionId = packet.extensionId ?? null;
-        if (extensionId !== null && !this.startedExtensionIds.has(extensionId)) {
+        if (this.modes != null && !this.modes.includes(extensionId ?? ModesHelper.QUIZ)) {
+            LoggerService.warn(`Ignoring the mode of ${extensionId ?? 'the quiz'}, which this box doesn't run (${ModesHelper.KEY})`);
+        } else if (extensionId !== null && !this.startedExtensionIds.has(extensionId)) {
             LoggerService.warn(`Ignoring the mode of ${extensionId}, which isn't a started extension`);
         } else if (this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) {
             LoggerService.warn(`Ignoring the mode of ${extensionId ?? 'the quiz'}, since a game is set up`);
@@ -336,7 +370,7 @@ export class GameService {
             LoggerService.log(`The mode is now ${extensionId ?? 'the quiz'}`);
         }
         // the master is told in any case, so that it shows the mode that is on
-        const answer: ISetActiveExtensionPacket = {packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId};
+        const answer = this.makeActiveExtensionPacket();
         this.sendToMaster<ISetActiveExtensionPacket>(answer);
         this.sendToAllScreens<ISetActiveExtensionPacket>(answer);
     }
@@ -545,7 +579,7 @@ export class GameService {
                 buzzers: BuzzerProvisioningService.get().getBuzzers()
             });
             // after the presetup data, so that a master that rejoins goes back to the mode's pages
-            this.sendToMaster<ISetActiveExtensionPacket>({packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId});
+            this.sendToMaster<ISetActiveExtensionPacket>(this.makeActiveExtensionPacket());
         } else {
             con.send<IResponsePacket>({
                 ...PacketHelper.makeResponsePacket(packet.packetType, false, 'Another master is connected'),
@@ -873,7 +907,7 @@ export class GameService {
         if (this.language != null) {
             con.send<ISetLanguagePacket>({packetType: EPacketTypes.SET_LANGUAGE, language: this.language});
         }
-        con.send<ISetActiveExtensionPacket>({packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId});
+        con.send<ISetActiveExtensionPacket>(this.makeActiveExtensionPacket());
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_START || this.currentStateInAutomaton === EGameStates.LOST_MASTER || this.currentStateInAutomaton === EGameStates.PLAYING) {
             con.send<IDataForScreenPacket>(this.makeInitDataForScreen());
         }

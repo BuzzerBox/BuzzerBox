@@ -52,6 +52,7 @@ import {
   ISetActiveExtensionPacket,
   TLanguage,
   BuzzerHelper,
+  ModesHelper,
   PacketHelper,
   IScoring,
   ScoringHelper
@@ -140,6 +141,8 @@ export class GameService implements OnDestroy {
   private takeOverRequested = false;
   // the extension whose mode is on, as the server says, or null for the quiz; see IClientExtensionMode
   private activeExtensionSubject = new BehaviorSubject<string | null>(null);
+  // the modes the box runs as the server says (ISetActiveExtensionPacket.modes), or null for every mode of the build
+  private serverModes: string[] | null = null;
   private readonly extensions = inject(CLIENT_EXTENSION_LIST);
 
   constructor(
@@ -234,6 +237,22 @@ export class GameService implements OnDestroy {
     return this.activeExtensionSubject.value;
   }
 
+  /**
+   * The modes the box runs (MODES of buzzerbox.txt, see ModesHelper), in their order: ModesHelper.QUIZ for the quiz,
+   * and extension IDs. Every mode of this build, the quiz first, until the server says otherwise.
+   */
+  public getModes(): string[] {
+    return this.serverModes ?? [ModesHelper.QUIZ, ...this.extensions.filter(extension => extension.mode != null).map(extension => extension.id)];
+  }
+
+  /**
+   * Whether the box runs the quiz. Without it, the master has no home page, and a mode's pages leave out their way back
+   * to the quiz.
+   */
+  public isQuizEnabled(): boolean {
+    return this.getModes().includes(ModesHelper.QUIZ);
+  }
+
   public observeActiveExtension(): Observable<string | null> {
     return this.activeExtensionSubject.asObservable();
   }
@@ -250,6 +269,7 @@ export class GameService implements OnDestroy {
 
   private handleSetActiveExtensionPacket(packet: ISetActiveExtensionPacket): void {
     const extensionId = packet.extensionId ?? null;
+    this.serverModes = packet.modes ?? null;
     if (extensionId === this.activeExtensionSubject.value) {
       return;
     }

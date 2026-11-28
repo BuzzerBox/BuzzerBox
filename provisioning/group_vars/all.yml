@@ -23,6 +23,9 @@ quiet_boot: true
 
 # Per-box settings: these are only the defaults. Each box reads its own values from buzzerbox.txt on the boot partition
 # (see roles/access_point/templates/buzzerbox.txt.j2), so they can be changed after flashing.
+# what the box runs (MODES, see roles/access_point/templates/buzzerbox.txt.j2): "buzzer" for the quiz, and the IDs
+# of the extensions' modes, separated by commas; a build with other extensions sets its own
+box_modes: buzzer
 wifi_ssid: BuzzerBoxNetwork
 wifi_passphrase: 12TheBuzzerBox_IncredibleNetwork34
 wifi_country_code: DE

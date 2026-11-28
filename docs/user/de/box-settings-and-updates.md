@@ -12,7 +12,8 @@ Box, die jeder Computer lesen kann.
 
 Das Zahnrad oben auf der Startseite der Spielleitung öffnet die Seite **Einstellungen der BuzzerBox**. Sie zeigt die
 Einstellungen, die Hardware der Box (Modell, Arbeitsspeicher, Speicherplatz, Temperatur, Softwareversion) und wer sich
-über SSH anmelden darf. Sie ist nur da, solange kein Spiel eingerichtet ist.
+über SSH anmelden darf. Sie ist nur da, solange kein Spiel eingerichtet ist. Eine Box, die das Quiz nicht anbietet,
+hat keine Startseite: Die Seite ist dann aus dem Modus erreichbar, den sie anbietet, und hat dort auch die Updates.
 
 Standardmäßig zeigt die Seite die Einstellungen nur an. Damit du sie dort ändern kannst, muss die Datei das einmal
 erlauben: Füge die Zeile `EDIT_IN_MASTER=true` in `buzzerbox.txt` auf der Speicherkarte hinzu (siehe unten). Wer die
@@ -45,6 +46,7 @@ Ohne `EDIT_IN_MASTER=true`, oder um genau diese Zeile zu ändern:
 
    | Zeile | Was sie ist | Erlaubt |
    |---|---|---|
+   | `MODES` | Was die Box anbietet: `buzzer` für das Quiz und weitere Modi, die ihre Software mitbringt. Die Box startet im ersten | Namen, durch Kommas getrennt, z. B. `buzzer` |
    | `WIFI_SSID` | Der Name des WLANs der Box | bis zu 32 Zeichen |
    | `WIFI_PASSPHRASE` | Sein Passwort | 8 bis 63 Zeichen |
    | `WIFI_COUNTRY_CODE` | Das Land, in dem die Box benutzt wird, z. B. `DE`, `AT`, `CH`, `GB`, `US` | zwei Buchstaben |

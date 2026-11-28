@@ -25,6 +25,10 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   public readonly editKey = BoxSettingsHelper.EDIT_KEY;
   public readonly groups: IBoxSettingGroup[] = BoxSettingsComponent.withExtensionGroups([
     {
+      // which of the quiz and the extensions' modes the box runs, see ModesHelper
+      title: 'boxSettings.groups.modes', icon: 'apps', fields: [{key: 'MODES', isLowerCase: true}]
+    },
+    {
       title: 'boxSettings.groups.wifi', icon: 'wifi', fields: [
         {key: 'WIFI_SSID'},
         {key: 'WIFI_PASSPHRASE', isSecret: true},
@@ -108,6 +112,11 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];
 
   constructor(private game: GameService, private dialog: MatDialog) { }
+
+  /** The box doesn't run the quiz (MODES), so it has no home page with the updates, see GameService.isQuizEnabled() */
+  public get isQuizEnabled(): boolean {
+    return this.game.isQuizEnabled();
+  }
 
   ngOnInit(): void {
     this.subscriptions.push(

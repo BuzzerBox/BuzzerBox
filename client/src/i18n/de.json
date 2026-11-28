@@ -241,6 +241,7 @@
       "confirm": "Verwerfen"
     },
     "groups": {
+      "modes": "Modi",
       "wifi": "WLAN",
       "buzzers": "Buzzer",
       "network": "Netzwerk",
@@ -248,6 +249,10 @@
       "hardware": "Hardware"
     },
     "fields": {
+      "MODES": {
+        "label": "Modi",
+        "hint": "buzzer für das Quiz und die Modi von Erweiterungen, durch Kommas getrennt. Die Box startet im ersten."
+      },
       "WIFI_SSID": {
         "label": "Name des WLANs",
         "hint": "1 bis 32 Zeichen"

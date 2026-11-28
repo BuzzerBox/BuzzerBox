@@ -212,6 +212,10 @@
       <p class="note" [innerHTML]="'boxSettings.readOnly' | transloco: {editKey: editKey}"></p>
     }
   }
+  <!-- a box without the quiz has no home page, which otherwise has the updates -->
+  @if (!isQuizEnabled && !isEditing) {
+    <app-update-card></app-update-card>
+  }
 </div>
 <ng-template #hardwareSection>
   <section class="group card">

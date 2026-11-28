@@ -13,7 +13,8 @@ An extension implements `IServerExtension` (`server/extensions/server-extension.
 `startServer(extensions)` in `server/app.ts` starts the server's services and then each extension, once; one that throws
 while it starts is logged and left out. `server/main.ts` starts the server with `BUILT_IN_EXTENSIONS`
 (`server/extensions/built-in-extensions.ts`); a build with other extensions has a `main.ts` of its own that calls
-`startServer()` with its list.
+`startServer()` with its list. Which modes the box runs comes from the box's settings, see
+[Modes of the box](#modes-of-the-box).
 
 An extension only talks to the game through the `IExtensionHost` it gets in `start()`:
 
@@ -107,6 +108,30 @@ pages of its own for the master (`masterRoutes`, under `/master/`) and for the s
 What happens on the mode's pages is up to the extension, e.g. talking to a server of its own through the box's web
 server.
 
+### Modes of the box
+
+`MODES` in `buzzerbox.txt` (see [box settings](box-settings.md)) says which modes a box runs: `buzzer` for the quiz with
+its buzzers (`ModesHelper.QUIZ`), and extensions' IDs, separated by commas, e.g. `buzzer,games`. `ModesHelper` in
+`shared/` reads it. The box applies it to `/etc/buzzerbox/box.conf`, which the server reads when it starts
+(`startServer()`):
+
+- The box starts in the first mode. Of the others, the master only offers those listed: the home page has a button only
+  for them, and the server refuses `SET_ACTIVE_EXTENSION` for any other, the quiz too. A mode the build doesn't have
+  (no started extension with that ID) is left out; if none is left, the box runs the quiz.
+- Without the quiz, the wireless buzzers are off (no UDP socket, no looking for buzzers on USB), and so are the analog
+  ones: `IExtensionHost.isModeEnabled(ModesHelper.QUIZ)` tells `serial-buzzers` to stay idle. An extension uses
+  `isModeEnabled()` in the same way for what it only needs in some mode.
+- The server sends the modes with `SET_ACTIVE_EXTENSION` (`modes`), which `GameService.getModes()` and
+  `isQuizEnabled()` tell the client. Without the quiz, the master has no home page, so its guard also lets it open the
+  box's settings (`/master/settings`), which then show the USB updates too; the toolbar's home icon leads back to the
+  mode. Such a mode's pages should leave out their way back to the quiz and may link to the settings instead.
+- Without `MODES` in `box.conf` (in dev, or on a box whose settings script is older than the key), the box runs every
+  mode of the build, starting with the quiz, as before.
+
+A service of an extension that runs outside the game server can read `MODES` from `/etc/buzzerbox/box.conf` too, e.g.
+with `ExecCondition=` in its systemd unit, and stay off on a box without its mode. A build sets its default with
+`box_modes` in the image's Ansible variables.
+
 ## Builds with other extensions
 
 A build with other extensions takes this repository as it is and changes only what is meant for it: it puts its own
@@ -136,6 +161,12 @@ The payload can hold, besides anything the extension needs at run time:
   update still counts as installed: the master's update card shows the names of the hooks that failed below it (the
   helper passes the hook a file for them, `BUZZERBOX_HOOK_REPORT`). Like the core's hook, its effects stay when the
   update is rolled back.
+
+The image build (`provisioning/image/build.sh`) takes both variables too: the payload goes into the image's first
+release, and the playbook then runs its `hooks/post-install.d/*.sh` once, with `INSTALL_DIR` and an empty
+`PREVIOUS_VERSION`. In the image's chroot it also sets `BUZZERBOX_OFFLINE=1`, since systemd isn't running there: a
+hook then enables its services and doesn't start or check them. A hook that fails stops the image build. `BUZZERBOX_IMAGE_NAME` names the image (default
+`buzzerbox-<version>-<commit>`), since such a build's tree of this repository has changes of its own.
 
 Versions are compared by Semantic Versioning, which ignores what follows a `+`: the master doesn't show
 `1.7.0+games.1.3` as newer than an installed `1.7.0+games.1.2` (or `1.7.0`), though it still installs it. The

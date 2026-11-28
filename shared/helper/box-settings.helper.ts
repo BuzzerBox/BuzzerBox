@@ -1,3 +1,5 @@
+import {ModesHelper} from './modes.helper';
+
 /**
  * A setting an extension adds to the box's settings (see docs/extensions.md): its key, its default and the values it
  * takes. The box's own scripts must know it too, since they apply and write buzzerbox.txt.
@@ -27,6 +29,7 @@ export class BoxSettingsHelper {
      * The settings the master shows and can change, in the order of the file, including those extensions registered
      */
     public static readonly KEYS = [
+        'MODES',
         'WIFI_SSID',
         'WIFI_PASSPHRASE',
         'WIFI_COUNTRY_CODE',
@@ -46,6 +49,7 @@ export class BoxSettingsHelper {
      * including those of the settings extensions registered
      */
     public static readonly DEFAULTS: Record<string, string> = {
+        MODES: 'buzzer',
         WIFI_SSID: 'BuzzerBoxNetwork',
         WIFI_PASSPHRASE: '12TheBuzzerBox_IncredibleNetwork34',
         WIFI_COUNTRY_CODE: 'DE',
@@ -127,6 +131,8 @@ export class BoxSettingsHelper {
             return false;
         }
         switch (key) {
+            case 'MODES':
+                return ModesHelper.isValid(value);
             case 'WIFI_SSID':
                 return BoxSettingsHelper.byteLength(value) <= 32;
             case 'WIFI_PASSPHRASE':
