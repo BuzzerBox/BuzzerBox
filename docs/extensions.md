@@ -95,8 +95,9 @@ pages of its own for the master (`masterRoutes`, under `/master/`) and for the s
 `/screen/`). The first route of each, which must not have parameters, is where they go when the mode is switched on.
 
 - The button calls `GameService.setActiveExtension(id)`, which sends `SET_ACTIVE_EXTENSION`. The server takes it only
-  from the master, only while no game is set up, and only for an extension it started, so an extension with a mode
-  needs a server part, even one whose `start()` does nothing. It keeps the mode and sends it to the master and to every
+  from the master, only while no game is set up, and only for an extension it started that says it has a mode
+  (`IServerExtension.hasMode`), so an extension with a mode needs a server part with `hasMode: true`, even one whose
+  `start()` does nothing. It keeps the mode and sends it to the master and to every
   screen, and also to each one when it registers, so a reloaded screen and a master that rejoins show the mode's pages
   again.
 - While a mode is on, the route guards only let the master and the screens open its pages, and the server refuses to
@@ -116,8 +117,11 @@ its buzzers (`ModesHelper.QUIZ`), and extensions' IDs, separated by commas, e.g.
 (`startServer()`):
 
 - The box starts in the first mode. Of the others, the master only offers those listed: the home page has a button only
-  for them, and the server refuses `SET_ACTIVE_EXTENSION` for any other, the quiz too. A mode the build doesn't have
-  (no started extension with that ID) is left out; if none is left, the box runs the quiz.
+  for them, and the server refuses `SET_ACTIVE_EXTENSION` for any other, the quiz too. `startServer()` resolves `MODES`
+  before anything starts, against the build's extensions with `hasMode`: an entry that isn't a mode of the build (a
+  typo, an extension without a mode, or one this build doesn't have) is left out with a warning, and if none is left,
+  the box runs the quiz, with its buzzers. A mode whose extension then fails to start is left out too (logged as an
+  error); the buzzers stay as `MODES` decided.
 - Without the quiz, the wireless buzzers are off (no UDP socket, no looking for buzzers on USB), and so are the analog
   ones: `IExtensionHost.isModeEnabled(ModesHelper.QUIZ)` tells `serial-buzzers` to stay idle. An extension uses
   `isModeEnabled()` in the same way for what it only needs in some mode.

@@ -27,4 +27,12 @@ describe('ModesHelper', () => {
     expect(ModesHelper.resolve(['unknown', 'games'], ['games'])).toEqual(['games']);
     expect(ModesHelper.resolve(['unknown'], ['games'])).toEqual(['buzzer']);
   });
+
+  it('runs the quiz, not nothing, for a MODES without a mode of the build', () => {
+    // a typo, or another build's mode
+    expect(ModesHelper.resolve(ModesHelper.parse('gmaes'), ['games'])).toEqual(['buzzer']);
+    // an extension without a mode (the server only passes those with hasMode)
+    expect(ModesHelper.resolve(ModesHelper.parse('serial-buzzers'), ['games'])).toEqual(['buzzer']);
+    expect(ModesHelper.resolve(ModesHelper.parse('games'), [])).toEqual(['buzzer']);
+  });
 });

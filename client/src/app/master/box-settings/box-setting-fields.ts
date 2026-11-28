@@ -24,6 +24,8 @@ export interface IBoxSettingOption {
   params?: Record<string, unknown>;
   // for the touch display's size: the factor, written as the language writes numbers when it is shown
   factor?: number;
+  // for MODES: the modes, whose names (translated when it is shown) go into the label as {{first}}
+  modes?: string[];
 }
 
 export interface IBoxSettingGroup {

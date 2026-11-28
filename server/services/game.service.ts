@@ -106,11 +106,11 @@ export class GameService {
     private readonly startedExtensionIds = new Set<string>();
     // the extension whose mode is on, which the master and the screens follow, or null for the quiz
     private activeExtensionId: string | null = null;
-    // MODES of buzzerbox.txt, see startExtensions(); undefined: every mode of the build
-    private configuredModes: string[] | undefined;
-    // the modes the box runs (ModesHelper.QUIZ for the quiz, extension IDs), in their order; undefined: every mode of
-    // the build, of which the server doesn't know which extensions have one, so it takes any that started
-    private modes: string[] | undefined;
+    // the modes startServer() resolved from MODES of buzzerbox.txt, which isModeEnabled() tells the extensions while they
+    // start; undefined: all
+    private enabledModes: string[] | undefined;
+    // the modes the box runs (ModesHelper.QUIZ for the quiz, IDs of started extensions with a mode), in their order
+    private modes: string[] = [ModesHelper.QUIZ];
 
     private constructor() {
         if (!this.validateConfig()) {
@@ -170,27 +170,30 @@ export class GameService {
      * Starts the extensions, see IServerExtension. One that fails to start is left out; the game runs without it.
      */
     /**
-     * Starts the extensions, see IServerExtension. One that fails to start is left out; the game runs without it. Then
-     * the box starts in the first of the modes it runs (MODES of buzzerbox.txt, see ModesHelper), the quiz without them.
+     * Starts the extensions, see IServerExtension. One that fails to start is left out; the game runs without it. The
+     * box runs the given modes (startServer() resolved them from MODES of buzzerbox.txt, see ModesHelper) and starts in
+     * the first; one of an extension that didn't start is left out, and the box runs the quiz if none is left. Without
+     * modes given (e.g. in specs of the past), every mode of the started extensions, the quiz first.
      */
-    public startExtensions(extensions: IServerExtension[], configuredModes?: string[]): void {
-        this.configuredModes = configuredModes;
+    public startExtensions(extensions: IServerExtension[], modes?: string[]): void {
+        this.enabledModes = modes;
+        const modeIds: string[] = [];
         for (const extension of extensions) {
             try {
                 extension.start(this.makeExtensionHost());
                 this.startedExtensionIds.add(extension.id);
+                if (extension.hasMode) {
+                    modeIds.push(extension.id);
+                }
                 LoggerService.log(`Started the extension ${extension.id}`);
             } catch (e) {
                 LoggerService.error(`Could not start the extension ${extension.id}`, e);
             }
         }
-        if (configuredModes == null) {
-            return;
-        }
-        this.modes = ModesHelper.resolve(configuredModes, [...this.startedExtensionIds]);
-        const ignored = configuredModes.filter(mode => !this.modes!.includes(mode));
-        if (ignored.length > 0) {
-            LoggerService.warn(`Ignoring the modes ${ignored.join(', ')} of ${ModesHelper.KEY}, which this build doesn't have`);
+        this.modes = ModesHelper.resolve(modes, modeIds);
+        const missing = (modes ?? []).filter(mode => !this.modes.includes(mode));
+        if (missing.length > 0) {
+            LoggerService.error(`The modes ${missing.join(', ')} are left out, since their extensions didn't start`);
         }
         if (this.modes[0] !== ModesHelper.QUIZ) {
             this.activeExtensionId = this.modes[0];
@@ -199,11 +202,11 @@ export class GameService {
     }
 
     private isModeEnabled(mode: string): boolean {
-        return this.configuredModes == null || this.configuredModes.includes(mode);
+        return this.enabledModes == null || this.enabledModes.includes(mode);
     }
 
     private makeActiveExtensionPacket(): ISetActiveExtensionPacket {
-        return {packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId, modes: this.modes ?? null};
+        return {packetType: EPacketTypes.SET_ACTIVE_EXTENSION, extensionId: this.activeExtensionId, modes: this.modes};
     }
 
     private makeExtensionHost(): IExtensionHost {
@@ -359,7 +362,7 @@ export class GameService {
      */
     private onSetActiveExtensionPacket(packet: ISetActiveExtensionPacket): void {
         const extensionId = packet.extensionId ?? null;
-        if (this.modes != null && !this.modes.includes(extensionId ?? ModesHelper.QUIZ)) {
+        if (!this.modes.includes(extensionId ?? ModesHelper.QUIZ)) {
             LoggerService.warn(`Ignoring the mode of ${extensionId ?? 'the quiz'}, which this box doesn't run (${ModesHelper.KEY})`);
         } else if (extensionId !== null && !this.startedExtensionIds.has(extensionId)) {
             LoggerService.warn(`Ignoring the mode of ${extensionId}, which isn't a started extension`);

@@ -251,7 +251,7 @@
     "fields": {
       "MODES": {
         "label": "Modes",
-        "hint": "buzzer for the quiz, and the modes of extensions, separated by commas. The box starts in the first one."
+        "hint": "What the box runs, and what it starts with. Counts from the next start."
       },
       "WIFI_SSID": {
         "label": "WiFi name",
@@ -314,7 +314,10 @@
       "screenModeAuto": "The TV's choice (often 4K)",
       "scaleAuto": "Automatic ({{factor}}×)",
       "scaleNormal": "Normal ({{factor}}×)",
-      "scale": "{{factor}}×"
+      "scale": "{{factor}}×",
+      "quiz": "Quiz",
+      "modesOnly": "Only {{first}}",
+      "modesAll": "All, starting with {{first}}"
     },
     "hardware": {
       "model": "Model",

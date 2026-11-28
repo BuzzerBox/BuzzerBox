@@ -49,6 +49,7 @@ export class BoxSettingsHelper {
      * including those of the settings extensions registered
      */
     public static readonly DEFAULTS: Record<string, string> = {
+        // startServer() sets it to every mode of the build, the quiz first
         MODES: 'buzzer',
         WIFI_SSID: 'BuzzerBoxNetwork',
         WIFI_PASSPHRASE: '12TheBuzzerBox_IncredibleNetwork34',
