@@ -42,7 +42,9 @@ The core's packet types are `EPacketTypes`, numbered from 0. An extension number
 range of its own and keeps its numbers, like the core. Its packets are `IGamePacket`s with such a `packetType`.
 
 The server hands a packet of a registered type to its handler, with whether the master sent it. Like the core's
-packets, it only takes them from the master, unless the handler was registered with `isFromAnyConnection`. A packet of
+packets, it only takes them from the master, unless the handler was registered with `isFromScreens`: then also from the
+screens that registered. A connection that registered as neither, e.g. a device on the box's WiFi that only opened the
+WebSocket, is never heard. A packet of
 a type that no extension registered is ignored. The client sends and receives them like any other packet.
 
 ## Data in games

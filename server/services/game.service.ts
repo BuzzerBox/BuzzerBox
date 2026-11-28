@@ -85,7 +85,7 @@ export class GameService {
     // whether an extension presses them, see IExtensionHost.enableBoxBuzzers()
     private areBoxBuzzersEnabledByExtension = false;
     private readonly lockReleasedCallbacks: ((origin: string | undefined) => void)[] = [];
-    private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromAnyConnection: boolean}>();
+    private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromScreens: boolean}>();
     private teams: ITeam[] = [];
     private questions: IQuestion[] = [];
     private currentGameState: IGameState;
@@ -188,7 +188,7 @@ export class GameService {
                 if (this.extensionPacketHandlers.has(packetType)) {
                     throw new Error(`Packet type ${packetType} has a handler already`);
                 }
-                this.extensionPacketHandlers.set(packetType, {handler, isFromAnyConnection: !!options?.isFromAnyConnection});
+                this.extensionPacketHandlers.set(packetType, {handler, isFromScreens: !!options?.isFromScreens});
             },
             sendToMaster: packet => this.sendToMaster(packet),
             sendToAllScreens: packet => this.sendToAllScreens(packet),
@@ -287,8 +287,13 @@ export class GameService {
             return;
         }
         const isFromMaster = con === this.webSocketConnectionMaster;
-        if (!isFromMaster && !entry.isFromAnyConnection) {
+        if (!isFromMaster && !entry.isFromScreens) {
             LoggerService.warn(`Ignoring packet ${packet.packetType} since only the master may send it`);
+            return;
+        }
+        // not from a connection that never registered, e.g. any device on the box's WiFi
+        if (!isFromMaster && ![...this.webSocketConnectionsScreens.values()].includes(con)) {
+            LoggerService.warn(`Ignoring packet ${packet.packetType} from a connection that isn't a registered screen`);
             return;
         }
         entry.handler(packet, isFromMaster);
@@ -365,7 +370,7 @@ export class GameService {
         if (this.boxBuzzers == null) {
             const keys = ConfigService.get().buzzers.map(buzzer => buzzer.key);
             if (new Set(keys).size !== keys.length) {
-                throw new Error("Cannot used the same key bind more than once");
+                throw new Error("Cannot use the same key bind more than once");
             }
             this.boxBuzzers = ConfigService.get().buzzers.map(buzzer => ({
                 name: buzzer.name,

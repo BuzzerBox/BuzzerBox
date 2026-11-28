@@ -61,9 +61,11 @@ export interface IExtensionHost {
     /**
      * Handles the packets of one of the extension's own packet types, which start at
      * PacketTypeHelper.FIRST_EXTENSION_PACKET_TYPE so that they never clash with the core's. Like the core's, they
-     * are only taken from the master, unless isFromAnyConnection is set.
+     * are only taken from the master, unless isFromScreens is set: then also from the screens that registered. A
+     * connection that registered as neither (e.g. a device on the box's WiFi that only opened the WebSocket) is never
+     * heard.
      */
-    registerPacketHandler(packetType: number, handler: TExtensionPacketHandler, options?: {isFromAnyConnection?: boolean}): void;
+    registerPacketHandler(packetType: number, handler: TExtensionPacketHandler, options?: {isFromScreens?: boolean}): void;
 
     sendToMaster(packet: IGamePacket): void;
 
