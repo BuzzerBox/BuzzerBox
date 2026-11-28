@@ -22,6 +22,7 @@ const EXTENSIONS: IClientExtension[] = [{
 describe('RouteGuard', () => {
   let state: EGameStatesMaster;
   let activeExtension: string | null;
+  let isQuizEnabled: boolean;
   let guard: RouteGuard;
   let router: Router;
 
@@ -29,11 +30,13 @@ describe('RouteGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         RouteGuard,
-        {provide: GameService, useValue: {useAsMaster: () => undefined, getGameState: () => state, getActiveExtension: () => activeExtension}},
+        {provide: GameService, useValue: {useAsMaster: () => undefined, getGameState: () => state, getActiveExtension: () => activeExtension,
+          isQuizEnabled: () => isQuizEnabled}},
         {provide: CLIENT_EXTENSION_LIST, useValue: EXTENSIONS}
       ]
     });
     activeExtension = null;
+    isQuizEnabled = true;
     guard = TestBed.inject(RouteGuard);
     router = TestBed.inject(Router);
   });
@@ -96,6 +99,17 @@ describe('RouteGuard', () => {
     expect(target(open(pathsMaster.home))).toBe('/master/games');
     expect(target(open(pathsMaster.setup))).toBe('/master/games');
     expect(target(open('games-settings'))).toBe('/master/games');
+    expect(target(open(pathsMaster.settings))).toBe('/master/games');
+  });
+
+  it('also lets the master open the box\'s settings on a box without the quiz', () => {
+    state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
+    activeExtension = 'games';
+    isQuizEnabled = false;
+    expect(open('games')).toBe(true);
+    expect(open(pathsMaster.settings)).toBe(true);
+    expect(target(open(pathsMaster.home))).toBe('/master/games');
+    expect(target(open(pathsMaster.setup))).toBe('/master/games');
   });
 
   it('ignores a mode this build doesn\'t know', () => {

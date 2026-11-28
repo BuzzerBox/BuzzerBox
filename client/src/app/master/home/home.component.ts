@@ -1,4 +1,5 @@
 import {CLIENT_EXTENSIONS} from '../../extensions/extensions';
+import {IClientExtensionMode} from '../../extensions/client-extension';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Subscription} from 'rxjs';
 import versionInfo from '../../../../../version.json';
@@ -22,7 +23,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   // see IClientExtension.homeCards
   public readonly extensionCards = CLIENT_EXTENSIONS.flatMap(extension => extension.homeCards ?? []);
   // a button for each extension's mode, see IClientExtensionMode
-  public readonly extensionModes = CLIENT_EXTENSIONS.filter(extension => extension.mode != null)
+  // (only those the box runs, MODES)
+  private readonly allExtensionModes = CLIENT_EXTENSIONS.filter(extension => extension.mode != null)
     .map(extension => ({id: extension.id, mode: extension.mode!}));
   public readonly loadGameUrl = '/' + baseUrlMaster + pathsMaster.loadGame;
   public readonly storageUrl = '/' + baseUrlMaster + pathsMaster.storage;
@@ -38,6 +40,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   public hasGames: boolean | null = null;
   public hasStates: boolean | null = null;
   private interval: ReturnType<typeof setInterval>;
+
+  /** The modes' buttons, for the modes the box runs (GameService.getModes()) */
+  public get extensionModes(): {id: string, mode: IClientExtensionMode}[] {
+    const modes = this.game.getModes();
+    return this.allExtensionModes.filter(extension => modes.includes(extension.id));
+  }
 
   constructor(private game: GameService, private storage: StorageService, titleService: Title) {
     titleService.setTitle(ConfigService.get().gameName + ' ' + ConfigService.get().masterName);

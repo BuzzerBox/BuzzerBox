@@ -9,6 +9,13 @@ export interface IServerExtension {
     /** Unique and stable, e.g. 'serial-buzzers'; also tells the host who released the buzzers, see onLockReleased */
     readonly id: string;
 
+    /**
+     * Whether the extension brings a mode of its own (its client part's IClientExtensionMode, with the same ID). Only
+     * these are modes the box can run (MODES in buzzerbox.txt, see ModesHelper) and switch to; the server doesn't see
+     * the client's extensions, so it goes by this.
+     */
+    readonly hasMode?: boolean;
+
     start(host: IExtensionHost): void;
 }
 
@@ -79,4 +86,10 @@ export interface IExtensionHost {
      * switches it; an extension only finds out which one is on.
      */
     getActiveExtension(): string | null;
+
+    /**
+     * Whether the box runs that mode (MODES of buzzerbox.txt, see ModesHelper): ModesHelper.QUIZ ("buzzer") for the
+     * quiz with its buzzers, or an extension's ID. True for every mode on a box that doesn't say.
+     */
+    isModeEnabled(mode: string): boolean;
 }

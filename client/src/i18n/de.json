@@ -241,6 +241,7 @@
       "confirm": "Verwerfen"
     },
     "groups": {
+      "modes": "Modi",
       "wifi": "WLAN",
       "buzzers": "Buzzer",
       "network": "Netzwerk",
@@ -248,6 +249,10 @@
       "hardware": "Hardware"
     },
     "fields": {
+      "MODES": {
+        "label": "Modi",
+        "hint": "Was die Box anbietet und womit sie startet. Gilt ab dem nächsten Start."
+      },
       "WIFI_SSID": {
         "label": "Name des WLANs",
         "hint": "1 bis 32 Zeichen"
@@ -309,7 +314,10 @@
       "screenModeAuto": "Wahl des Fernsehers (oft 4K)",
       "scaleAuto": "Automatisch ({{factor}}-fach)",
       "scaleNormal": "Normal ({{factor}}-fach)",
-      "scale": "{{factor}}-fach"
+      "scale": "{{factor}}-fach",
+      "quiz": "Quiz",
+      "modesOnly": "Nur {{first}}",
+      "modesAll": "Alle, beginnend mit {{first}}"
     },
     "hardware": {
       "model": "Modell",

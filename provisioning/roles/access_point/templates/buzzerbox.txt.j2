@@ -2,6 +2,10 @@
 # You can edit this file on any computer: it is on the boot partition ("bootfs") of the SD card or the eMMC.
 # Lines are KEY=value without quotes. Delete a line or leave a value empty to use the default shown here.
 
+# What the box runs, separated by commas: buzzer for the quiz with its buzzers, and the modes of the extensions its
+# software brings. The box starts in the first one; with only one, it can't switch to another. Only the quiz runs the
+# buzzers, so a box without it has them off.
+MODES={{ box_modes }}
 # Name of the box's WiFi network (1-32 characters)
 WIFI_SSID={{ wifi_ssid }}
 # Password of the WiFi network (8-63 characters)

@@ -13,7 +13,8 @@ An extension implements `IServerExtension` (`server/extensions/server-extension.
 `startServer(extensions)` in `server/app.ts` starts the server's services and then each extension, once; one that throws
 while it starts is logged and left out. `server/main.ts` starts the server with `BUILT_IN_EXTENSIONS`
 (`server/extensions/built-in-extensions.ts`); a build with other extensions has a `main.ts` of its own that calls
-`startServer()` with its list.
+`startServer()` with its list. Which modes the box runs comes from the box's settings, see
+[Modes of the box](#modes-of-the-box).
 
 An extension only talks to the game through the `IExtensionHost` it gets in `start()`:
 
@@ -94,8 +95,9 @@ pages of its own for the master (`masterRoutes`, under `/master/`) and for the s
 `/screen/`). The first route of each, which must not have parameters, is where they go when the mode is switched on.
 
 - The button calls `GameService.setActiveExtension(id)`, which sends `SET_ACTIVE_EXTENSION`. The server takes it only
-  from the master, only while no game is set up, and only for an extension it started, so an extension with a mode
-  needs a server part, even one whose `start()` does nothing. It keeps the mode and sends it to the master and to every
+  from the master, only while no game is set up, and only for an extension it started that says it has a mode
+  (`IServerExtension.hasMode`), so an extension with a mode needs a server part with `hasMode: true`, even one whose
+  `start()` does nothing. It keeps the mode and sends it to the master and to every
   screen, and also to each one when it registers, so a reloaded screen and a master that rejoins show the mode's pages
   again.
 - While a mode is on, the route guards only let the master and the screens open its pages, and the server refuses to
@@ -106,6 +108,33 @@ pages of its own for the master (`masterRoutes`, under `/master/`) and for the s
 
 What happens on the mode's pages is up to the extension, e.g. talking to a server of its own through the box's web
 server.
+
+### Modes of the box
+
+`MODES` in `buzzerbox.txt` (see [box settings](box-settings.md)) says which modes a box runs: `buzzer` for the quiz with
+its buzzers (`ModesHelper.QUIZ`), and extensions' IDs, separated by commas, e.g. `buzzer,games`. `ModesHelper` in
+`shared/` reads it. The box applies it to `/etc/buzzerbox/box.conf`, which the server reads when it starts
+(`startServer()`):
+
+- The box starts in the first mode. Of the others, the master only offers those listed: the home page has a button only
+  for them, and the server refuses `SET_ACTIVE_EXTENSION` for any other, the quiz too. `startServer()` resolves `MODES`
+  before anything starts, against the build's extensions with `hasMode`: an entry that isn't a mode of the build (a
+  typo, an extension without a mode, or one this build doesn't have) is left out with a warning, and if none is left,
+  the box runs the quiz, with its buzzers. A mode whose extension then fails to start is left out too (logged as an
+  error); the buzzers stay as `MODES` decided.
+- Without the quiz, the wireless buzzers are off (no UDP socket, no looking for buzzers on USB), and so are the analog
+  ones: `IExtensionHost.isModeEnabled(ModesHelper.QUIZ)` tells `serial-buzzers` to stay idle. An extension uses
+  `isModeEnabled()` in the same way for what it only needs in some mode.
+- The server sends the modes with `SET_ACTIVE_EXTENSION` (`modes`), which `GameService.getModes()` and
+  `isQuizEnabled()` tell the client. Without the quiz, the master has no home page, so its guard also lets it open the
+  box's settings (`/master/settings`), which then show the USB updates too; the toolbar's home icon leads back to the
+  mode. Such a mode's pages should leave out their way back to the quiz and may link to the settings instead.
+- Without `MODES` in `box.conf` (in dev, or on a box whose settings script is older than the key), the box runs every
+  mode of the build, starting with the quiz, as before.
+
+A service of an extension that runs outside the game server can read `MODES` from `/etc/buzzerbox/box.conf` too, e.g.
+with `ExecCondition=` in its systemd unit, and stay off on a box without its mode. A build sets its default with
+`box_modes` in the image's Ansible variables.
 
 ## Builds with other extensions
 
@@ -136,6 +165,12 @@ The payload can hold, besides anything the extension needs at run time:
   update still counts as installed: the master's update card shows the names of the hooks that failed below it (the
   helper passes the hook a file for them, `BUZZERBOX_HOOK_REPORT`). Like the core's hook, its effects stay when the
   update is rolled back.
+
+The image build (`provisioning/image/build.sh`) takes both variables too: the payload goes into the image's first
+release, and the playbook then runs its `hooks/post-install.d/*.sh` once, with `INSTALL_DIR` and an empty
+`PREVIOUS_VERSION`. In the image's chroot it also sets `BUZZERBOX_OFFLINE=1`, since systemd isn't running there: a
+hook then enables its services and doesn't start or check them. A hook that fails stops the image build. `BUZZERBOX_IMAGE_NAME` names the image (default
+`buzzerbox-<version>-<commit>`), since such a build's tree of this repository has changes of its own.
 
 Versions are compared by Semantic Versioning, which ignores what follows a `+`: the master doesn't show
 `1.7.0+games.1.3` as newer than an installed `1.7.0+games.1.2` (or `1.7.0`), though it still installs it. The

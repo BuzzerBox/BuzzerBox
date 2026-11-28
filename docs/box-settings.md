@@ -8,6 +8,7 @@ without quotes. For hosts, the [user guide](user/box-settings-and-updates.md) ex
 
 | Key | Default | Valid values | Meaning |
 |---|---|---|---|
+| `MODES` | `buzzer` (a build with other extensions sets its own) | mode IDs separated by commas | What the box runs: `buzzer` for the quiz with its buzzers, and the IDs of the extensions' modes, see [extensions](extensions.md#modes-of-the-box). The box starts in the first one. Without the quiz, the analog and wireless buzzers are off. A mode the software doesn't have is ignored; if none is left, the box runs the quiz. A box whose settings script is older than the key (from an image before it) runs every mode of its software. |
 | `WIFI_SSID` | `BuzzerBoxNetwork` | 1–32 bytes | The name of the box's WiFi. |
 | `WIFI_PASSPHRASE` | `12TheBuzzerBox_IncredibleNetwork34` | 8–63 printable characters | Its password. **Give every box its own**: the default is public in this repository. |
 | `WIFI_COUNTRY_CODE` | `DE` | two letters | The country the box is used in, which decides the allowed channels. |
@@ -41,7 +42,7 @@ From the settings, the script writes (only what changed):
 | The hostnames, for the devices | `/etc/buzzerbox/hosts`, read by NetworkManager's dnsmasq |
 | The hostnames, for the box itself | `/etc/hosts`, on `127.0.0.1` |
 | The WiFi the wireless buzzers are given | `/etc/buzzerbox/wireless-buzzers.conf` (readable by the group `dialout`), see `udpBuzzer.provisioning.settingsFile` |
-| The game server's settings (`ANALOG_BUZZERS`) | `/etc/buzzerbox/box.conf`, see `boxSettingsFile`; the server reads it when it starts |
+| The game server's settings (`ANALOG_BUZZERS`, `MODES` in lower case without spaces) | `/etc/buzzerbox/box.conf`, see `boxSettingsFile`; the server, and the services of extensions, read it when they start |
 | The WiFi country | `iw reg set`, and `cfg80211.ieee80211_regdom` on the kernel command line |
 | The antenna | a block in `config.txt` (`dtparam=ant2` under `[cm4]`) |
 | The touch display | a block in `config.txt` (its overlay on `DISP1`) |

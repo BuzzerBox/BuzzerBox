@@ -51,8 +51,9 @@ describe('BoxSettingsComponent', () => {
     settings = new ReplaySubject(1);
     responses = new Subject();
     game = jasmine.createSpyObj<GameService>('GameService', ['observeBoxSettings', 'observeBoxSettingsResponses',
-      'requestBoxSettings', 'saveBoxSettings', 'restartBox', 'addSshKey', 'removeSshKey']);
+      'requestBoxSettings', 'saveBoxSettings', 'restartBox', 'addSshKey', 'removeSshKey', 'isQuizEnabled']);
     game.observeBoxSettings.and.returnValue(settings);
+    game.isQuizEnabled.and.returnValue(true);
     game.observeBoxSettingsResponses.and.returnValue(responses);
     dialog = jasmine.createSpyObj<MatDialog>('MatDialog', ['open']);
     await TestBed.configureTestingModule({
@@ -85,6 +86,39 @@ describe('BoxSettingsComponent', () => {
     expect(buttons().some(b => b.includes('Bearbeiten'))).toBeFalse();
   });
 
+  it('offers each mode alone and all of them starting with each, for MODES', () => {
+    const games = {id: 'games', mode: {icon: 'casino', titleKey: 'ext.games.title', textKey: 'ext.games.text', masterRoutes: [], screenRoutes: []}};
+    const options = BoxSettingsComponent.makeModeOptions([{id: 'serial-buzzers'}, games]);
+    expect(options.map(option => option.value)).toEqual(['buzzer', 'games', 'buzzer,games', 'games,buzzer']);
+    // a build with the quiz alone has nothing else to choose
+    expect(BoxSettingsComponent.makeModeOptions([{id: 'serial-buzzers'}]).map(option => option.value)).toEqual(['buzzer']);
+  });
+
+  it('names the modes in its choices, and keeps a MODES set by hand', () => {
+    fixture.detectChanges();
+    const info = makeInfo(true);
+    info.settings = info.settings.map(setting => setting.key === 'MODES' ? {...setting, value: 'buzzer,other'} : setting);
+    settings.next(info);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const field = component.groups.flatMap(group => group.fields).find(f => f.key === 'MODES')!;
+    const labels = component.getOptions(field).map(option => component.getOptionLabel(option));
+    expect(labels.length).toBe(2);
+    expect(labels[0]).toBe('Nur Quiz');
+    expect(labels[1]).toContain('buzzer,other');
+  });
+
+  it('shows the updates only on a box without the quiz, which has no home page with them', () => {
+    const updateCard = () => (fixture.nativeElement as HTMLElement).querySelector('app-update-card');
+    fixture.detectChanges();
+    settings.next(makeInfo(false));
+    fixture.detectChanges();
+    expect(updateCard()).toBeNull();
+    game.isQuizEnabled.and.returnValue(false);
+    fixture.detectChanges();
+    expect(updateCard()).not.toBeNull();
+  });
+
   it('saves only the changed settings when the file allows editing', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
@@ -115,7 +149,8 @@ describe('BoxSettingsComponent', () => {
     expect(text()).toContain('Full HD (1920 × 1080), 60 Hz');
     component.startEditing();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('mat-select').length).toBe(2);
+    // the modes, the resolution and the scale
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('mat-select').length).toBe(3);
     const scale = component.groups.flatMap(g => g.fields).find(f => f.key === 'TOUCH_DISPLAY_SCALE');
     expect(component.getOptions(scale).map(o => o.value)).toContain('1.3');
     expect(component.getChanges()).toEqual({WIFI_CHANNEL: '8'});

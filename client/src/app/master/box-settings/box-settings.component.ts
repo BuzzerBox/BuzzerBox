@@ -3,11 +3,12 @@ import {MatDialog} from '@angular/material/dialog';
 import {Observable, Subscription} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {DialogConfirmComponent, IDialogConfirmData} from '../../shared/dialog-confirm/dialog-confirm.component';
-import {BoxSettingsHelper, IBoxSetting, IBoxSettingsPacket, IBoxSshKey, IResponsePacket, EPacketTypes} from '../../../../../shared/shared';
+import {BoxSettingsHelper, IBoxSetting, IBoxSettingsPacket, IBoxSshKey, IResponsePacket, EPacketTypes, ModesHelper} from '../../../../../shared/shared';
 import {GameService} from '../../services/game.service';
 import {t, tn} from '../../i18n/i18n';
 import {FormatHelper} from '../../helper/format.helper';
 import {CLIENT_EXTENSIONS} from '../../extensions/extensions';
+import {IClientExtension} from '../../extensions/client-extension';
 import {IBoxSettingField, IBoxSettingGroup, IBoxSettingOption} from './box-setting-fields';
 
 /**
@@ -24,6 +25,10 @@ import {IBoxSettingField, IBoxSettingGroup, IBoxSettingOption} from './box-setti
 export class BoxSettingsComponent implements OnInit, OnDestroy {
   public readonly editKey = BoxSettingsHelper.EDIT_KEY;
   public readonly groups: IBoxSettingGroup[] = BoxSettingsComponent.withExtensionGroups([
+    {
+      // which of the quiz and the extensions' modes the box runs, see ModesHelper
+      title: 'boxSettings.groups.modes', icon: 'apps', fields: [{key: 'MODES', isLowerCase: true, isSelect: true, options: BoxSettingsComponent.makeModeOptions()}]
+    },
     {
       title: 'boxSettings.groups.wifi', icon: 'wifi', fields: [
         {key: 'WIFI_SSID'},
@@ -109,6 +114,11 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
 
   constructor(private game: GameService, private dialog: MatDialog) { }
 
+  /** The box doesn't run the quiz (MODES), so it has no home page with the updates, see GameService.isQuizEnabled() */
+  public get isQuizEnabled(): boolean {
+    return this.game.isQuizEnabled();
+  }
+
   ngOnInit(): void {
     this.subscriptions.push(
       this.game.observeBoxSettings().subscribe(info => this.info = info),
@@ -135,8 +145,36 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   }
 
   public getOptionLabel(option: IBoxSettingOption): string {
+    if (option.modes != null) {
+      return t(option.label, {first: BoxSettingsComponent.getModeName(option.modes[0])});
+    }
     const params = option.factor != null ? {factor: FormatHelper.formatNumber(option.factor)} : option.params;
     return t(option.label, params);
+  }
+
+  /**
+   * The choices for MODES: each mode of this build alone, and all of them, starting with each one. Another value in
+   * the file stays as it is, see getOptions().
+   */
+  public static makeModeOptions(extensions: IClientExtension[] = CLIENT_EXTENSIONS): IBoxSettingOption[] {
+    const all = ModesHelper.resolve(undefined, extensions.filter(extension => extension.mode != null).map(extension => extension.id));
+    const options: IBoxSettingOption[] = all.map(mode => ({value: mode, label: 'boxSettings.options.modesOnly', modes: [mode]}));
+    if (all.length > 1) {
+      for (const first of all) {
+        const modes = [first, ...all.filter(mode => mode !== first)];
+        options.push({value: modes.join(','), label: 'boxSettings.options.modesAll', modes});
+      }
+    }
+    return options;
+  }
+
+  /** The name of a mode: the quiz's, or the title of an extension's mode (as on its button on the home page) */
+  private static getModeName(mode: string): string {
+    if (mode === ModesHelper.QUIZ) {
+      return t('boxSettings.options.quiz');
+    }
+    const titleKey = CLIENT_EXTENSIONS.find(extension => extension.id === mode)?.mode?.titleKey;
+    return titleKey != null ? t(titleKey) : mode;
   }
 
   public getLabel(field: IBoxSettingField): string {

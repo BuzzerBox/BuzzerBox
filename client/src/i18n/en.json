@@ -241,6 +241,7 @@
       "confirm": "Discard"
     },
     "groups": {
+      "modes": "Modes",
       "wifi": "WiFi",
       "buzzers": "Buzzers",
       "network": "Network",
@@ -248,6 +249,10 @@
       "hardware": "Hardware"
     },
     "fields": {
+      "MODES": {
+        "label": "Modes",
+        "hint": "What the box runs, and what it starts with. Counts from the next start."
+      },
       "WIFI_SSID": {
         "label": "WiFi name",
         "hint": "1 to 32 characters"
@@ -309,7 +314,10 @@
       "screenModeAuto": "The TV's choice (often 4K)",
       "scaleAuto": "Automatic ({{factor}}×)",
       "scaleNormal": "Normal ({{factor}}×)",
-      "scale": "{{factor}}×"
+      "scale": "{{factor}}×",
+      "quiz": "Quiz",
+      "modesOnly": "Only {{first}}",
+      "modesAll": "All, starting with {{first}}"
     },
     "hardware": {
       "model": "Model",

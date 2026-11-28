@@ -41,7 +41,8 @@ export class RouteGuard  {
 
   /**
    * The pages of the state; while no game is set up also the extensions' (IClientExtension.masterRoutes), or only
-   * those of the mode that is on (IClientExtensionMode), which starts with the one the master goes to
+   * those of the mode that is on (IClientExtensionMode), which starts with the one the master goes to, and the box's
+   * settings if the box doesn't run the quiz (MODES)
    */
   private getAllowedPaths(): string[] {
     const state = this.game.getGameState();
@@ -50,7 +51,8 @@ export class RouteGuard  {
     }
     const mode = ExtensionModeHelper.getMode(this.extensions, this.game.getActiveExtension());
     if (mode != null) {
-      return ExtensionModeHelper.getPaths(mode.masterRoutes);
+      // a box without the quiz has no home page with the box's settings and updates, so they stay reachable
+      return [...ExtensionModeHelper.getPaths(mode.masterRoutes), ...(this.game.isQuizEnabled() ? [] : [pathsMaster.settings])];
     }
     return [...pathsForState[state], ...this.extensions.flatMap(extension => ExtensionModeHelper.getPaths(extension.masterRoutes))];
   }

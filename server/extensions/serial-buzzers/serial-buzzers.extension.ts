@@ -1,5 +1,5 @@
 import {Buffer} from 'buffer';
-import {BoxSettingsHelper} from '../../../shared/shared';
+import {BoxSettingsHelper, ModesHelper} from '../../../shared/shared';
 import {ANALOG_BUZZERS_SETTING, hasAnalogBuzzers} from '../../../shared/extensions/serial-buzzers/analog-buzzers.setting';
 import {ConfigService} from '../../services/config.service';
 import {LoggerService} from '../../services/logger.service';
@@ -11,7 +11,8 @@ import {SerialPortService} from './serial-port.service';
  * The box's analog buzzers: wired to its buzzer ports and read by its microcontroller, which locks them in hardware
  * and tells the Pi over the serial port (config.json's "serial"). It sends one byte per event: a buzzer's "byte" from
  * config.json's "buzzers", or "softReleaseByte" for the release button. The server releases the microcontroller's
- * lock whenever the buzzers are released anywhere else. A box with ANALOG_BUZZERS=no in buzzerbox.txt has none.
+ * lock whenever the buzzers are released anywhere else. A box with ANALOG_BUZZERS=no in buzzerbox.txt has none, and
+ * neither has one that doesn't run the quiz (MODES).
  */
 export class SerialBuzzersExtension implements IServerExtension {
     public readonly id = 'serial-buzzers';
@@ -20,6 +21,10 @@ export class SerialBuzzersExtension implements IServerExtension {
     public start(host: IExtensionHost): void {
         this.host = host;
         BoxSettingsHelper.register(ANALOG_BUZZERS_SETTING);
+        if (!host.isModeEnabled(ModesHelper.QUIZ)) {
+            LoggerService.log(`The box doesn't run the quiz (${ModesHelper.KEY}), so the analog buzzers are off`);
+            return;
+        }
         if (!hasAnalogBuzzers(host.getBoxSetting(ANALOG_BUZZERS_SETTING.key))) {
             LoggerService.log('This box has no analog buzzers (ANALOG_BUZZERS=no), only the wireless ones are offered');
             return;
