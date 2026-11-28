@@ -126,11 +126,16 @@ The payload can hold, besides anything the extension needs at run time:
   `current/nginx/*.conf`, so the snippets switch with the release and a rollback takes them back too. The update
   helper checks the whole configuration with `nginx -t` before it reloads nginx, and rolls the update back if nginx
   refuses it. A bundle's post-install hook installs that site, so boxes set up before it get the include with their
-  first such update; that update itself is still checked by the box's old helper, which doesn't run `nginx -t`.
+  first such update. That update is still run by the box's old helper, which doesn't run `nginx -t`, so the hook checks
+  nginx itself then: if nginx refuses the configuration, it puts the site from before back (without the include), so
+  the box's pages stay reachable after the next boot, only without the extension's. A newer helper tells the hook
+  (`BUZZERBOX_CHECKS_NGINX=1`) that it checks nginx and rolls the update back itself.
 - **`hooks/post-install.d/<id>.sh`:** run as root by the core's `post-install.sh`, after its own steps, in the order of
   their names, with `INSTALL_DIR` and `PREVIOUS_VERSION` like it. That's where an extension installs or updates what
-  lives outside the release, e.g. a service of its own. One that fails is logged and the others still run. Like the
-  core's hook, its effects stay when the update is rolled back.
+  lives outside the release, e.g. a service of its own. One that fails is logged and the others still run, and the
+  update still counts as installed: the master's update card shows the names of the hooks that failed below it (the
+  helper passes the hook a file for them, `BUZZERBOX_HOOK_REPORT`). Like the core's hook, its effects stay when the
+  update is rolled back.
 
 Versions are compared by Semantic Versioning, which ignores what follows a `+`: the master doesn't show
 `1.7.0+games.1.3` as newer than an installed `1.7.0+games.1.2` (or `1.7.0`), though it still installs it. The

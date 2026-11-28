@@ -88,7 +88,10 @@ software on the box. To turn it off on a box, create `/etc/buzzerbox/require-sig
   version onto the box, and then runs the extensions' `hooks/post-install.d/*.sh`; they stay on a rollback, so they
   must keep working with older versions), checks nginx's configuration with `nginx -t` (it includes the release's
   `nginx/*.conf`), reloads nginx and restarts the server. If nginx refuses the configuration, or the new server doesn't
-  answer within 60 s, it switches back by itself. It keeps the last three releases.
+  answer within 60 s, it switches back by itself. It keeps the last three releases. If the post-install hook fails, e.g.
+  one of the extensions' hooks, the update still counts as installed, and its status (on the master's update card)
+  says which hooks failed. A helper from before the nginx check doesn't check nginx, so the post-install hook does it
+  then and keeps the nginx site from before if nginx refuses the new one.
 - It reports to `/var/lib/buzzerbox/update-status.json`, which the server reads again after the restart. Screens
   reload by themselves; the master offers to reload.
 - Updates need a writable root file system, so they are refused while the overlay file system of `raspi-config` is on.

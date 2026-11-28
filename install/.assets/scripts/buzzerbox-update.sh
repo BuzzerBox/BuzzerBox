@@ -271,10 +271,22 @@ install() {
   IS_NEW_RELEASE_IN_PLACE=1
   switchTo "${version}"
 
+  # what the master is told besides the version, see writeStatus
+  local notes="${unsigned:+Installed without a valid signature}"
   if [ -x "${RELEASES_DIR}/${version}/hooks/post-install.sh" ]; then
     log "Running the post-install hook"
-    INSTALL_DIR="${INSTALL_DIR}" PREVIOUS_VERSION="${previous}" "${RELEASES_DIR}/${version}/hooks/post-install.sh" \
-      || log "The post-install hook failed"
+    # the hook writes the names of the extensions' hooks that failed here; it leaves nginx's check to this helper
+    local hookReport="${STATE_DIR}/post-install-failures"
+    mkdir -p "${STATE_DIR}"
+    rm -f "${hookReport}"
+    if ! INSTALL_DIR="${INSTALL_DIR}" PREVIOUS_VERSION="${previous}" BUZZERBOX_CHECKS_NGINX=1 \
+      BUZZERBOX_HOOK_REPORT="${hookReport}" "${RELEASES_DIR}/${version}/hooks/post-install.sh"; then
+      local failed=""
+      [ -s "${hookReport}" ] && failed="$(head -n 1 "${hookReport}")"
+      log "The post-install hook failed${failed:+ (extensions' hooks: ${failed})}"
+      notes="${notes:+${notes}. }The post-install hook failed${failed:+ (extensions' hooks: ${failed})}. See: journalctl -t buzzerbox-update"
+    fi
+    rm -f "${hookReport}"
   fi
 
   local isNginxConfigValid=1
@@ -287,7 +299,7 @@ install() {
 
   if [ -n "${isNginxConfigValid}" ] && restartAndCheck; then
     rm -rf "${replaced}"
-    writeStatus succeeded "${version}" "${unsigned:+Installed without a valid signature}"
+    writeStatus succeeded "${version}" "${notes}"
     log "Version ${version} is running"
     cleanUpReleases "${previous}"
     return 0
