@@ -64,7 +64,24 @@ they follow), registered with `BoxSettingsHelper.register()` on the server (in `
 `shared/extensions/serial-buzzers/analog-buzzers.setting.ts`.
 
 The box's own scripts apply and write `buzzerbox.txt` (`buzzerbox-apply-settings`, `buzzerbox-settings.sh`) and must
-know the setting as well; see [box settings](box-settings.md). For now they still know `ANALOG_BUZZERS` themselves.
+know the setting as well; see [box settings](box-settings.md). They still know `ANALOG_BUZZERS` themselves. Any other
+extension declares its settings to them in a file of its own, `/etc/buzzerbox/settings.d/<id>.conf`, which its
+install hook (`hooks/post-install.d/`, see [builds with other extensions](#builds-with-other-extensions)) writes as
+root. Each line is a setting: its key, its default and the pattern its value must match (a bash extended regular
+expression, which the extension anchors itself), separated by tabs; lines starting with `#` are comments:
+
+```
+KARAOKE_MAX_PLAYERS	2	^[1-4]$
+```
+
+- `buzzerbox-apply-settings` takes such a key from `buzzerbox.txt` when its value matches the pattern (else the
+  default, logged like the core's), and writes every declared setting to `/etc/buzzerbox/box.conf`, with its value or
+  default. The extension's server or service reads it there when it starts.
+- `buzzerbox-settings.sh` lets the master change it (with `EDIT_IN_MASTER=true`), checked against the same pattern.
+- A key must be upper case (`[A-Z][A-Z0-9_]*`). A key of the core's, one another file declared already, and one whose
+  default doesn't match its pattern are ignored. Use the same rules in the `IBoxSettingDefinition`'s `isValid`.
+- `buzzerbox-apply-settings` comes with the box's image, not with an update bundle: a box from an older image leaves
+  the declared settings out of `box.conf` until it gets a newer image, so the extension needs a default of its own.
 
 ## Client
 

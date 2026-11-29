@@ -24,6 +24,9 @@ without quotes. For hosts, the [user guide](user/box-settings-and-updates.md) ex
 | `TOUCH_DISPLAY_SCALE` | `auto` | `auto`, or 1 to 3 with up to two decimals | How large the master is drawn on the touch display. `auto` aims at about 150 pixels per inch (1.5 on the 5" and 10" display, 1.25 on the 7" one). |
 | `EDIT_IN_MASTER` | `false` | `true`, `false` | `true` lets the master change these settings and the SSH keys, see [below](#in-the-master). Only the file can change it. |
 
+Extensions add settings of their own, e.g. karaoke's `KARAOKE_MAX_PLAYERS`, which they declare in
+`/etc/buzzerbox/settings.d/` (see [extensions](extensions.md#box-settings)); their own docs list them.
+
 A missing line, an empty value or an invalid value means the default. Unknown keys are ignored. The defaults come
 from `provisioning/group_vars/all.yml` and are stored on the box in `/etc/buzzerbox/settings.defaults`.
 
@@ -42,7 +45,7 @@ From the settings, the script writes (only what changed):
 | The hostnames, for the devices | `/etc/buzzerbox/hosts`, read by NetworkManager's dnsmasq |
 | The hostnames, for the box itself | `/etc/hosts`, on `127.0.0.1` |
 | The WiFi the wireless buzzers are given | `/etc/buzzerbox/wireless-buzzers.conf` (readable by the group `dialout`), see `udpBuzzer.provisioning.settingsFile` |
-| The game server's settings (`ANALOG_BUZZERS`, `MODES` in lower case without spaces) | `/etc/buzzerbox/box.conf`, see `boxSettingsFile`; the server, and the services of extensions, read it when they start |
+| The game server's settings (`ANALOG_BUZZERS`, `MODES` in lower case without spaces) and the extensions' (each declared one, with its value or default) | `/etc/buzzerbox/box.conf`, see `boxSettingsFile`; the server, and the services of extensions, read it when they start |
 | The WiFi country | `iw reg set`, and `cfg80211.ieee80211_regdom` on the kernel command line |
 | The antenna | a block in `config.txt` (`dtparam=ant2` under `[cm4]`) |
 | The touch display | a block in `config.txt` (its overlay on `DISP1`) |

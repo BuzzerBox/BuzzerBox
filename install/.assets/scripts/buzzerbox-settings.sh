@@ -26,6 +26,9 @@ KEYS=(MODES WIFI_SSID WIFI_PASSPHRASE WIFI_COUNTRY_CODE WIFI_CHANNEL WIFI_ANTENN
   SERVER_HOSTNAMES SCREEN_MODE TOUCH_DISPLAY TOUCH_DISPLAY_ROTATION TOUCH_DISPLAY_SCALE)
 DHCP_FIRST=50
 DHCP_LAST=150
+# the settings that extensions declare, one file per extension, as buzzerbox-apply-settings reads them
+EXTENSION_SETTINGS_DIR="${BUZZERBOX_EXTENSION_SETTINGS_DIR:-/etc/buzzerbox/settings.d}"
+declare -A extensionPatterns
 
 log() {
   echo "buzzerbox-settings: $*" >&2
@@ -53,6 +56,24 @@ fileValue() {
     fi
   done < "${SETTINGS_FILE}"
   printf '%s' "${value}"
+}
+
+# The extensions' settings, as readExtensionSettings in buzzerbox-apply-settings reads them: their keys and the pattern
+# of each one's value, without the core's keys and the settings whose default doesn't match their pattern
+readExtensionSettings() {
+  local file key default pattern
+  for file in "${EXTENSION_SETTINGS_DIR}"/*.conf; do
+    [ -f "${file}" ] || continue
+    while IFS=$'\t' read -r key default pattern || [ -n "${key}" ]; do
+      key="${key//$'\r'/}"
+      pattern="${pattern//$'\r'/}"
+      if [ -z "${key}" ] || [[ "${key}" == \#* ]] || [[ ! "${key}" =~ ^[A-Z][A-Z0-9_]*$ ]] || [ "${key}" = "${EDIT_KEY}" ] \
+        || isKnownKey "${key}" || [ -z "${pattern}" ] || [[ ! "${default}" =~ ${pattern} ]]; then
+        continue
+      fi
+      extensionPatterns["${key}"]="${pattern}"
+    done < "${file}"
+  done
 }
 
 # The same as isValid in buzzerbox-apply-settings
@@ -85,10 +106,12 @@ isValid() {
     TOUCH_DISPLAY_ROTATION) [[ "${value}" =~ ^(0|90|180|270)$ ]] ;;
     SCREEN_MODE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^[1-9][0-9]{2,3}x[1-9][0-9]{2,3}(@[1-9][0-9]{1,2}(\.[0-9]{1,3})?)?$ ]] ;;
     TOUCH_DISPLAY_SCALE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^(1(\.[0-9]{1,2})?|2(\.[0-9]{1,2})?|3(\.0{1,2})?)$ ]] ;;
-    *) return 1 ;;
+    # an extension's setting (readExtensionSettings)
+    *) [ -n "${extensionPatterns[${key}]+set}" ] && [[ "${value}" =~ ${extensionPatterns[${key}]} ]] ;;
   esac
 }
 
+# A key of the core's (KEYS)
 isKnownKey() {
   local key="$1" known
   for known in "${KEYS[@]}"; do
@@ -97,6 +120,11 @@ isKnownKey() {
     fi
   done
   return 1
+}
+
+# A key the master may change: the core's, or an extension's
+isChangeableKey() {
+  isKnownKey "$1" || [ -n "${extensionPatterns[$1]+set}" ]
 }
 
 checkEditable() {
@@ -176,7 +204,7 @@ write() {
     fi
     key="${line%%=*}"
     value="${line#*=}"
-    if ! isKnownKey "${key}"; then
+    if ! isChangeableKey "${key}"; then
       log "${key} can't be changed"
       return 1
     fi
@@ -218,6 +246,8 @@ write() {
   sync
   log "Changed ${keys[*]} in ${SETTINGS_FILE}, which counts from the next start"
 }
+
+readExtensionSettings
 
 case "${1:-}" in
   write) write ;;
