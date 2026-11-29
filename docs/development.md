@@ -111,6 +111,9 @@ server/media/DevStick/             a stick named "DevStick"
 
 ## Tests and lint
 
+The [Playwright quiz test](../deploy/e2e/README.md) runs the master, an audience
+screen and virtual buzzers against the real server in Docker Compose.
+
 There are no server tests. The client's specs run with Karma and Jasmine:
 
 ```sh
