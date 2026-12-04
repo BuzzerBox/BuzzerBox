@@ -129,18 +129,18 @@ describe('ClassicRoundRules', () => {
   it('scores the points of the question, as games did before rounds', () => {
     const first = rules.completeProgress(round, undefined);
     const second = rules.selectQuestion(round, first, 1);
-    expect(rules.getGradePoints(round, first, EGradeResults.CORRECT, undefined)).toBe(1);
-    expect(rules.getGradePoints(round, second, EGradeResults.CORRECT, undefined)).toBe(3);
-    expect(rules.getGradePoints(round, second, EGradeResults.DOUBLE, undefined)).toBe(6);
-    expect(rules.getGradePoints(round, second, EGradeResults.WRONG, undefined)).toBe(-3);
+    expect(rules.getGradePoints(round, first, EGradeResults.CORRECT, 'team', undefined)).toBe(1);
+    expect(rules.getGradePoints(round, second, EGradeResults.CORRECT, 'team', undefined)).toBe(3);
+    expect(rules.getGradePoints(round, second, EGradeResults.DOUBLE, 'team', undefined)).toBe(6);
+    expect(rules.getGradePoints(round, second, EGradeResults.WRONG, 'team', undefined)).toBe(-3);
     expect(rules.mayBuzz(round, second, 'team')).toBeTrue();
   });
 
   it('follows the scoring of the game', () => {
     const second = rules.selectQuestion(round, rules.completeProgress(round, undefined), 1);
     const scoring = ScoringHelper.NEW_GAME_SCORING;
-    expect(rules.getGradePoints(round, second, EGradeResults.CORRECT, scoring)).toBe(3);
-    expect(rules.getGradePoints(round, second, EGradeResults.WRONG, scoring)).toBe(0);
-    expect(rules.getGradePoints(round, second, EGradeResults.DOUBLE, {doubleAnswer: 'plusOne'})).toBe(4);
+    expect(rules.getGradePoints(round, second, EGradeResults.CORRECT, 'team', scoring)).toBe(3);
+    expect(rules.getGradePoints(round, second, EGradeResults.WRONG, 'team', scoring)).toBe(0);
+    expect(rules.getGradePoints(round, second, EGradeResults.DOUBLE, 'team', {doubleAnswer: 'plusOne'})).toBe(4);
   });
 });

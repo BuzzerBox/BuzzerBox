@@ -803,7 +803,8 @@
       "deleted": "{{name}} gelöscht",
       "mode": {
         "classic": "Klassisch",
-        "jeopardy": "Jeopardy"
+        "jeopardy": "Jeopardy",
+        "final": "Finale"
       }
     },
     "board": {
@@ -815,7 +816,13 @@
       "empty": "Noch leer",
       "addCategory": "Kategorie hinzufügen",
       "addValue": "Wert hinzufügen",
-      "fill": "Füge Kategorien und Werte hinzu, um das Spielbrett zu füllen."
+      "fill": "Füge Kategorien und Werte hinzu, um das Spielbrett zu füllen.",
+      "dailyDouble": "Daily Double",
+      "dailyDoubleHint": "Nur das Team, das die Kachel wählt, antwortet, und setzt dafür einen Einsatz."
+    },
+    "final": {
+      "hint": "Zuerst sehen die Teams die Kategorie und setzen einen Teil ihrer Punkte, dann kommt die Frage. Die Teams schreiben ihre Antwort auf, die Spielleitung bewertet jedes Team.",
+      "category": "Kategorie"
     }
   },
   "editMedia": {
@@ -1043,6 +1050,27 @@
       "backHint": "Zeige wieder das Spielbrett; die Kachel bleibt offen",
       "closeWithoutPoints": "Ohne Punkte schließen",
       "closeWithoutPointsHint": "Niemand wusste es: Kachel ohne Punkte schließen"
+    },
+    "wager": {
+      "dailyDouble": "Daily Double!",
+      "final": "Finale",
+      "whoPicked": "Welches Team hat die Kachel gewählt?",
+      "input": "Einsatz (0 bis {{max}})",
+      "set": "Einsatz festlegen",
+      "done": "Einsatz steht",
+      "wagered": "hat gesetzt",
+      "wagering": "setzt …",
+      "showQuestion": "Frage zeigen",
+      "showQuestionHint": "Zeige die Frage auf der Anzeige",
+      "waitForWagers": "Erst wenn alle Teams gesetzt haben",
+      "wager": "Einsatz {{wager}}",
+      "correct": "Richtig (+{{wager}})",
+      "wrong": "Falsch (−{{wager}})",
+      "resultCorrect": "Richtig, +{{wager}}",
+      "resultWrong": "Falsch, −{{wager}}",
+      "resultNone": "{{result}}, 0",
+      "correctResult": "Richtig",
+      "wrongResult": "Falsch"
     }
   },
   "rounds": {

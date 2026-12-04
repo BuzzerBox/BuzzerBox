@@ -126,6 +126,16 @@ first; after that, the team that answers correctly picks next, and you can chang
 
 On the screen, closed tiles leave a gap, and the team that picks is shown above the board.
 
+**Daily Double.** On the master, a Daily Double is marked *DD* on the board; the screen only shows it once it is
+opened. Nobody buzzes: choose the team that picked it, if no team picks yet, and enter its **wager** (up to its points,
+or the board's highest value if that is more), then **Set wager** (*Einsatz festlegen*). The question follows, and you
+grade it with **Correct** (*Richtig*) or **Wrong** (*Falsch*): the team wins or loses its wager, whatever the game's
+scoring says.
+
+**Final.** The screen shows the final's category first. Enter every team's wager (up to its points), then **Show
+question** (*Frage zeigen*), which only works once every team has wagered. The teams write their answers down; grade
+each team with **Correct** or **Wrong**, and it wins or loses its wager.
+
 ### Media
 
 A question with an image, video, audio or slideshow has its media controls on the game master:

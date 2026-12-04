@@ -67,10 +67,12 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 |---|---|
 | `version` | Its number, set by the server when it stores it. |
 | `savedAt` | ISO date, from the server's `ClockService` (the master's clock, since the box has none). |
-| `rounds[]` | Played one after the other, each by the rules of its `mode` (`shared/rules/`, `RoundRulesHelper`): `classic` (its `questions` one after the other, and every team may buzz) or `jeopardy` (a board, see below). A version with a mode this version of the BuzzerBox doesn't know is refused (`GameFormatHelper.checkRounds`). |
+| `rounds[]` | Played one after the other, each by the rules of its `mode` (`shared/rules/`, `RoundRulesHelper`): `classic` (its `questions` one after the other, and every team may buzz) `jeopardy` (a board, see below) or `final` (one question with wagers, see below). A version with a mode this version of the BuzzerBox doesn't know is refused (`GameFormatHelper.checkRounds`). |
 | `rounds[].id`, `questions[].id` | Stay the same when a round or question is changed or moved in a later version, so states remember their progress by them. Missing or repeated IDs are filled in when a version is read, the same way each time. |
 | `rounds[].name` | Shown to the master and on the screens in games of several rounds. Empty means "Round <number>" in the master's language. |
 | `rounds[].values[]`, `categories[]` | Only for `jeopardy`: the rows of the board from the top, and its columns, each with a `name` and one question in `questions` for each value (`questions[i]` is worth `values[i]`, whatever its own `points` say). A correct answer is worth the tile's value; a double or wrong one counts as the game's `scoring` says. |
+| `rounds[].dailyDoubleQuestionIds[]` | Only for `jeopardy`, optional: the tiles that are a Daily Double, by their questions' IDs. Only the team that picked one answers it, for a wager of up to its points (or the board's highest value, if that is more), which it wins or loses. |
+| `rounds[].category`, `question` | Only for `final`: the category, which the teams see first, and the one question. Every team wagers up to its points, writes its answer down and wins or loses its wager. |
 | `rounds[].questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. |
 | `rounds[].questions[].points` | What a correct answer is worth. Missing means 1. |
 | `rounds[].questions[].notes` | Notes for the host, like presenter notes. They are never sent to the screens. |
@@ -132,7 +134,9 @@ missing setting means the scoring from before it could be chosen: `double` and `
 - `gameState.roundProgress` holds how far each round got, by round ID, so going back to a round continues it. For a
   classic round it is the ID of its current question (`currentQuestionId`); for a Jeopardy round the IDs of the closed
   tiles' questions (`playedQuestionIds`), the open tile (`openQuestionId`, null while the board is shown) and the team
-  that picks next (`pickingTeamId`, null until the master chose one). What doesn't fit the version (an unknown round or question) starts
+  that picks next (`pickingTeamId`, null until the master chose one), and the wager on an open Daily Double (`wagers`,
+  by team ID). For a final: whether the question is shown yet (`questionShown`), the `wagers` and how the master graded
+  each team (`gradeResults`, by team ID, `EGradeResults`). Wagers count as they are, whatever the game's `scoring` says. What doesn't fit the version (an unknown round or question) starts
   over, see `IRoundRules.completeProgress`.
 - `gameState` is `IGameState` (`shared/interfaces/IGameState.ts`), the same object the server sends to screens. Fields
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old

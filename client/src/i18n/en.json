@@ -803,7 +803,8 @@
       "deleted": "{{name}} deleted",
       "mode": {
         "classic": "Classic",
-        "jeopardy": "Jeopardy"
+        "jeopardy": "Jeopardy",
+        "final": "Final"
       }
     },
     "board": {
@@ -815,7 +816,13 @@
       "empty": "Still empty",
       "addCategory": "Add category",
       "addValue": "Add value",
-      "fill": "Add categories and values to fill the board."
+      "fill": "Add categories and values to fill the board.",
+      "dailyDouble": "Daily Double",
+      "dailyDoubleHint": "Only the team that picks the tile answers it, for a wager."
+    },
+    "final": {
+      "hint": "First the teams see the category and wager part of their points, then the question follows. The teams write their answers down, and the host grades every team.",
+      "category": "Category"
     }
   },
   "editMedia": {
@@ -1043,6 +1050,27 @@
       "backHint": "Show the board again; the tile stays open",
       "closeWithoutPoints": "Close without points",
       "closeWithoutPointsHint": "Nobody knew it: close the tile without points"
+    },
+    "wager": {
+      "dailyDouble": "Daily Double!",
+      "final": "Final",
+      "whoPicked": "Which team picked the tile?",
+      "input": "Wager (0 to {{max}})",
+      "set": "Set wager",
+      "done": "Wager set",
+      "wagered": "has wagered",
+      "wagering": "wagering …",
+      "showQuestion": "Show question",
+      "showQuestionHint": "Show the question on the screens",
+      "waitForWagers": "Only once every team has wagered",
+      "wager": "Wager {{wager}}",
+      "correct": "Correct (+{{wager}})",
+      "wrong": "Wrong (−{{wager}})",
+      "resultCorrect": "Correct, +{{wager}}",
+      "resultWrong": "Wrong, −{{wager}}",
+      "resultNone": "{{result}}, 0",
+      "correctResult": "Correct",
+      "wrongResult": "Wrong"
     }
   },
   "rounds": {

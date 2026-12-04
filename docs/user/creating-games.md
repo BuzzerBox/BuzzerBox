@@ -58,7 +58,10 @@ round to edit it. **Add round** (*Runde hinzufügen*) adds one of these kinds:
 - **Classic** (*Klassisch*): questions one after the other, as above.
 - **Jeopardy**: a board of categories and values (100 to 500 to begin with). Each category has one question for each
   value, and a tile is worth its value instead of points of its own. Name the categories, add or delete categories and
-  values with the buttons below the board, and tap a tile to edit its question.
+  values with the buttons below the board, and tap a tile to edit its question. Switch on **Daily Double** for a tile
+  to have only the team that picks it answer, for a wager; the board in the editor marks it.
+- **Final** (*Finale*): one question to end the game with. Enter its **Category** (*Kategorie*), which the teams see
+  first, and the question. The teams wager on it and write their answers down.
 
 Each round has a **name**, which the master and the screens show in games of several rounds. The arrows move the
 round that is shown forward or back, and the bin deletes it (*Undo* brings it back).

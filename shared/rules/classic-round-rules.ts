@@ -56,7 +56,11 @@ export class ClassicRoundRules implements IRoundRules<IClassicRound, IClassicRou
         return true;
     }
 
-    public getGradePoints(round: IClassicRound, progress: IClassicRoundProgress, result: EGradeResults, scoring: Partial<IScoring> | undefined): number {
+    public mayGrade(round: IClassicRound, progress: IClassicRoundProgress, teamId: string): boolean {
+        return true;
+    }
+
+    public getGradePoints(round: IClassicRound, progress: IClassicRoundProgress, result: EGradeResults, teamId: string, scoring: Partial<IScoring> | undefined): number {
         return ScoringHelper.getPointsChange(result, ClassicRoundRules.getQuestionPoints(this.getCurrentQuestion(round, progress)), scoring);
     }
 

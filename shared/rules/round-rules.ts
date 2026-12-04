@@ -59,10 +59,15 @@ export interface IRoundRules<R extends IRound = IRound, P extends IRoundProgress
     mayBuzz(round: R, progress: P, teamId: string): boolean;
 
     /**
-     * What a graded answer adds to the team's points, as far as the game's scoring allows (IGameState.scoring); negative
-     * for a wrong one that costs points
+     * Whether the master may grade the answer of the team now, e.g. not twice in the final
      */
-    getGradePoints(round: R, progress: P, result: EGradeResults, scoring: Partial<IScoring> | undefined): number;
+    mayGrade(round: R, progress: P, teamId: string): boolean;
+
+    /**
+     * What a graded answer of the team adds to its points, as far as the game's scoring allows (IGameState.scoring);
+     * negative for a wrong one that costs points. A wager is won or lost whatever the scoring says.
+     */
+    getGradePoints(round: R, progress: P, result: EGradeResults, teamId: string, scoring: Partial<IScoring> | undefined): number;
 
     /**
      * How the round goes on after the master graded the answer of the team; the server, the master and the screens

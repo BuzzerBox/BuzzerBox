@@ -138,7 +138,7 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
 
   public getPointsLabel(): string | null {
     // a tile of a Jeopardy board has its value in the title
-    return this.game.getOpenTile() ? null : this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
+    return this.game.getOpenTile() || this.game.getCurrentFinalRound() ? null : this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
   }
 
   public endGame(): void {

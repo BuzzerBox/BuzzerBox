@@ -1,0 +1,49 @@
+<div class="title" [class.reveal]="isScreen">
+  {{(isFinal() ? 'play.wager.final' : 'play.wager.dailyDouble') | transloco}}
+</div>
+<div class="category">
+  {{getCategory()}}
+  @if (!isFinal() && getTileValue() !== undefined) {
+    <span class="value"> · {{getTileValue()}}</span>
+  }
+</div>
+
+@if (!isFinal() && !getPickingTeam()) {
+  @if (isMaster) {
+    <p class="hint">{{'play.wager.whoPicked' | transloco}}</p>
+    <div class="teams-choice">
+      @for (team of getAllTeams(); track team.teamId) {
+        <button mat-stroked-button type="button" [style.--team-color]="getTeamColor(team)" (click)="choosePickingTeam(team)">{{team.name}}</button>
+      }
+    </div>
+  }
+} @else {
+  <div class="wagers">
+    @for (team of getTeams(); track team.teamId) {
+      <div class="wager" [style.--team-color]="getTeamColor(team)" [class.done]="hasWagered(team)">
+        <span class="team-name">{{team.name}}</span>
+        @if (isMaster) {
+          <span class="team-points">{{formatPoints(team.points ?? 0)}}</span>
+          <label class="wager-input">
+            <span>{{'play.wager.input' | transloco: {max: getMaxWager(team)} }}</span>
+            <input #wagerInput type="number" min="0" [max]="getMaxWager(team)" step="1" [value]="getWager(team) ?? ''"
+                   (change)="isFinal() && setWager(team, wagerInput.value)" (keydown.enter)="setWager(team, wagerInput.value)">
+          </label>
+          @if (!isFinal()) {
+            <button mat-raised-button color="primary" type="button" (click)="setWager(team, wagerInput.value)">{{'play.wager.set' | transloco}}</button>
+          } @else if (hasWagered(team)) {
+            <mat-icon class="done-icon" [title]="'play.wager.done' | transloco">check_circle</mat-icon>
+          }
+        } @else {
+          <span class="wager-state">{{(hasWagered(team) ? 'play.wager.wagered' : 'play.wager.wagering') | transloco}}</span>
+        }
+      </div>
+    }
+  </div>
+  @if (isMaster && isFinal()) {
+    <div class="final-actions">
+      <button mat-raised-button color="primary" type="button" [disabled]="!haveAllWagered()" (click)="showQuestion()"
+              [title]="(haveAllWagered() ? 'play.wager.showQuestionHint' : 'play.wager.waitForWagers') | transloco">{{'play.wager.showQuestion' | transloco}}</button>
+    </div>
+  }
+}

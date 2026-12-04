@@ -129,6 +129,16 @@ wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederz
 
 Auf der Anzeige lassen geschlossene Kacheln eine Lücke, und das wählende Team steht über dem Spielbrett.
 
+**Daily Double.** Auf der Spielleitung ist ein Daily Double auf dem Spielbrett mit *DD* markiert; die Anzeige zeigt es
+erst, wenn es geöffnet ist. Niemand buzzert: Wähle das Team, das es gewählt hat, falls noch kein Team wählt, und gib
+seinen **Einsatz** ein (bis zu seinen Punkten, oder bis zum höchsten Wert des Spielbretts, wenn der höher ist), dann
+**Einsatz festlegen**. Die Frage folgt, und du bewertest sie mit **Richtig** oder **Falsch**: Das Team gewinnt oder
+verliert seinen Einsatz, egal was die Wertung des Spiels sagt.
+
+**Finale.** Die Anzeige zeigt zuerst die Kategorie des Finales. Gib den Einsatz jedes Teams ein (bis zu seinen Punkten),
+dann **Frage zeigen**, was erst geht, wenn alle Teams gesetzt haben. Die Teams schreiben ihre Antworten auf; bewerte
+jedes Team mit **Richtig** oder **Falsch**, und es gewinnt oder verliert seinen Einsatz.
+
 ### Medien
 
 Eine Frage mit Bild, Video, Audio oder Bildserie hat bei der Spielleitung ihre Mediensteuerung:
