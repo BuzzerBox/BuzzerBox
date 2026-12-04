@@ -282,6 +282,10 @@ export class StorageService {
         return {resolved, dirs};
     }
 
+    private isPlayedRightNow(locationId: string, gameName: string, version: number): boolean {
+        return this.isActive(locationId, gameName) && this.activeGame.gameVersion === version;
+    }
+
     private isActive(locationId: string, gameName: string): boolean {
         return this.activeGame != null && this.activeGame.locationId === locationId && this.activeGame.gameName === gameName;
     }
@@ -328,21 +332,31 @@ export class StorageService {
             }
         }
         const versions: IGameVersionInfo[] = [];
+        const played = new Set<number>();
         // walked only once a version shows media, which keeps listing many games on a slow stick quick
         let existingMedia: Set<string> | undefined;
         for (const version of await this.listVersionNumbers(dirs.versions)) {
             const definition = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, version));
             if (definition != null) {
+                const stateCount = states.filter(state => state.gameVersion === version).length;
+                if (definition.playedAt != null || stateCount > 0 || this.isPlayedRightNow(resolved.location.id, gameName, version)) {
+                    played.add(version);
+                }
                 versions.push({
                     version,
                     savedAt: definition.savedAt,
                     questionCount: definition.questions?.length ?? 0,
                     missingMediaCount: await this.countMissingMedia(definition, dirs, () => existingMedia, paths => existingMedia = paths),
-                    stateCount: states.filter(state => state.gameVersion === version).length
+                    stateCount,
+                    isDraft: false
                 });
             }
         }
         versions.sort((a, b) => b.version - a.version);
+        // only the latest version can be a draft, see IGameDefinition.playedAt
+        if (versions.length > 0 && !played.has(versions[0].version)) {
+            versions[0].isDraft = true;
+        }
         states.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
         return {
             name: gameName,
@@ -691,10 +705,13 @@ export class StorageService {
     }
 
     /**
-     * Stores the questions as a new version of the game, which is created if it doesn't exist yet. If they are the same
-     * as in the latest version, no version is added.
+     * Stores the questions as a version of the game, which is created if it doesn't exist yet. If they are the same as in
+     * the latest version, nothing is saved. If they were edited from the latest version (baseVersion) and it is a draft,
+     * they overwrite it; otherwise they become a new version, a draft again.
      */
-    public async saveVersion(locationId: string, gameName: string, body: {questions?: unknown, mediaDefaults?: unknown, scoring?: unknown, ext?: unknown}): Promise<IGameVersionInfo & {unchanged: boolean}> {
+    public async saveVersion(locationId: string, gameName: string,
+                             body: {questions?: unknown, mediaDefaults?: unknown, scoring?: unknown, ext?: unknown, baseVersion?: unknown}):
+        Promise<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}> {
         if (!Array.isArray(body?.questions)) {
             throw new StorageError(400, 'A game version needs its questions');
         }
@@ -722,10 +739,11 @@ export class StorageService {
             if (latestDefinition != null && isEqual(latestDefinition.questions, questions)
                 && isEqual(latestDefinition.mediaDefaults, mediaDefaults) && isEqual(latestDefinition.scoring, scoring)
                 && isEqual(latestDefinition.ext, ext)) {
-                return {...await this.getVersionInfo(resolved, gameName, latest), unchanged: true};
+                return {...await this.getVersionInfo(resolved, gameName, latest), unchanged: true, overwritten: false};
             }
         }
-        const version = await this.getHighestVersionNumber(dirs) + 1;
+        const overwrite = latest != null && body.baseVersion === latest && !!(await this.getVersionInfo(resolved, gameName, latest))?.isDraft;
+        const version = overwrite ? latest : await this.getHighestVersionNumber(dirs) + 1;
         const definition: IGameDefinition = {
             formatVersion: CURRENT_GAME_FORMAT_VERSION,
             kind: 'game',
@@ -742,9 +760,9 @@ export class StorageService {
         if (ext != null) {
             definition.ext = ext;
         }
-        await this.writeJsonAtomically(this.getVersionFile(dirs, version), definition, false);
-        LoggerService.log(`Saved version ${version} of ${gameName} on ${resolved.location.name}`);
-        return {...await this.getVersionInfo(resolved, gameName, version), unchanged: false};
+        await this.writeJsonAtomically(this.getVersionFile(dirs, version), definition, overwrite);
+        LoggerService.log(`${overwrite ? 'Overwrote the draft' : 'Saved'} version ${version} of ${gameName} on ${resolved.location.name}`);
+        return {...await this.getVersionInfo(resolved, gameName, version), unchanged: false, overwritten: overwrite};
     }
 
     private async countMissingMedia(definition: IGameDefinition, dirs: IGameDirectories, getPaths: () => Set<string> | undefined,
@@ -809,6 +827,20 @@ export class StorageService {
         const highestVersion = await this.getHighestVersionNumber(dirs);
         await this.writeJsonAtomically(this.getNumberingFile(dirs), {highestVersion}, true);
         await fs.unlink(this.getVersionFile(dirs, versionInfo.version));
+    }
+
+    /**
+     * A game was started with the version: it is no draft anymore, and never changes from now on
+     */
+    public async markVersionPlayed(ref: IGameStorageRef): Promise<void> {
+        const {dirs} = await this.getExistingGame(ref.locationId, ref.gameName, true);
+        const file = this.getVersionFile(dirs, ref.gameVersion);
+        const definition = await this.readJsonOrNull<IGameDefinition>(file);
+        if (definition == null || definition.playedAt != null) {
+            return;
+        }
+        definition.playedAt = ClockService.get().nowAsIsoString();
+        await this.writeJsonAtomically(file, definition, true);
     }
 
     // ---- states ----

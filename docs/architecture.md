@@ -229,7 +229,7 @@ screen and the server check the setting.
 
 ## Games and storage
 
-A game is a folder with immutable versions, states and media, on the box (`storage.boxPath`) or on a USB stick
+A game is a folder with versions (the latest a draft that saving overwrites until a game is started with it, then immutable), states and media, on the box (`storage.boxPath`) or on a USB stick
 (`buzzerbox-games/` on every folder of `storage.usbPath`). The [game file format](game-file-format.md) describes the
 files.
 

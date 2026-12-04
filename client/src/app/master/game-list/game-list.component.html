@@ -45,6 +45,9 @@
                           @if (version.version === game.latestVersion) {
                             <span class="badge">{{'games.latest' | transloco}}</span>
                           }
+                          @if (version.isDraft) {
+                            <span class="badge draft" [matTooltip]="'games.draftHint' | transloco">{{'games.draft' | transloco}}</span>
+                          }
                           @if (isBroken(version)) {
                             <span class="badge broken">{{'common.mediaMissing' | transloco}}</span>
                           }
@@ -176,6 +179,9 @@
                         {{'common.version' | transloco: {version: version.version} }}
                         @if (version.version === game.latestVersion) {
                           <span class="badge">{{'games.latest' | transloco}}</span>
+                        }
+                        @if (version.isDraft) {
+                          <span class="badge draft" [matTooltip]="'games.draftHint' | transloco">{{'games.draft' | transloco}}</span>
                         }
                         @if (isBroken(version)) {
                           <span class="badge broken" [matTooltip]="getBrokenHint(version)"><mat-icon inline>broken_image</mat-icon> {{'common.mediaMissing' | transloco}}</span>

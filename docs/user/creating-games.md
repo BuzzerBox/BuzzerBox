@@ -10,8 +10,10 @@ At the top of *Manage games*, choose the **storage location**: the **BuzzerBox**
 it. A game keeps everything in one folder there: its questions, its savegames and its media. That is how a whole game
 can be moved or copied in one go.
 
-A game has **versions**. Saving it in the editor makes a new version, and a savegame always keeps playing the version
-it was started with. So you can change a game while a savegame of it is half played, and the savegame isn't affected.
+A game has **versions**. The latest version is a **draft** (*draft*) until a game is started with it: saving it in the
+editor again updates the draft. Once a game was started with it, it never changes, and saving makes a new version (a
+draft again). A savegame always keeps playing the version it was started with. So you can change a game while a savegame
+of it is half played, and the savegame isn't affected.
 
 ## The editor
 
@@ -52,8 +54,9 @@ brings it back). A question marked *Not complete yet* still lacks its text, an a
 
 ### 3. Save
 
-**Save game** (*Spiel speichern*) saves a new version. If nothing changed, the game stays at its version. **Play
-version …** then starts it right away.
+**Save game** (*Spiel speichern*) updates the draft you are editing, or saves a new version if a game was already
+started with the version (the editor says which, below the game's name). If nothing changed, the game stays at its
+version. **Play version …** then starts it right away; from then on it is no draft.
 
 ## Media
 
@@ -72,7 +75,7 @@ games*:
   them like `01.jpg`, `02.jpg`, or `1.jpg` … `10.jpg`, which also sorts right.
 
 Uploading a file that the folder already has asks whether to replace it; every question that shows it shows the new one
-then. A file that a version of the game shows can't be renamed, moved or deleted, since versions never change.
+then. A file that a version of the game shows can't be renamed, moved or deleted, since the version relies on it.
 
 ### Which files work
 
@@ -105,8 +108,9 @@ BuzzerBox before the game**, on the TV it will be shown on.
 Open a game in *Manage games* to see:
 
 
-- **Versions**, the newest first. *New version from it* opens the editor with its questions; a version without
-  savegames can be deleted. A version whose media are missing is marked.
+- **Versions**, the newest first. The latest is marked *draft* as long as no game was started with it. *New version
+  from it* opens the editor with its questions; a version without savegames can be deleted. A version whose media are
+  missing is marked.
 - **Savegames**: each time the game was played, with how far it got. They can be renamed or deleted.
 - **Media**: the game's media folder.
 - **Manage** (*Verwalten*): rename the game, **move or copy** it with everything in it to another storage location (from

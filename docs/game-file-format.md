@@ -20,7 +20,7 @@ URLs don't allow them (`StorageApiHelper.isValidName`).
 
 | Part | What it is |
 |---|---|
-| `versions/<n>.json` | One version of the questions (`IGameDefinition`). Saving in the editor adds a new version if anything changed, and **a version is never changed afterwards**. A version that a state plays can't be deleted. |
+| `versions/<n>.json` | One version of the questions (`IGameDefinition`). The latest version is a **draft** until a game is started with it: saving in the editor from it overwrites it (`baseVersion` in the save request). `AutosaveService.begin` then sets `playedAt`, and from then on **the version is never changed**; saving adds a new version if anything changed. A version from before drafts counts as played if a state plays it. A version that a state plays can't be deleted. |
 | `versions/numbering.json` | `{"highestVersion": n}`: the highest number ever given, so a deleted version's number isn't given again to other questions. |
 | `states/<state>.json` | One time the game is played (`IGameInstanceState`): teams, points and progress, pinned to the version it was started with. The server writes it while the game runs (see autosave in the [architecture](architecture.md#games-and-storage)). |
 | `media/` | The game's images, videos and audio. Questions refer to them by paths **relative to this folder**, with `/` between folders, so the whole folder can be copied between the box and a stick. Media that a version shows can't be deleted, renamed or moved. |
@@ -59,6 +59,7 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 |---|---|
 | `version` | Its number, set by the server when it stores it. |
 | `savedAt` | ISO date, from the server's `ClockService` (the master's clock, since the box has none). |
+| `playedAt` | Optional ISO date: when a game was first started with the version. Without it, the latest version is a draft that saving from it in the editor overwrites. |
 | `questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. |
 | `questions[].points` | What a correct answer is worth. Missing means 1. |
 | `questions[].notes` | Notes for the host, like presenter notes. They are never sent to the screens. |
