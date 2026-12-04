@@ -10,6 +10,10 @@ import {ScoringHelper} from '../helper/scoring.helper';
  * a double or wrong one as the game's scoring says (ScoringHelper).
  */
 export class ClassicRoundRules implements IRoundRules<IClassicRound, IClassicRoundProgress> {
+    public isWellFormed(round: unknown): boolean {
+        return Array.isArray((round as Partial<IClassicRound>)?.questions);
+    }
+
     public completeProgress(round: IClassicRound, progress: Partial<IClassicRoundProgress> | undefined): IClassicRoundProgress {
         const isInRound = round.questions.some(question => question.id === progress?.currentQuestionId);
         return {currentQuestionId: isInRound ? progress.currentQuestionId : (round.questions[0]?.id ?? null)};
@@ -54,6 +58,11 @@ export class ClassicRoundRules implements IRoundRules<IClassicRound, IClassicRou
 
     public getGradePoints(round: IClassicRound, progress: IClassicRoundProgress, result: EGradeResults, scoring: Partial<IScoring> | undefined): number {
         return ScoringHelper.getPointsChange(result, ClassicRoundRules.getQuestionPoints(this.getCurrentQuestion(round, progress)), scoring);
+    }
+
+    public afterGrade(round: IClassicRound, progress: IClassicRoundProgress, teamId: string, result: EGradeResults): IClassicRoundProgress {
+        // the master goes on to the next question by hand
+        return progress;
     }
 
     /**

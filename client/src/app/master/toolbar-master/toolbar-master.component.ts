@@ -123,6 +123,13 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * E.g. "Question 3/10", or the category and value of a tile of a Jeopardy board
+   */
+  public getQuestionTitle(): string {
+    return this.game.getQuestionTitle();
+  }
+
+  /**
    * Only in games with several rounds
    */
   public getRoundName(): string | null {
@@ -130,7 +137,8 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
   }
 
   public getPointsLabel(): string | null {
-    return this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
+    // a tile of a Jeopardy board has its value in the title
+    return this.game.getOpenTile() ? null : this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
   }
 
   public endGame(): void {

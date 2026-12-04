@@ -9,6 +9,11 @@ import {IScoring} from '../interfaces/IScoring';
  */
 export interface IRoundRules<R extends IRound = IRound, P extends IRoundProgress = IRoundProgress> {
     /**
+     * Whether a round read from a file (with a mode of these rules) has everything these rules need
+     */
+    isWellFormed(round: unknown): boolean;
+
+    /**
      * How the round starts, or how it goes on from what a state saved: what doesn't fit the round (e.g. a question that
      * isn't in it, from a broken file) starts over
      */
@@ -58,4 +63,10 @@ export interface IRoundRules<R extends IRound = IRound, P extends IRoundProgress
      * for a wrong one that costs points
      */
     getGradePoints(round: R, progress: P, result: EGradeResults, scoring: Partial<IScoring> | undefined): number;
+
+    /**
+     * How the round goes on after the master graded the answer of the team; the server, the master and the screens
+     * each apply it when they get the IGradeAnswerPacket
+     */
+    afterGrade(round: R, progress: P, teamId: string, result: EGradeResults): P;
 }

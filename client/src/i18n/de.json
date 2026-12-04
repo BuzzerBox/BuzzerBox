@@ -782,10 +782,7 @@
       "undo": "Rückgängig"
     },
     "save": {
-      "summary": {
-        "one": "Das Spiel hat <b>{{count}} Frage</b>. Beim Speichern entsteht eine neue Version; Spielstände spielen weiter die Version, mit der sie begonnen wurden.",
-        "other": "Das Spiel hat <b>{{count}} Fragen</b>. Beim Speichern entsteht eine neue Version; Spielstände spielen weiter die Version, mit der sie begonnen wurden."
-      },
+      "summary": "Das Spiel hat <b>{{contents}}</b>. Beim Speichern entsteht eine neue Version; Spielstände spielen weiter die Version, mit der sie begonnen wurden.",
       "save": "Spiel speichern",
       "play": "Version {{version}} spielen",
       "unchanged": "Nichts geändert, es bleibt bei Version {{version}}.",
@@ -795,6 +792,30 @@
       "gameGone": "Das Spiel {{game}} gibt es nicht mehr.",
       "versionGone": "Version {{version}} von {{game}} gibt es nicht mehr.",
       "exists": "Auf {{location}} gibt es schon ein Spiel „{{name}}“. Wähle einen anderen Namen oder bearbeite es in der Spielverwaltung."
+    },
+    "rounds": {
+      "title": "Runden",
+      "add": "Runde hinzufügen",
+      "name": "Name der Runde",
+      "moveEarlier": "Runde nach vorne verschieben",
+      "moveLater": "Runde nach hinten verschieben",
+      "delete": "Runde löschen",
+      "deleted": "{{name}} gelöscht",
+      "mode": {
+        "classic": "Klassisch",
+        "jeopardy": "Jeopardy"
+      }
+    },
+    "board": {
+      "hint": "Jede Kategorie hat eine Frage für jeden Wert. Eine richtige Antwort bringt den Wert der Kachel; was eine doppelte oder falsche zählt, folgt der Wertung des Spiels.",
+      "category": "Kategorie {{number}}",
+      "deleteCategory": "Kategorie löschen",
+      "value": "Wert",
+      "deleteValue": "Wert löschen",
+      "empty": "Noch leer",
+      "addCategory": "Kategorie hinzufügen",
+      "addValue": "Wert hinzufügen",
+      "fill": "Füge Kategorien und Werte hinzu, um das Spielbrett zu füllen."
     }
   },
   "editMedia": {
@@ -1009,7 +1030,20 @@
       "yes": "Ja, ich will"
     },
     "nextRound": "Nächste Runde",
-    "nextRoundHint": "Weiter mit {{round}}"
+    "nextRoundHint": "Weiter mit {{round}}",
+    "board": {
+      "picks": "Es wählt:",
+      "pickHint": "Dieses Team wählt die nächste Kachel",
+      "chooseFirst": "Wähle, welches Team beginnt.",
+      "teamPicks": "{{team}} wählt",
+      "tile": "{{category}}, {{value}}",
+      "playedTile": "{{category}}, {{value}}, gespielt",
+      "toBoard": "Zum Spielbrett",
+      "toBoardHint": "Zeige wieder das Spielbrett",
+      "backHint": "Zeige wieder das Spielbrett; die Kachel bleibt offen",
+      "closeWithoutPoints": "Ohne Punkte schließen",
+      "closeWithoutPointsHint": "Niemand wusste es: Kachel ohne Punkte schließen"
+    }
   },
   "rounds": {
     "name": "Runde {{number}}",

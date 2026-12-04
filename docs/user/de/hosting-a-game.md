@@ -112,6 +112,23 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 
 ![Eine Frage mit ihren Antworten auf der Anzeige](../images/screen-question2.jpg)
 
+### Runden
+
+In einem Spiel mit mehreren Runden zeigt die Werkzeugleiste den Namen der Runde. Am Ende einer Runde steht statt
+*Nächste Frage* **Nächste Runde**, die mit der nächsten weitermacht; nach der letzten Runde ist es **Spiel beenden**.
+
+**Jeopardy-Runden.** Spielleitung und Anzeige zeigen das Spielbrett. Wähle darüber das Team, das zuerst **wählt** (*Es
+wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederzeit ändern.
+
+1. Das wählende Team nennt eine Kachel, und du tippst sie an. Sie öffnet sich auf der Anzeige, und jedes Team darf
+   buzzern.
+2. Bewerte die Antwort wie gewohnt. Eine richtige Antwort ist den Wert der Kachel wert und schließt sie; eine doppelte
+   oder falsche zählt so, wie die Wertung des Spiels es sagt, und die anderen Teams dürfen wieder buzzern.
+3. **Zum Spielbrett** geht zurück zum Spielbrett. **Zurück** tut das, während die Kachel offen bleibt, und **Ohne Punkte
+   schließen** schließt sie, wenn niemand sie wusste.
+
+Auf der Anzeige lassen geschlossene Kacheln eine Lücke, und das wählende Team steht über dem Spielbrett.
+
 ### Medien
 
 Eine Frage mit Bild, Video, Audio oder Bildserie hat bei der Spielleitung ihre Mediensteuerung:

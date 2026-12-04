@@ -167,6 +167,17 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     return this.game.getQuestions().length;
   }
 
+  public getQuestionTitle(): string {
+    return this.game.getQuestionTitle();
+  }
+
+  /**
+   * Whether the question is a tile of a Jeopardy board, which shows its value in the title
+   */
+  public isTile(): boolean {
+    return this.game.getOpenTile() != null;
+  }
+
   /**
    * For the welcome screen: the questions of all rounds
    */
@@ -185,7 +196,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
    * What the question is worth, e.g. "3 Punkte"; only shown if some question in the game is not worth the default 1
    */
   public getPointsLabel(): string | null {
-    return this.game.getQuestionPointsLabel(this.question);
+    return this.isTile() ? null : this.game.getQuestionPointsLabel(this.question);
   }
 
   public getQuestionText(): string {
@@ -541,7 +552,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
       data: {
         teamName: team.name,
         questionText: this.getQuestionText(),
-        points: GameService.getQuestionPoints(this.question),
+        points: this.game.getCurrentQuestionValue(),
         answers: this.getGradeAnswerOptions(),
         answersHiddenOnScreens: !this.showAnswers,
         scoring: this.game.getScoring()

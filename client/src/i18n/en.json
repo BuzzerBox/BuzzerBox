@@ -782,10 +782,7 @@
       "undo": "Undo"
     },
     "save": {
-      "summary": {
-        "one": "The game has <b>{{count}} question</b>. Saving makes a new version; savegames keep playing the version they were started with.",
-        "other": "The game has <b>{{count}} questions</b>. Saving makes a new version; savegames keep playing the version they were started with."
-      },
+      "summary": "The game has <b>{{contents}}</b>. Saving makes a new version; savegames keep playing the version they were started with.",
       "save": "Save game",
       "play": "Play version {{version}}",
       "unchanged": "Nothing changed, it stays at version {{version}}.",
@@ -795,6 +792,30 @@
       "gameGone": "The game {{game}} no longer exists.",
       "versionGone": "Version {{version}} of {{game}} no longer exists.",
       "exists": "There already is a game “{{name}}” on {{location}}. Choose another name or edit it in the game manager."
+    },
+    "rounds": {
+      "title": "Rounds",
+      "add": "Add round",
+      "name": "Name of the round",
+      "moveEarlier": "Move the round forward",
+      "moveLater": "Move the round back",
+      "delete": "Delete round",
+      "deleted": "{{name}} deleted",
+      "mode": {
+        "classic": "Classic",
+        "jeopardy": "Jeopardy"
+      }
+    },
+    "board": {
+      "hint": "Each category has a question for each value. A correct answer earns the tile's value; what a double or wrong one counts follows the game's scoring.",
+      "category": "Category {{number}}",
+      "deleteCategory": "Delete category",
+      "value": "Value",
+      "deleteValue": "Delete value",
+      "empty": "Still empty",
+      "addCategory": "Add category",
+      "addValue": "Add value",
+      "fill": "Add categories and values to fill the board."
     }
   },
   "editMedia": {
@@ -1009,7 +1030,20 @@
       "yes": "Yes, end it"
     },
     "nextRound": "Next round",
-    "nextRoundHint": "Go on with {{round}}"
+    "nextRoundHint": "Go on with {{round}}",
+    "board": {
+      "picks": "Picks:",
+      "pickHint": "This team picks the next tile",
+      "chooseFirst": "Choose which team begins.",
+      "teamPicks": "{{team}} picks",
+      "tile": "{{category}}, {{value}}",
+      "playedTile": "{{category}}, {{value}}, played",
+      "toBoard": "To the board",
+      "toBoardHint": "Show the board again",
+      "backHint": "Show the board again; the tile stays open",
+      "closeWithoutPoints": "Close without points",
+      "closeWithoutPointsHint": "Nobody knew it: close the tile without points"
+    }
   },
   "rounds": {
     "name": "Round {{number}}",

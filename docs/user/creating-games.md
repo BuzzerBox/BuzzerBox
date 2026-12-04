@@ -50,6 +50,19 @@ brings it back). A question marked *Not complete yet* still lacks its text, an a
 
 ![A question in the editor](images/editor-questions.png)
 
+#### Rounds
+
+A game consists of one or more **rounds**, played one after the other. The row above the questions shows them; tap a
+round to edit it. **Add round** (*Runde hinzufügen*) adds one of these kinds:
+
+- **Classic** (*Klassisch*): questions one after the other, as above.
+- **Jeopardy**: a board of categories and values (100 to 500 to begin with). Each category has one question for each
+  value, and a tile is worth its value instead of points of its own. Name the categories, add or delete categories and
+  values with the buttons below the board, and tap a tile to edit its question.
+
+Each round has a **name**, which the master and the screens show in games of several rounds. The arrows move the
+round that is shown forward or back, and the bin deletes it (*Undo* brings it back).
+
 ### 3. Save
 
 **Save game** (*Spiel speichern*) saves a new version. If nothing changed, the game stays at its version. **Play

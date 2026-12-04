@@ -79,7 +79,7 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, rounds, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
   page.
-- **Playing.** `SET_QUESTION`, `SET_ROUND`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
+- **Playing.** `SET_QUESTION`, `SET_ROUND`, `SELECT_QUESTION`, `SET_PICKING_TEAM`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
   `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
   (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.
 - **Rounds.** A game consists of rounds (`IRound`), each played by the rules of its mode (`IRoundRules` in
@@ -87,6 +87,10 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   shown, who may buzz, what a grade is worth and when a round is over. `IGameState.currentRoundId` is the round that
   is played, and `roundProgress` holds each round's progress by its ID. At the end of a round that another one
   follows, the master shows *Next round*, which sends `SET_ROUND`; the round goes on where it was left.
+  In a Jeopardy round the master opens a tile with `SELECT_QUESTION` (or goes back to the board with
+  `questionId: null`, closing the tile without points with `markPlayed`) and chooses the team that picks with
+  `SET_PICKING_TEAM`; only an open, unplayed tile can be buzzed on. After a grade, `IRoundRules.afterGrade` moves the
+  progress on: a correct answer closes the tile and lets that team pick next.
 - **Losing the master.** If the master's connection closes during a game, the server goes to `LOST_MASTER` and keeps
   the game. When that device comes back (it sends the same `masterId`, kept across reloads), it gets
   `NEW_MASTER_ACCEPTED` with the teams, rounds and `IGameState`, and the game goes on. Another device can only

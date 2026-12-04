@@ -1,3 +1,12 @@
+<ng-template #roundEndActions>
+  @if (getFollowingRound(); as nextRound) {
+    <button mat-flat-button class="nav-button" (click)="startNextRound()" [title]="'play.nextRoundHint' | transloco: {round: getNextRoundName()}">{{'play.nextRound' | transloco}}<mat-icon iconPositionEnd>skip_next</mat-icon></button>
+  } @else {
+    <!-- after the last question, the game ends here instead -->
+    <button mat-flat-button class="nav-button" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>
+  }
+</ng-template>
+
 <div class="play-container" [class.below-toolbar]="isMaster" [class.one-team-column]="hasOneTeamColumn()">
   @if (!isGameOver) {
     @if (!hasOneTeamColumn()) {
@@ -16,32 +25,70 @@
         }
       }
       <div class="parent">
-        <mat-card class="question">
-          <app-question-pane [question]="currentQuestion" [isMaster]="isMaster" [welcome]="isWelcome()"></app-question-pane>
-          @if (isMaster && isWelcome()) {
-            <!-- the buzzers stay locked until the game begins -->
-            <mat-card-actions class="master-actions welcome-actions">
-              <button mat-flat-button color="primary" class="begin-game" (click)="beginGame()" [title]="'play.beginGameHint' | transloco">
-                <mat-icon>play_arrow</mat-icon> {{'common.startGame' | transloco}}
-              </button>
-            </mat-card-actions>
-          } @else if (isMaster) {
-            <mat-card-actions class="master-actions">
-              <button mat-flat-button class="nav-button" [disabled]="!hasPreviousQuestion()" (click)="getPreviousQuestion()" [title]="'play.previousQuestionHint' | transloco"><mat-icon>chevron_left</mat-icon>{{'play.previousQuestion' | transloco}}</button>
-              <span class="spacer"></span>
-              <app-buzzer-lock></app-buzzer-lock>
-              <span class="spacer"></span>
-              @if (hasNextQuestion()) {
-                <button mat-flat-button class="nav-button" (click)="getNextQuestion()" [title]="'play.nextQuestionHint' | transloco">{{'play.nextQuestion' | transloco}}<mat-icon iconPositionEnd>chevron_right</mat-icon></button>
-              } @else if (getNextRound(); as nextRound) {
-                <button mat-flat-button class="nav-button" (click)="startNextRound()" [title]="'play.nextRoundHint' | transloco: {round: getNextRoundName()}">{{'play.nextRound' | transloco}}<mat-icon iconPositionEnd>skip_next</mat-icon></button>
-              } @else {
-                <!-- after the last question, the game ends here instead -->
-                <button mat-flat-button class="nav-button" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>
+        @if (isWelcome()) {
+          <mat-card class="question">
+            <app-question-pane [question]="currentQuestion" [isMaster]="isMaster" [welcome]="true"></app-question-pane>
+            @if (isMaster) {
+              <!-- the buzzers stay locked until the game begins -->
+              <mat-card-actions class="master-actions welcome-actions">
+                <button mat-flat-button color="primary" class="begin-game" (click)="beginGame()" [title]="'play.beginGameHint' | transloco">
+                  <mat-icon>play_arrow</mat-icon> {{'common.startGame' | transloco}}
+                </button>
+              </mat-card-actions>
+            }
+          </mat-card>
+        } @else if (isJeopardyRound()) {
+          @if (isBoardShown()) {
+            <mat-card class="question board">
+              <app-jeopardy-board [isMaster]="isMaster" (tileOpened)="currentQuestion = $event"></app-jeopardy-board>
+              @if (isMaster) {
+                <mat-card-actions class="master-actions">
+                  <span class="spacer"></span>
+                  <ng-container *ngTemplateOutlet="roundEndActions"></ng-container>
+                </mat-card-actions>
               }
-            </mat-card-actions>
+            </mat-card>
+          } @else {
+            <!-- one card per tile, so it opens with its animation -->
+            @for (question of [currentQuestion]; track question?.id) {
+              <mat-card class="question tile-open">
+                <app-question-pane [question]="question" [isMaster]="isMaster"></app-question-pane>
+                @if (isMaster) {
+                  <mat-card-actions class="master-actions">
+                    @if (isOpenTilePlayed()) {
+                      <button mat-flat-button class="nav-button" (click)="closeTile(false)" [title]="'play.board.toBoardHint' | transloco"><mat-icon>grid_view</mat-icon>{{'play.board.toBoard' | transloco}}</button>
+                    } @else {
+                      <button mat-flat-button class="nav-button" (click)="closeTile(false)" [title]="'play.board.backHint' | transloco"><mat-icon>chevron_left</mat-icon>{{'common.back' | transloco}}</button>
+                    }
+                    <span class="spacer"></span>
+                    <app-buzzer-lock></app-buzzer-lock>
+                    <span class="spacer"></span>
+                    @if (!isOpenTilePlayed()) {
+                      <button mat-flat-button class="nav-button" (click)="closeTile(true)" [title]="'play.board.closeWithoutPointsHint' | transloco">{{'play.board.closeWithoutPoints' | transloco}}<mat-icon iconPositionEnd>close</mat-icon></button>
+                    }
+                  </mat-card-actions>
+                }
+              </mat-card>
+            }
           }
-        </mat-card>
+        } @else {
+          <mat-card class="question">
+            <app-question-pane [question]="currentQuestion" [isMaster]="isMaster"></app-question-pane>
+            @if (isMaster) {
+              <mat-card-actions class="master-actions">
+                <button mat-flat-button class="nav-button" [disabled]="!hasPreviousQuestion()" (click)="getPreviousQuestion()" [title]="'play.previousQuestionHint' | transloco"><mat-icon>chevron_left</mat-icon>{{'play.previousQuestion' | transloco}}</button>
+                <span class="spacer"></span>
+                <app-buzzer-lock></app-buzzer-lock>
+                <span class="spacer"></span>
+                @if (hasNextQuestion()) {
+                  <button mat-flat-button class="nav-button" (click)="getNextQuestion()" [title]="'play.nextQuestionHint' | transloco">{{'play.nextQuestion' | transloco}}<mat-icon iconPositionEnd>chevron_right</mat-icon></button>
+                } @else {
+                  <ng-container *ngTemplateOutlet="roundEndActions"></ng-container>
+                }
+              </mat-card-actions>
+            }
+          </mat-card>
+        }
       </div>
     </div>
     <div class="teams-right-pane">

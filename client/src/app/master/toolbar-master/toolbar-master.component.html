@@ -19,7 +19,7 @@
   @if (getRoundName(); as roundName) {
     <span class="round-name">{{roundName}}</span>
   }
-  <span class="question-progress">{{'common.questionProgress' | transloco: {current: getCurrentQuestionNumber(), total: getTotalQuestionNumber()} }}</span>
+  <span class="question-progress">{{getQuestionTitle()}}</span>
   @if (getPointsLabel(); as pointsLabel) {
     <span class="question-points">{{pointsLabel}}</span>
   }

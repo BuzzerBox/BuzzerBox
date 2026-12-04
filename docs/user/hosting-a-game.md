@@ -110,6 +110,22 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
 
 ![A question with its answers on the screen](images/screen-question2.jpg)
 
+### Rounds
+
+In a game of several rounds, the toolbar shows the name of the round. At the end of a round, **Next round** (*Nächste
+Runde*) takes the place of *Next question* and goes on with the next one; after the last round, it is **End game**.
+
+**Jeopardy rounds.** The master and the screen show the board. Above it, choose the team that **picks** (*Es wählt*)
+first; after that, the team that answers correctly picks next, and you can change it at any time.
+
+1. The picking team says a tile, and you tap it. It opens on the screen, and every team may buzz.
+2. Grade the answer as usual. A correct answer is worth the tile's value and closes the tile; a double or wrong answer
+   counts as the game's scoring says, and the other teams may buzz again.
+3. **To the board** (*Zum Spielbrett*) goes back to the board. **Back** (*Zurück*) does so with the tile still open, and
+   **Close without points** (*Ohne Punkte schließen*) closes it if nobody knew it.
+
+On the screen, closed tiles leave a gap, and the team that picks is shown above the board.
+
 ### Media
 
 A question with an image, video, audio or slideshow has its media controls on the game master:
