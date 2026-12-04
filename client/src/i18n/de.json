@@ -641,6 +641,13 @@
       "one": "Eine Mediendatei fehlt (Frage {{questions}}). Diese Fragen zeigen dann nichts an. Möchtest du trotzdem beginnen?",
       "other": "{{count}} Mediendateien fehlen (Frage {{questions}}). Diese Fragen zeigen dann nichts an. Möchtest du trotzdem beginnen?",
       "confirm": "Trotzdem beginnen"
+    },
+    "playOptions": {
+      "oneTryPerTile": "Ein Versuch pro Kachel",
+      "oneTryHint": "Ein Team, das eine Kachel falsch beantwortet, kann bei ihr nicht mehr buzzern.",
+      "allTriesHint": "Nach einer falschen Antwort dürfen alle Teams wieder buzzern, auch das Team, das falsch lag.",
+      "firstPick": "Wer wählt die erste Kachel?",
+      "chooseOnBoard": "Auf dem Spielbrett wählen"
     }
   },
   "games": {
@@ -1071,7 +1078,8 @@
       "resultNone": "{{result}}, 0",
       "correctResult": "Richtig",
       "wrongResult": "Falsch"
-    }
+    },
+    "lockedOut": "gesperrt"
   },
   "rounds": {
     "name": "Runde {{number}}",

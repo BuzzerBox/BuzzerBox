@@ -136,7 +136,11 @@ missing setting means the scoring from before it could be chosen: `double` and `
   tiles' questions (`playedQuestionIds`), the open tile (`openQuestionId`, null while the board is shown) and the team
   that picks next (`pickingTeamId`, null until the master chose one), and the wager on an open Daily Double (`wagers`,
   by team ID). For a final: whether the question is shown yet (`questionShown`), the `wagers` and how the master graded
-  each team (`gradeResults`, by team ID, `EGradeResults`). Wagers count as they are, whatever the game's `scoring` says. What doesn't fit the version (an unknown round or question) starts
+  each team (`gradeResults`, by team ID, `EGradeResults`). A Jeopardy round's progress also lists the teams that
+  answered the open tile wrong (`lockedOutTeamIds`).
+- `gameState.playOptions` is chosen when a game with a Jeopardy round is started: `oneTryPerTile` (a team that answered
+  a tile wrong can't buzz on it again; missing means on). The team that picks the first tile, if the master chose one,
+  starts as the rounds' `pickingTeamId`. Wagers count as they are, whatever the game's `scoring` says. What doesn't fit the version (an unknown round or question) starts
   over, see `IRoundRules.completeProgress`.
 - `gameState` is `IGameState` (`shared/interfaces/IGameState.ts`), the same object the server sends to screens. Fields
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old

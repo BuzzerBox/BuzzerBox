@@ -48,6 +48,10 @@ After choosing a game, you prepare it:
    - **Studio**: dark like a TV studio, with team colors, effects and a podium at the end.
    - **Daylight** (*Tageslicht*): the same, but light, for bright rooms and projectors.
    - **Classic** (*Klassisch*): the plain look of earlier versions.
+
+   A game with a Jeopardy round also has **Jeopardy** settings above the look: **One try per tile** (*Ein Versuch pro
+   Kachel*, on unless you switch it off) keeps a team that answered a tile wrong from buzzing on it again, and for a new
+   game you choose **who picks the first tile** (*Wer wählt die erste Kachel?*), or to choose it on the board.
 4. If media are missing in the game (for example since they were on a USB stick that isn't plugged in), the page lists
    them. Those questions show nothing then.
 5. **Start game** (*Spiel starten*), or **Continue game** for a savegame.
@@ -120,7 +124,8 @@ first; after that, the team that answers correctly picks next, and you can chang
 
 1. The picking team says a tile, and you tap it. It opens on the screen, and every team may buzz.
 2. Grade the answer as usual. A correct answer is worth the tile's value and closes the tile; a double or wrong answer
-   counts as the game's scoring says, and the other teams may buzz again.
+   counts as the game's scoring says, and the other teams may buzz again. With *One try per tile*, the team that was
+   wrong is **locked out** of the tile: its card is dimmed, and its buzzer is turned off until the tile is closed.
 3. **To the board** (*Zum Spielbrett*) goes back to the board. **Back** (*Zurück*) does so with the tile still open, and
    **Close without points** (*Ohne Punkte schließen*) closes it if nobody knew it.
 

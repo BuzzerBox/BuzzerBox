@@ -1,5 +1,5 @@
 import {IAnswer} from './IAnswer';
-import {IRoundProgress} from './IRound';
+import {IPlayOptions, IRoundProgress} from './IRound';
 import {IMediaQuestionState} from "./IMediaQuestionState";
 import {IMediaVolume} from "./IMediaVolume";
 import {IScoring} from "./IScoring";
@@ -59,4 +59,9 @@ export interface IGameState {
      * loads or imports the state.
      */
     ext?: Record<string, unknown>;
+    /**
+     * How this play goes, chosen when the game is set up like themeId; missing in states from before they existed,
+     * which play with the defaults
+     */
+    playOptions?: IPlayOptions;
 }

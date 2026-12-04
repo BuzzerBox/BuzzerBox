@@ -45,6 +45,7 @@ import {
   IFinalRound,
   IFinalRoundProgress,
   ISetWagerPacket,
+  IPlayOptions,
   ISetupPacket,
   IStartGamePacket,
   IStorageAccessPacket,
@@ -573,14 +574,16 @@ export class GameService implements OnDestroy {
    * @param gameState undefined for a new state
    * @param themeId how the screens look, see screen-themes.ts
    * @param scoring how answers are scored, from the game's version
+   * @param playOptions how this play goes, see IGameState.playOptions
    */
   public setupStoredGame(teams: ITeam[], rounds: IRound[], gameState: IGameState | undefined, storage: IGameStorageRef,
-                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>): Promise<void> {
-    return this.setupGame(teams, rounds, gameState, true, storage, isNewState, themeId, scoring);
+                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>, playOptions?: IPlayOptions): Promise<void> {
+    return this.setupGame(teams, rounds, gameState, true, storage, isNewState, themeId, scoring, playOptions);
   }
 
   public setupGame(teams: ITeam[], rounds: IRound[], currentGameState?: IGameState, sendPacket: boolean = true,
-                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>): Promise<void> {
+                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>,
+                   playOptions?: IPlayOptions): Promise<void> {
     // a copy, so the state the caller passed (e.g. a loaded savegame) stays as it was
     const promise: Promise<void> = this.setGameData(teams, rounds, currentGameState ? {...currentGameState} : undefined, true);
     const setup: ISetupPacket = {
@@ -591,6 +594,7 @@ export class GameService implements OnDestroy {
       storage,
       isNewState,
       themeId,
+      playOptions,
       // the version's, else what a continued state has
       scoring: ScoringHelper.complete(scoring ?? currentGameState?.scoring)
     };
@@ -690,6 +694,27 @@ export class GameService implements OnDestroy {
     return GameFormatHelper.getAllQuestions(this.rounds).length;
   }
 
+  /**
+   * The state a game starts with
+   */
+  public static makeInitialGameState(): IGameState {
+    return {
+      currentRoundId: '',
+      roundProgress: {},
+      loggedAnswers: [],
+      activatedAnswers: [],
+      markedTeamIds: [],
+      // if no gameState was passed, we can probably assume that the lock is not set since the game might be just starting
+      setBuzzerLock: false,
+      mediaQuestionState: {
+        mediaState: EMediaStates.NO_MEDIA,
+        questionState: EQuestionAnswerStates.SHOWN,
+        answerState: EQuestionAnswerStates.WAIT_FOR_MEDIA
+      },
+      mediaVolume: PacketHelper.getDefaultMediaVolume()
+    };
+  }
+
   public async setGameData(teams: ITeam[], rounds: IRound[], gameState?: IGameState, dotNotMergeBuzzerIds: boolean = false): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!dotNotMergeBuzzerIds) {
@@ -705,21 +730,7 @@ export class GameService implements OnDestroy {
       this.applyBuzzerColors(this.teams);
       this.rounds = rounds ?? [];
       if (gameState == null) {
-        this.currentGameState = GameFormatHelper.completeGameState({
-          currentRoundId: '',
-          roundProgress: {},
-          loggedAnswers: [],
-          activatedAnswers: [],
-          markedTeamIds: [],
-          // if no gameState was passed, we can probably assume that the lock is not set since the game might be just starting
-          setBuzzerLock: false,
-          mediaQuestionState: {
-            mediaState: EMediaStates.NO_MEDIA,
-            questionState: EQuestionAnswerStates.SHOWN,
-            answerState: EQuestionAnswerStates.WAIT_FOR_MEDIA
-          },
-          mediaVolume: PacketHelper.getDefaultMediaVolume()
-        }, this.rounds);
+        this.currentGameState = GameFormatHelper.completeGameState(GameService.makeInitialGameState(), this.rounds);
       } else {
         // the server sends complete states; one passed in from a file may not be
         this.currentGameState = GameFormatHelper.completeGameState(gameState, this.rounds);
@@ -960,6 +971,14 @@ export class GameService implements OnDestroy {
   public getOpenTile(): IJeopardyTile | undefined {
     const round = this.getCurrentJeopardyRound();
     return round ? RoundRulesHelper.jeopardy.getTile(round, this.getCurrentJeopardyProgress()?.openQuestionId) : undefined;
+  }
+
+  /**
+   * Whether the team answered the open tile wrong and can't buzz on it again, see IPlayOptions.oneTryPerTile
+   */
+  public isLockedOut(teamId: string): boolean {
+    return this.currentGameState?.playOptions?.oneTryPerTile !== false && this.getOpenTile() != null
+      && RoundRulesHelper.jeopardy.isLockedOut(this.getCurrentJeopardyProgress(), teamId);
   }
 
   public isQuestionPlayed(questionId: string): boolean {

@@ -105,9 +105,9 @@ export class GameService {
     private resumesRunningGame = false;
     // whether the game was ended, for its saved state
     private gameFinished = false;
-    // buzzers whose presses don't count in this question (not used yet, see onAnswerSetStatePacket)
-    private ignoredBuzzerIds: string[] = [];
-    private lastBuzzerIdPressed: string;
+    // the buzzers the rules don't let buzz now, as the extensions last heard of them, see syncDisabledBuzzers()
+    private disabledBuzzerIds: string[] = [];
+    private readonly disabledBuzzersCallbacks: ((buzzerIds: string[]) => void)[] = [];
     private configInvalidReason: string;
     // what the master chose, which the screens follow; unknown until a master registered, and kept across games
     private language: TLanguage | undefined;
@@ -229,6 +229,10 @@ export class GameService {
             onLockReleased: callback => {
                 this.lockReleasedCallbacks.push(callback);
             },
+            onDisabledBuzzersChanged: callback => {
+                this.disabledBuzzersCallbacks.push(callback);
+                callback([...this.disabledBuzzerIds]);
+            },
             getBoxSetting: key => BoxSettingsService.get().getAppliedSetting(key),
             registerPacketHandler: (packetType, handler, options) => {
                 if (!PacketTypeHelper.isExtensionPacketType(packetType)) {
@@ -255,6 +259,7 @@ export class GameService {
             // a broken packet must not take the server and the running game down
             try {
                 this.onPacket(con, sub, packet);
+                this.syncDisabledBuzzers();
                 // most packets change the game; the autosave only writes once things calm down
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
@@ -766,6 +771,8 @@ export class GameService {
         if (!isCorrect) {
             this.unmarkAllTeams();
             this.setKeypressLocked(false);
+            // a team that is out for the tile is turned off before the others may buzz again
+            this.syncDisabledBuzzers();
             this.releaseHardwareBuzzerLock();
         }
         // the screens and the master flash the answers for a wrong one
@@ -867,11 +874,6 @@ export class GameService {
             this.unmarkAllTeams();
             this.setKeypressLocked(false);
             this.releaseHardwareBuzzerLock();
-            if (this.lastBuzzerIdPressed != null) {
-                // if the answer is wrong an there is a last buzzer press, then ignore it for this round
-                // TODO: shall be configurable, will be done somewhat later
-                // this.ignoredBuzzerIds.push(this.lastBuzzerIdPressed);
-            }
         }
         this.sendToAllScreens(packet);
     }
@@ -964,7 +966,6 @@ export class GameService {
         GameStateHelper.resetQuestionProgress(this.currentGameState);
         const lockPacket: ISetBuzzerLockPacket = PacketHelper.makeBuzzerLockPacket(false);
         this.onSetBuzzerLockPacket(null, lockPacket);
-        this.ignoredBuzzerIds = [];
         const questionConfig = this.getCurrentQuestion()?.initialConfig ?? PacketHelper.getDefaultMediaState();
         this.currentGameState.mediaQuestionState = questionConfig;
         const mediaPacket: IUpdateMediaStatePacket = PacketHelper.makeMediaStatePacket(questionConfig.mediaState, questionConfig.questionState, questionConfig.answerState);
@@ -988,7 +989,7 @@ export class GameService {
      */
     private mayBuzz(team: ITeam): boolean {
         const round = this.getCurrentRound();
-        return round != null && RoundRulesHelper.get(round).mayBuzz(round, this.getCurrentProgress(), team.teamId);
+        return round != null && RoundRulesHelper.get(round).mayBuzz(round, this.getCurrentProgress(), team.teamId, this.currentGameState.playOptions ?? {});
     }
 
     private getIdOfAnswer(answer: IAnswer): number {
@@ -1057,11 +1058,11 @@ export class GameService {
         this.rounds = [];
         this.setKeypressLocked(false)
         this.releaseHardwareBuzzerLock();
-        this.ignoredBuzzerIds = [];
-        this.lastBuzzerIdPressed = null;
         this.resumesRunningGame = false;
         this.currentGameState = this.makeInitialGameState();
         UdpBuzzerService.get().sendStateToAll();
+        // no game: every buzzer counts again
+        this.syncDisabledBuzzers();
     }
 
     private makeInitialGameState(): IGameState {
@@ -1228,8 +1229,8 @@ export class GameService {
     }
 
     /**
-     * The earliest press that counts wins: buzzers without a team, ignored ones, or those of teams the rules of the
-     * round don't let buzz now, don't block the others. Presses while the buzzers are locked don't count.
+     * The earliest press that counts wins: buzzers without a team, or those of teams the rules of the round don't let
+     * buzz now, don't block the others. Presses while the buzzers are locked don't count.
      */
     private pressBuzzers(buzzerIds: string[]): void {
         if (this.isKeypressLocked()) {
@@ -1242,9 +1243,9 @@ export class GameService {
                 wasRefused = true;
                 continue;
             }
-            if (team != null && !this.ignoredBuzzerIds.includes(buzzerId)) {
-                this.lastBuzzerIdPressed = buzzerId;
+            if (team != null) {
                 this.lockOnTeam(team);
+                this.syncDisabledBuzzers();
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
                 }
@@ -1252,11 +1253,34 @@ export class GameService {
             }
         }
         if (wasRefused) {
-            // the box locked on the team anyway
+            // the box locked on the team anyway, e.g. with firmware that can't turn buzzers off
             this.releaseHardwareBuzzerLock();
             return;
         }
         LoggerService.log(`no team found for buzzers ${buzzerIds.join(', ')}`);
+    }
+
+    /**
+     * Tells the extensions, and the wireless buzzers, which buzzers the rules of the round don't let buzz now, e.g. of
+     * a team that answered the open tile wrong, so that they can turn them off: pressing them then neither locks the
+     * box nor lights them up. Called after every packet and buzzer press; it only tells them of a change.
+     */
+    private syncDisabledBuzzers(): void {
+        const disabled = this.isGameRunning()
+            ? this.teams.filter(team => team.buzzerId != null && !this.mayBuzz(team)).map(team => team.buzzerId).sort()
+            : [];
+        if (disabled.join('\n') === this.disabledBuzzerIds.join('\n')) {
+            return;
+        }
+        this.disabledBuzzerIds = disabled;
+        for (const callback of this.disabledBuzzersCallbacks) {
+            try {
+                callback([...disabled]);
+            } catch (e) {
+                LoggerService.error('An extension failed to turn buzzers off', e);
+            }
+        }
+        UdpBuzzerService.get().sendStateToAll();
     }
 
     /**
@@ -1267,7 +1291,8 @@ export class GameService {
         const team = this.teams.find(t => t.buzzerId === buzzerId);
         return {
             selected: team != null && (this.currentGameState.markedTeamIds ?? []).includes(team.teamId),
-            locked: this.keypressLocked,
+            // a team the rules don't let buzz now can't, e.g. on a tile it answered wrong
+            locked: this.keypressLocked || (team != null && this.isGameRunning() && !this.mayBuzz(team)),
             game: this.isGameRunning() && this.teams.some(t => BuzzerHelper.isUdpBuzzerId(t.buzzerId))
         };
     }

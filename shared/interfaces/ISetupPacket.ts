@@ -1,5 +1,5 @@
 import {IGamePacket, EPacketTypes, ITeam, IGameState, IGameStorageRef, IScoring} from '../shared';
-import {IRound} from './IRound';
+import {IPlayOptions, IRound} from './IRound';
 
 export interface ISetupPacket extends IGamePacket {
     packetType: EPacketTypes.SETUP_GAME;
@@ -25,4 +25,8 @@ export interface ISetupPacket extends IGamePacket {
      * How answers are scored in this game, see IGameState.scoring
      */
     scoring?: IScoring;
+    /**
+     * How this play goes, see IGameState.playOptions
+     */
+    playOptions?: IPlayOptions;
 }

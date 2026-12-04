@@ -641,6 +641,13 @@
       "one": "One media file is missing (question {{questions}}). These questions show nothing then. Do you want to start anyway?",
       "other": "{{count}} media files are missing (question {{questions}}). These questions show nothing then. Do you want to start anyway?",
       "confirm": "Start anyway"
+    },
+    "playOptions": {
+      "oneTryPerTile": "One try per tile",
+      "oneTryHint": "A team that answers a tile wrong can't buzz on it again.",
+      "allTriesHint": "After a wrong answer, every team may buzz again, also the one that was wrong.",
+      "firstPick": "Who picks the first tile?",
+      "chooseOnBoard": "Choose on the board"
     }
   },
   "games": {
@@ -1071,7 +1078,8 @@
       "resultNone": "{{result}}, 0",
       "correctResult": "Correct",
       "wrongResult": "Wrong"
-    }
+    },
+    "lockedOut": "locked out"
   },
   "rounds": {
     "name": "Round {{number}}",

@@ -49,6 +49,11 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
    - **Studio**: dunkel wie im Fernsehstudio, mit Teamfarben, Effekten und einem Siegertreppchen am Ende.
    - **Tageslicht**: genauso, aber hell, für helle Räume und Beamer.
    - **Klassisch**: das schlichte Aussehen der früheren Versionen.
+
+   Ein Spiel mit einer Jeopardy-Runde hat über dem Aussehen auch Einstellungen für **Jeopardy**: **Ein Versuch pro
+   Kachel** (an, außer du schaltest es aus) hält ein Team, das eine Kachel falsch beantwortet hat, davon ab, bei ihr
+   noch einmal zu buzzern, und für ein neues Spiel wählst du, **wer die erste Kachel wählt** (*Wer wählt die erste
+   Kachel?*), oder dass du es auf dem Spielbrett wählst.
 4. Fehlen im Spiel Medien (zum Beispiel, weil sie auf einem USB-Stick waren, der nicht eingesteckt ist), listet die
    Seite sie auf. Diese Fragen zeigen dann nichts an.
 5. **Spiel starten**, oder **Spiel fortsetzen** für einen Spielstand.
@@ -123,7 +128,9 @@ wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederz
 1. Das wählende Team nennt eine Kachel, und du tippst sie an. Sie öffnet sich auf der Anzeige, und jedes Team darf
    buzzern.
 2. Bewerte die Antwort wie gewohnt. Eine richtige Antwort ist den Wert der Kachel wert und schließt sie; eine doppelte
-   oder falsche zählt so, wie die Wertung des Spiels es sagt, und die anderen Teams dürfen wieder buzzern.
+   oder falsche zählt so, wie die Wertung des Spiels es sagt, und die anderen Teams dürfen wieder buzzern. Mit *Ein
+   Versuch pro Kachel* ist das Team, das falsch lag, für die Kachel **gesperrt**: Seine Karte ist abgeblendet, und sein
+   Buzzer ist aus, bis die Kachel geschlossen ist.
 3. **Zum Spielbrett** geht zurück zum Spielbrett. **Zurück** tut das, während die Kachel offen bleibt, und **Ohne Punkte
    schließen** schließt sie, wenn niemand sie wusste.
 

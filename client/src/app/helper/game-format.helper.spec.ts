@@ -133,7 +133,7 @@ describe('ClassicRoundRules', () => {
     expect(rules.getGradePoints(round, second, EGradeResults.CORRECT, 'team', undefined)).toBe(3);
     expect(rules.getGradePoints(round, second, EGradeResults.DOUBLE, 'team', undefined)).toBe(6);
     expect(rules.getGradePoints(round, second, EGradeResults.WRONG, 'team', undefined)).toBe(-3);
-    expect(rules.mayBuzz(round, second, 'team')).toBeTrue();
+    expect(rules.mayBuzz(round, second, 'team', {})).toBeTrue();
   });
 
   it('follows the scoring of the game', () => {

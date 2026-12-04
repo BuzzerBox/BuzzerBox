@@ -114,6 +114,11 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
 
 1. A buzz from an unlocked buzzer that has a team the rules of the round let buzz (`IRoundRules.mayBuzz`) **marks**
    that team and **locks** the buzzers. A press of a team that may not buzz doesn't count, and releases the box's lock.
+   The server tells the extensions which buzzers may not buzz (`IExtensionHost.onDisabledBuzzersChanged`), and
+   `serial-buzzers` turns them off on the box (`serial.commands.disableBuzzer`/`enableAllBuzzers`), so pressing them
+   neither locks the box nor lights them up; the wireless buzzers get `locked` in their `STATE`. In a Jeopardy round a
+   team that answered the open tile wrong may not buzz on it again while `IGameState.playOptions.oneTryPerTile` is on
+   (the default), and the master and the screens dim it.
 2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The rules of the round
    say what it is worth (`IRoundRules.getGradePoints`); in a classic round, the points come from
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a
