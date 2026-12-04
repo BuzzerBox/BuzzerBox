@@ -548,6 +548,13 @@
       "skipped": "{{file}} wird übersprungen: Nur Bilder, Videos und Audiodateien mit gültigem Namen können hochgeladen werden.",
       "exists": "Es gibt schon eine Datei mit diesem Namen.",
       "notUploaded": "{{file}} wurde nicht hochgeladen: {{reason}}",
+      "slideOrder": "Reihenfolge der Bilder",
+      "sortByName": "Nach Namen sortieren",
+      "dragSlide": "Ziehen, um das Bild zu verschieben",
+      "slideUp": "Nach oben",
+      "slideDown": "Nach unten",
+      "slideUpLabel": "{{name}} nach oben",
+      "slideDownLabel": "{{name}} nach unten",
       "kind": {
         "slideshow": "Diashow · {{count}} Bilder"
       }

@@ -548,6 +548,13 @@
       "skipped": "{{file}} is skipped: only images, videos and audio files with a valid name can be uploaded.",
       "exists": "There already is a file with this name.",
       "notUploaded": "{{file}} wasn't uploaded: {{reason}}",
+      "slideOrder": "Order of the images",
+      "sortByName": "Sort by name",
+      "dragSlide": "Drag to move the image",
+      "slideUp": "Move up",
+      "slideDown": "Move down",
+      "slideUpLabel": "Move {{name}} up",
+      "slideDownLabel": "Move {{name}} down",
       "kind": {
         "slideshow": "Slideshow · {{count}} images"
       }

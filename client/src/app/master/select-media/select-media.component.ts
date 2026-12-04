@@ -9,6 +9,7 @@ import {DialogCopyMediaComponent, IDialogCopyMediaData} from '../dialog-copy-med
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeNestedDataSource} from '@angular/material/tree';
 import {IMediaSelection} from '../interfaces/IMediaSelection';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
     selector: 'app-select-media',
@@ -29,6 +30,11 @@ export class SelectMediaComponent implements OnInit, OnChanges, OnDestroy {
    * The game whose media are offered
    */
   @Input() game: IGameRef;
+  /**
+   * Only for a selected slideshow: its images in the order they are shown, as the question has them. Without them, the
+   * folder's images are shown sorted by name.
+   */
+  @Input() slides: string[] | null = null;
   // the selected media file or folder if it isn't in the media folder (e.g. the USB stick is missing)
   public missingLocation: string | null = null;
 
@@ -163,6 +169,58 @@ export class SelectMediaComponent implements OnInit, OnChanges, OnDestroy {
     return (folder.children ?? [])
       .filter(child => child.type === 'file' && this.isImage(child))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'}));
+  }
+
+  /**
+   * The images of the selected slideshow in the order they are shown
+   */
+  getOrderedSlides(): string[] {
+    if (this.slides?.length) {
+      return this.slides;
+    }
+    return this.activeNode?.type === 'directory' ? this.getSlideImages(this.activeNode).map(image => image.path) : [];
+  }
+
+  /**
+   * Whether the slides are in another order than by name, which "Nach Namen sortieren" restores
+   */
+  isCustomSlideOrder(): boolean {
+    if (this.activeNode?.type !== 'directory') {
+      return false;
+    }
+    const byName = this.getSlideImages(this.activeNode).map(image => image.path);
+    const slides = this.getOrderedSlides();
+    return slides.length !== byName.length || slides.some((slide, i) => slide !== byName[i]);
+  }
+
+  dropSlide(event: CdkDragDrop<string[]>): void {
+    this.moveSlide(event.previousIndex, event.currentIndex);
+  }
+
+  /**
+   * Moves a slide to another place, e.g. one up or down with its buttons
+   */
+  moveSlide(from: number, to: number): void {
+    const slides = [...this.getOrderedSlides()];
+    if (from === to || to < 0 || to >= slides.length || this.activeNode == null) {
+      return;
+    }
+    moveItemInArray(slides, from, to);
+    this.locationChange.emit({path: this.activeNode.path, slides});
+  }
+
+  sortSlidesByName(): void {
+    if (this.activeNode?.type === 'directory') {
+      this.locationChange.emit({path: this.activeNode.path, slides: this.getSlideImages(this.activeNode).map(image => image.path)});
+    }
+  }
+
+  getSlideUrl(path: string): string {
+    return StorageService.getGameMediaUrl(this.game, path);
+  }
+
+  getSlideName(path: string): string {
+    return path.split('/').pop();
   }
 
   canBeSlideshow(folder: IDirectoryTree): boolean {

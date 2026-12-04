@@ -64,7 +64,7 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 | `questions[].notes` | Notes for the host, like presenter notes. They are never sent to the screens. |
 | `questions[].show` | Kept for old files; the client sets it. |
 | `questions[].mediaDetails.fileSrc` | The medium, relative to `media/`. For a slideshow, the folder its images come from. |
-| `questions[].mediaDetails.slides` | Only for a slideshow: its images, in order. |
+| `questions[].mediaDetails.slides` | Only for a slideshow: its images, in the order they are shown. The editor starts with the folder's images sorted by name, and the order can be changed there. |
 | `questions[].initialConfig` | How this question starts (`IMediaQuestionState`, see below), overriding `mediaDefaults`. |
 | `mediaDefaults` | How media questions start, by media kind: `image`, `playable` (video and audio) or `slideshow`. |
 | `scoring.doubleAnswer` | `none` (no "double" grade), `plusOne` (points + 1) or `double` (twice the points). |
