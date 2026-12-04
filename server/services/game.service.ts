@@ -7,6 +7,8 @@ import {
     EGradeResults,
     GameStateHelper,
     ModesHelper,
+    GameFormatHelper,
+    RoundRulesHelper,
     EMediaStates,
     MediaHelper,
     EPacketTypes,
@@ -25,6 +27,7 @@ import {
     INewMasterAccepted,
     IPresetupAvailableInfoPacket,
     IQuestion,
+    IRound,
     IRegisterMasterPacket,
     IRegisterScreenPacket,
     IResetServerPacket,
@@ -32,6 +35,7 @@ import {
     ISetBuzzerLockPacket,
     ISetMediaVolumePacket,
     ISetQuestionPacket,
+    ISetRoundPacket,
     ISetupPacket,
     IStartGamePacket,
     IStorageAccessPacket,
@@ -89,7 +93,7 @@ export class GameService {
     private readonly lockReleasedCallbacks: ((origin: string | undefined) => void)[] = [];
     private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromScreens: boolean}>();
     private teams: ITeam[] = [];
-    private questions: IQuestion[] = [];
+    private rounds: IRound[] = [];
     private currentGameState: IGameState;
     private keypressLocked = false;
     // whether the master that rejoined left a game that was already running, so starting it again continues it
@@ -283,6 +287,8 @@ export class GameService {
             this.onAnswerSetStatePacket(packet as IAnswerSetStatePacket);
         } else if (packet.packetType === EPacketTypes.SET_QUESTION) {
             this.onSetQuestionPacket(packet as ISetQuestionPacket);
+        } else if (packet.packetType === EPacketTypes.SET_ROUND) {
+            this.onSetRoundPacket(packet as ISetRoundPacket);
         } else if (packet.packetType === EPacketTypes.END_GAME) {
             this.onEndGamePacket(packet as IEndGamePacket);
         } else if (packet.packetType === EPacketTypes.RESET_SERVER) {
@@ -491,6 +497,12 @@ export class GameService {
             LoggerService.warn('Ignoring a setup with teams on the buzzers of the box and on UDP buzzers');
             packetOk = false;
         }
+        // the questions get IDs if they lack them, the same way as when a version is loaded
+        const rounds = GameFormatHelper.checkRounds(packet.rounds);
+        if (rounds == null) {
+            LoggerService.warn('Ignoring a game with rounds this version can\'t play');
+            packetOk = false;
+        }
 
         const responsePacket: IResponsePacket = {
             packetType: EPacketTypes.RESPONSE_PACKET,
@@ -501,9 +513,9 @@ export class GameService {
         if (packetOk) {
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
-            this.questions = packet.questions;
+            this.rounds = rounds;
             // a new game is set up without a game state; a loaded save may lack fields added since it was made
-            this.currentGameState = {...this.makeInitialGameState(), ...packet.currentGameState};
+            this.currentGameState = GameFormatHelper.migrateGameState({...this.makeInitialGameState(), ...packet.currentGameState}, this.rounds);
             // a savegame can't lock the buzzers, only a buzzer press can
             this.currentGameState.setBuzzerLock = this.keypressLocked;
             // theme, scoring, welcome screen and name; saved with the state, so a continued game keeps them
@@ -561,7 +573,7 @@ export class GameService {
                         packetType: EPacketTypes.NEW_MASTER_ACCEPTED,
                         serverState: EGameStates.WAITING_FOR_START,
                         teams: this.teams,
-                        questions: this.questions,
+                        rounds: this.rounds,
                         currentGameState: this.currentGameState,
                         availableBuzzers: this.getAvailableBuzzers()
                     })
@@ -703,14 +715,15 @@ export class GameService {
     }
 
     /**
-     * Awards the team that buzzed the points of the question, twice them for a double answer, and takes them away for a
-     * wrong one, as far as the game's scoring allows (IGameState.scoring). A correct answer solves the question: it
-     * reveals the correct answer options and keeps the buzzers locked. A wrong one releases the buzzers for the other
-     * teams.
+     * Awards the team that buzzed the points the rules of the round give, e.g. in a classic round the points of the
+     * question, twice them for a double answer, and takes them away for a wrong one. A correct answer solves the
+     * question: it reveals the correct answer options and keeps the buzzers locked. A wrong one releases the buzzers for
+     * the other teams.
      */
     private onGradeAnswerPacket(packet: IGradeAnswerPacket): void {
         const team: ITeam = this.findTeam(packet.teamId);
-        if (team == null) {
+        const round = this.getCurrentRound();
+        if (team == null || round == null) {
             LoggerService.warn(`Can't grade the answer of unknown team ${packet.teamId}`);
             return;
         }
@@ -721,7 +734,7 @@ export class GameService {
         }
         const question = this.getCurrentQuestion();
         const isCorrect = packet.result !== EGradeResults.WRONG;
-        team.points = (team.points ?? 0) + ScoringHelper.getPointsChange(packet.result, question?.points ?? 1, scoring);
+        team.points = (team.points ?? 0) + RoundRulesHelper.get(round).getGradePoints(round, this.getCurrentProgress(), packet.result, scoring);
         const pointsPacket: ITeamSetPointsPacket = {packetType: EPacketTypes.TEAM_SET_POINTS, teamId: team.teamId, points: team.points};
         this.sendToMaster<ITeamSetPointsPacket>(pointsPacket);
         this.sendToAllScreens<ITeamSetPointsPacket>(pointsPacket);
@@ -850,42 +863,61 @@ export class GameService {
      */
     private onSetQuestionPacket(packet: ISetQuestionPacket): void {
         this.currentGameState.welcome = false;
-        const value: number = packet.set;
-        if (value >= 0 && value <= this.questions.length - 1) {
-            this.currentGameState.currentQuestionNumber = value;
+        const round = this.getCurrentRound();
+        const progress = round ? RoundRulesHelper.get(round).selectQuestion(round, this.getCurrentProgress(), packet.set) : null;
+        if (progress != null) {
+            this.currentGameState.roundProgress[round.id] = progress;
         }
+        this.sendToAllScreens(packet);
+        this.showCurrentQuestion();
+    }
+
+    /**
+     * Goes on with another round, where it was left. Also ends the welcome screen, see IGameState.welcome
+     */
+    private onSetRoundPacket(packet: ISetRoundPacket): void {
+        if (GameFormatHelper.getRound(this.rounds, packet.roundId) == null) {
+            LoggerService.warn(`Ignoring unknown round ${packet.roundId}`);
+            return;
+        }
+        this.currentGameState.welcome = false;
+        this.currentGameState.currentRoundId = packet.roundId;
+        this.sendToAllScreens(packet);
+        this.showCurrentQuestion();
+    }
+
+    /**
+     * Starts the question that is current now: from no progress, with the buzzers released and its media as it starts
+     */
+    private showCurrentQuestion(): void {
         GameStateHelper.resetQuestionProgress(this.currentGameState);
-        // this.setKeypressLocked(false);
         const lockPacket: ISetBuzzerLockPacket = PacketHelper.makeBuzzerLockPacket(false);
         this.onSetBuzzerLockPacket(null, lockPacket);
         this.ignoredBuzzerIds = [];
-        this.sendToAllScreens(packet);
-        let questionConfig = PacketHelper.getDefaultMediaState();
-        if (this.getCurrentQuestion().initialConfig) {
-            questionConfig = this.getCurrentQuestion().initialConfig;
-        }
+        const questionConfig = this.getCurrentQuestion()?.initialConfig ?? PacketHelper.getDefaultMediaState();
         this.currentGameState.mediaQuestionState = questionConfig;
         const mediaPacket: IUpdateMediaStatePacket = PacketHelper.makeMediaStatePacket(questionConfig.mediaState, questionConfig.questionState, questionConfig.answerState);
         this.onUpdateMediaStatePacket(mediaPacket);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasPreviousQuestion(): boolean {
-        return this.getCurrentQuestionNumber() > 0;
+    private getCurrentRound(): IRound | undefined {
+        return GameFormatHelper.getCurrentRound(this.rounds, this.currentGameState);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasNextQuestion(): boolean {
-        return this.getCurrentQuestionNumber() < this.questions.length - 1;
+    private getCurrentProgress() {
+        return GameFormatHelper.getCurrentProgress(this.currentGameState);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private getCurrentQuestionNumber(): number {
-        return this.currentGameState.currentQuestionNumber;
+    private getCurrentQuestion(): IQuestion | undefined {
+        return GameFormatHelper.getCurrentQuestion(this.rounds, this.currentGameState);
     }
 
-    private getCurrentQuestion(): IQuestion {
-        return this.questions[this.getCurrentQuestionNumber()];
+    /**
+     * Whether the rules of the round let the team buzz now
+     */
+    private mayBuzz(team: ITeam): boolean {
+        const round = this.getCurrentRound();
+        return round != null && RoundRulesHelper.get(round).mayBuzz(round, this.getCurrentProgress(), team.teamId);
     }
 
     private getIdOfAnswer(answer: IAnswer): number {
@@ -932,7 +964,7 @@ export class GameService {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
             teams: this.teams,
             // the notes are for the game master only
-            questions: this.questions.map(({notes, ...question}) => question),
+            rounds: GameFormatHelper.mapQuestions(this.rounds, ({notes, ...question}) => question),
             gameState: this.currentGameState
         }
     }
@@ -951,7 +983,7 @@ export class GameService {
         // saves the game as it was, before it is cleared
         AutosaveService.get().end();
         this.teams = [];
-        this.questions = [];
+        this.rounds = [];
         this.setKeypressLocked(false)
         this.releaseHardwareBuzzerLock();
         this.ignoredBuzzerIds = [];
@@ -969,7 +1001,8 @@ export class GameService {
                 answerState: EQuestionAnswerStates.WAIT_FOR_MEDIA
             },
             mediaVolume: PacketHelper.getDefaultMediaVolume(),
-            currentQuestionNumber: 0,
+            currentRoundId: '',
+            roundProgress: {},
             markedTeamIds: [],
             loggedAnswers: [],
             activatedAnswers: [],
@@ -1124,15 +1157,20 @@ export class GameService {
     }
 
     /**
-     * The earliest press that counts wins: buzzers without a team, or ignored ones, don't block the others. Presses
-     * while the buzzers are locked don't count.
+     * The earliest press that counts wins: buzzers without a team, ignored ones, or those of teams the rules of the
+     * round don't let buzz now, don't block the others. Presses while the buzzers are locked don't count.
      */
     private pressBuzzers(buzzerIds: string[]): void {
         if (this.isKeypressLocked()) {
             return;
         }
+        let wasRefused = false;
         for (const buzzerId of buzzerIds) {
             const team = this.teams.find(t => t.buzzerId === buzzerId);
+            if (team != null && !this.mayBuzz(team)) {
+                wasRefused = true;
+                continue;
+            }
             if (team != null && !this.ignoredBuzzerIds.includes(buzzerId)) {
                 this.lastBuzzerIdPressed = buzzerId;
                 this.lockOnTeam(team);
@@ -1141,6 +1179,11 @@ export class GameService {
                 }
                 return;
             }
+        }
+        if (wasRefused) {
+            // the box locked on the team anyway
+            this.releaseHardwareBuzzerLock();
+            return;
         }
         LoggerService.log(`no team found for buzzers ${buzzerIds.join(', ')}`);
     }

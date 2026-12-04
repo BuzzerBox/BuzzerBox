@@ -76,23 +76,28 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
 | any state with a game | `RESET_SERVER` | `WAITING_FOR_SETUP` |
 
 - **Setup.** In `WAITING_FOR_SETUP`, the server sends the master `PRESETUP_AVAILABLE_INFO` (the buzzers it can use).
-  The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, questions, the `IGameStorageRef` to save to, the
+  The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, rounds, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
   page.
-- **Playing.** `SET_QUESTION`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
+- **Playing.** `SET_QUESTION`, `SET_ROUND`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
   `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
   (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.
+- **Rounds.** A game consists of rounds (`IRound`), each played by the rules of its mode (`IRoundRules` in
+  `shared/rules/`, found through `RoundRulesHelper`), which the server and the master both follow: which question is
+  shown, who may buzz, what a grade is worth and when a round is over. `IGameState.currentRoundId` is the round that
+  is played, and `roundProgress` holds each round's progress by its ID. At the end of a round that another one
+  follows, the master shows *Next round*, which sends `SET_ROUND`; the round goes on where it was left.
 - **Losing the master.** If the master's connection closes during a game, the server goes to `LOST_MASTER` and keeps
   the game. When that device comes back (it sends the same `masterId`, kept across reloads), it gets
-  `NEW_MASTER_ACCEPTED` with the teams, questions and `IGameState`, and the game goes on. Another device can only
+  `NEW_MASTER_ACCEPTED` with the teams, rounds and `IGameState`, and the game goes on. Another device can only
   join as master with `takeOver`; the server then sends the old master `MASTER_TAKEN_OVER` and closes its connection.
   This also works while the old master is still connected. Without `takeOver`, a second master is refused.
 - **Ending.** `END_GAME` shows the end screen. `RESET_SERVER` (pause, discard, or *Reset server* on the home page)
   goes back to `WAITING_FOR_SETUP`; with `discardState`, the autosave deletes the state instead of keeping it.
 - `WAITING_FOR_ACTION` is in the enum but not used.
 
-**What the screens get.** The server pushes `DATA_FOR_SCREEN` packets with the teams, the question and `IGameState`:
-the question number, the marked teams, the buzzer lock, the logged and revealed answers, the media state and volume,
+**What the screens get.** The server pushes `DATA_FOR_SCREEN` packets with the teams, the rounds (without the
+questions' notes) and `IGameState`: the round and its progress, the marked teams, the buzzer lock, the logged and revealed answers, the media state and volume,
 the theme. Both sides keep `IGameState` up to date with `shared/helper/game-state.helper.ts`, so a screen that reloads
 or a master that rejoins shows the same thing.
 
@@ -100,8 +105,10 @@ or a master that rejoins shows the same thing.
 
 The server maps every input (below) to a team's buzzer and handles the lock itself:
 
-1. A buzz from an unlocked buzzer that has a team **marks** that team and **locks** the buzzers.
-2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The points come from
+1. A buzz from an unlocked buzzer that has a team the rules of the round let buzz (`IRoundRules.mayBuzz`) **marks**
+   that team and **locks** the buzzers. A press of a team that may not buzz doesn't count, and releases the box's lock.
+2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The rules of the round
+   say what it is worth (`IRoundRules.getGradePoints`); in a classic round, the points come from
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a
    double one adds twice or one more, a wrong one subtracts the points, one point or nothing. Scores can go below zero.
 3. A correct or double answer reveals the correct answers and keeps the lock. A wrong one unmarks the team and

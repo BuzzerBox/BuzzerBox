@@ -106,15 +106,15 @@
       }
     </div>
 
-    @if (definition.questions.length === 0) {
+    @if (getQuestionCount() === 0) {
       <p class="warning">{{'prepare.noQuestions' | transloco}}</p>
     }
     @if (missingMedia.length > 0) {
       <div class="missing-media" role="alert">
         <p class="missing-title"><mat-icon>warning</mat-icon>{{'prepare.missingMedia.title' | transloco}}</p>
         <ul>
-          @for (media of missingMedia; track media.questionNumber + '/' + media.path) {
-            <li>{{'prepare.missingMedia.item' | transloco: {number: media.questionNumber} }} <code>{{media.path}}</code></li>
+          @for (media of missingMedia; track media.roundNumber + '/' + media.questionNumber + '/' + media.path) {
+            <li>{{'prepare.missingMedia.item' | transloco: {number: getQuestionLabel(media)} }} <code>{{media.path}}</code></li>
           }
         </ul>
         <p>{{'prepare.missingMedia.hint' | transloco}}</p>

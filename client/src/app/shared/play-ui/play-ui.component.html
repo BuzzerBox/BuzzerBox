@@ -33,6 +33,8 @@
               <span class="spacer"></span>
               @if (hasNextQuestion()) {
                 <button mat-flat-button class="nav-button" (click)="getNextQuestion()" [title]="'play.nextQuestionHint' | transloco">{{'play.nextQuestion' | transloco}}<mat-icon iconPositionEnd>chevron_right</mat-icon></button>
+              } @else if (getNextRound(); as nextRound) {
+                <button mat-flat-button class="nav-button" (click)="startNextRound()" [title]="'play.nextRoundHint' | transloco: {round: getNextRoundName()}">{{'play.nextRound' | transloco}}<mat-icon iconPositionEnd>skip_next</mat-icon></button>
               } @else {
                 <!-- after the last question, the game ends here instead -->
                 <button mat-flat-button class="nav-button" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>

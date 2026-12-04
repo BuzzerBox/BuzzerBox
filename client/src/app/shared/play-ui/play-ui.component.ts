@@ -1,8 +1,10 @@
 import {Component, HostBinding, Input, OnDestroy, OnInit} from '@angular/core';
 import {GameService} from '../../services/game.service';
+import {RoundHelper} from '../../helper/round.helper';
 import {
   ITeam,
   IQuestion,
+  IRound,
   IEndGamePacket,
   IMarkTeamPacket
 } from '../../../../../shared/shared';
@@ -141,6 +143,20 @@ export class PlayUiComponent implements OnInit, OnDestroy {
 
   public hasNextQuestion(): boolean {
     return this.game.hasNextQuestion();
+  }
+
+  public getNextRound(): IRound | undefined {
+    return this.game.getNextRound();
+  }
+
+  public getNextRoundName(): string {
+    const rounds = this.game.getRounds();
+    const nextRound = this.getNextRound();
+    return nextRound ? RoundHelper.getName(nextRound, rounds.indexOf(nextRound)) : '';
+  }
+
+  public startNextRound(): void {
+    this.currentQuestion = this.game.startNextRound();
   }
 
   public endGame(): void {

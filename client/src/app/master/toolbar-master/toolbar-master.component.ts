@@ -122,6 +122,13 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
     return this.game.getQuestions().length;
   }
 
+  /**
+   * Only in games with several rounds
+   */
+  public getRoundName(): string | null {
+    return this.game.getCurrentRoundName();
+  }
+
   public getPointsLabel(): string | null {
     return this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
   }

@@ -578,11 +578,7 @@
     "import": "Importieren",
     "uploading": "Wird hochgeladen … {{percent}}",
     "checking": "Wird geprüft und gespeichert …",
-    "questions": {
-      "one": "{{count}} Frage",
-      "other": "{{count}} Fragen"
-    },
-    "withState": "und ein Spielstand ({{teams}} Teams, bei Frage {{question}})",
+    "withState": "{{contents}} und ein Spielstand ({{teams}} Teams, bei {{progress}})",
     "imported": "„{{name}}“ wurde importiert.",
     "skipped": "Diese Dateien im Archiv gehören nicht zu einem Spiel und wurden weggelassen:",
     "missingMedia": "Diese Medien wurden nicht gefunden:",
@@ -590,7 +586,8 @@
     "notAGame": "Die Datei ist kein Spiel und kein Spielstand.",
     "exists": "Es gibt schon ein Spiel „{{name}}“. Wähle einen anderen Namen.",
     "stateName": "Importiert",
-    "gameName": "Importiertes Spiel"
+    "gameName": "Importiertes Spiel",
+    "broken": "Das Spiel ist kaputt oder mit einer neueren Version der BuzzerBox gemacht."
   },
   "game": {
     "stateNamePrefix": "Spiel"
@@ -637,12 +634,8 @@
     },
     "mediaCheckFailed": "Ob alle Medien da sind, ließ sich nicht prüfen: {{error}}",
     "progress": {
-      "new": {
-        "one": "{{count}} Frage",
-        "other": "{{count}} Fragen"
-      },
-      "finished": "Beendet bei Frage {{current}} von {{total}}",
-      "continue": "Weiter bei Frage {{current}} von {{total}}"
+      "finished": "Beendet bei {{progress}}",
+      "continue": "Weiter bei {{progress}}"
     },
     "confirmMissing": {
       "one": "Eine Mediendatei fehlt (Frage {{questions}}). Diese Fragen zeigen dann nichts an. Möchtest du trotzdem beginnen?",
@@ -694,7 +687,8 @@
     },
     "state": {
       "finished": "beendet · zuletzt {{date}}",
-      "progress": "Frage {{current}} von {{total}} · zuletzt {{date}}"
+      "progress": "{{progress}} · zuletzt {{date}}",
+      "versionMissing": "Version fehlt · zuletzt {{date}}"
     },
     "broken": {
       "one": "Eine Mediendatei fehlt in Version {{version}}, so lässt sie sich nicht vollständig spielen. Beim Starten siehst du, welche.",
@@ -1013,6 +1007,23 @@
       "message": "Möchtest du wirklich das Spiel beenden",
       "no": "Nein, doch nicht",
       "yes": "Ja, ich will"
-    }
+    },
+    "nextRound": "Nächste Runde",
+    "nextRoundHint": "Weiter mit {{round}}"
+  },
+  "rounds": {
+    "name": "Runde {{number}}",
+    "contents": "{{rounds}} Runden, {{questions}}",
+    "progress": {
+      "start": {
+        "question": "Frage {{number}} von {{count}}",
+        "round": "Runde {{round}} von {{rounds}}, Frage {{number}} von {{count}}"
+      },
+      "inSentence": {
+        "question": "Frage {{number}} von {{count}}",
+        "round": "Runde {{round}} von {{rounds}}, Frage {{number}} von {{count}}"
+      }
+    },
+    "missingMediaQuestion": "{{number}} aus Runde {{round}}"
   }
 }

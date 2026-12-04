@@ -62,3 +62,8 @@
 .autosave-error {
   color: #ffab40;
 }
+
+.round-name {
+  white-space: nowrap;
+  margin-right: 12px;
+}

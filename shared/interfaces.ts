@@ -49,6 +49,8 @@ import {IUsbBuzzersPacket} from './interfaces/IUsbBuzzersPacket';
 import {IAdoptUsbBuzzerPacket} from './interfaces/IAdoptUsbBuzzerPacket';
 import {IStorageEntry, IStorageFolder} from './interfaces/IStorageEntry';
 import {IBoxSetting, IBoxSettingsPacket, ISaveBoxSettingsPacket, IBoxSshKey, IAddSshKeyPacket, IRemoveSshKeyPacket, IBoxHardware} from './interfaces/IBoxSettingsPacket';
+import {IRound, IClassicRound, IRoundProgress, IClassicRoundProgress, IGameProgress, TRoundMode} from './interfaces/IRound';
+import {ISetRoundPacket} from './interfaces/ISetRoundPacket';
 
 export {
 	IDirectoryTree,
@@ -124,5 +126,12 @@ export {
 	IBoxSshKey,
 	IAddSshKeyPacket,
 	IRemoveSshKeyPacket,
-	IBoxHardware
+	IBoxHardware,
+	IRound,
+	IClassicRound,
+	IRoundProgress,
+	IClassicRoundProgress,
+	IGameProgress,
+	TRoundMode,
+	ISetRoundPacket
 }

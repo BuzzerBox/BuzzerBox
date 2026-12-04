@@ -16,6 +16,9 @@
 @if (showQuestionProgress && hasQuestionProgress()) {
   <!-- on the play page, instead of a row above the question, which the touch display has no room for -->
   <span class="divider"></span>
+  @if (getRoundName(); as roundName) {
+    <span class="round-name">{{roundName}}</span>
+  }
   <span class="question-progress">{{'common.questionProgress' | transloco: {current: getCurrentQuestionNumber(), total: getTotalQuestionNumber()} }}</span>
   @if (getPointsLabel(); as pointsLabel) {
     <span class="question-points">{{pointsLabel}}</span>

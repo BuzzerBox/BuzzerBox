@@ -168,6 +168,20 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   /**
+   * For the welcome screen: the questions of all rounds
+   */
+  public getAllQuestionCount(): number {
+    return this.game.getAllQuestionCount();
+  }
+
+  /**
+   * The name of the round, only for games with several
+   */
+  public getRoundName(): string | null {
+    return this.game.getCurrentRoundName();
+  }
+
+  /**
    * What the question is worth, e.g. "3 Punkte"; only shown if some question in the game is not worth the default 1
    */
   public getPointsLabel(): string | null {

@@ -578,11 +578,7 @@
     "import": "Import",
     "uploading": "Uploading … {{percent}}",
     "checking": "Checking and saving …",
-    "questions": {
-      "one": "{{count}} question",
-      "other": "{{count}} questions"
-    },
-    "withState": "and a savegame ({{teams}} teams, at question {{question}})",
+    "withState": "{{contents}} and a savegame ({{teams}} teams, at {{progress}})",
     "imported": "“{{name}}” was imported.",
     "skipped": "These files in the archive don't belong to a game and were left out:",
     "missingMedia": "These media weren't found:",
@@ -590,7 +586,8 @@
     "notAGame": "The file is neither a game nor a savegame.",
     "exists": "There already is a game “{{name}}”. Choose another name.",
     "stateName": "Imported",
-    "gameName": "Imported game"
+    "gameName": "Imported game",
+    "broken": "The game is broken or was made by a newer version of the BuzzerBox."
   },
   "game": {
     "stateNamePrefix": "Game"
@@ -637,12 +634,8 @@
     },
     "mediaCheckFailed": "Whether all media are there couldn't be checked: {{error}}",
     "progress": {
-      "new": {
-        "one": "{{count}} question",
-        "other": "{{count}} questions"
-      },
-      "finished": "Ended at question {{current}} of {{total}}",
-      "continue": "Carries on at question {{current}} of {{total}}"
+      "finished": "Ended at {{progress}}",
+      "continue": "Carries on at {{progress}}"
     },
     "confirmMissing": {
       "one": "One media file is missing (question {{questions}}). These questions show nothing then. Do you want to start anyway?",
@@ -694,7 +687,8 @@
     },
     "state": {
       "finished": "ended · last played {{date}}",
-      "progress": "Question {{current}} of {{total}} · last played {{date}}"
+      "progress": "{{progress}} · last played {{date}}",
+      "versionMissing": "version missing · last played {{date}}"
     },
     "broken": {
       "one": "One media file is missing in version {{version}}, so it can't be played completely. You see which one when you start it.",
@@ -1013,6 +1007,23 @@
       "message": "Do you really want to end the game?",
       "no": "No, not yet",
       "yes": "Yes, end it"
-    }
+    },
+    "nextRound": "Next round",
+    "nextRoundHint": "Go on with {{round}}"
+  },
+  "rounds": {
+    "name": "Round {{number}}",
+    "contents": "{{rounds}} rounds, {{questions}}",
+    "progress": {
+      "start": {
+        "question": "Question {{number}} of {{count}}",
+        "round": "Round {{round}} of {{rounds}}, question {{number}} of {{count}}"
+      },
+      "inSentence": {
+        "question": "question {{number}} of {{count}}",
+        "round": "round {{round}} of {{rounds}}, question {{number}} of {{count}}"
+      }
+    },
+    "missingMediaQuestion": "{{number}} of round {{round}}"
   }
 }

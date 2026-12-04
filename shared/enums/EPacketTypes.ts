@@ -92,4 +92,8 @@ export enum EPacketTypes {
      * which follow it, see ISetActiveExtensionPacket
      */
     SET_ACTIVE_EXTENSION,
+    /**
+     * Sent from the master to play another round of the game, see ISetRoundPacket
+     */
+    SET_ROUND,
 }

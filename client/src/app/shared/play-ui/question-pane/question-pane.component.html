@@ -7,7 +7,7 @@
     } @else {
       <div class="welcome-title">{{'play.welcome.title' | transloco}}</div>
     }
-    <div class="welcome-text">{{(getTotalQuestionNumber() === 1 ? 'play.welcome.soon.one' : 'play.welcome.soon.other') | transloco: {count: getTotalQuestionNumber()} }}</div>
+    <div class="welcome-text">{{(getAllQuestionCount() === 1 ? 'play.welcome.soon.one' : 'play.welcome.soon.other') | transloco: {count: getAllQuestionCount()} }}</div>
     @if (isMaster) {
       <p class="welcome-hint">{{'play.welcome.masterHint' | transloco}}</p>
     }
@@ -17,6 +17,9 @@
   @if (!isMaster) {
     <mat-card-header>
       <mat-card-title>
+        @if (getRoundName(); as roundName) {
+          {{roundName}} ·
+        }
         {{'common.questionProgress' | transloco: {current: getCurrentQuestionNumber(), total: getTotalQuestionNumber()} }}
         @if (getPointsLabel(); as pointsLabel) {
           <span class="question-points">{{pointsLabel}}</span>
