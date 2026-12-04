@@ -28,6 +28,8 @@ WIRELESS_BUZZERS_FILE="/etc/buzzerbox/wireless-buzzers.conf"
 # boxSettingsFile in config.json
 BOX_SETTINGS_FILE="/etc/buzzerbox/box.conf"
 KIOSK_FILE="/etc/buzzerbox/kiosk.conf"
+# the settings that extensions declare, one file per extension (docs/extensions.md, "Box settings")
+EXTENSION_SETTINGS_DIR="/etc/buzzerbox/settings.d"
 # fixed, so that the connection files stay the same as long as the settings do
 CONNECTION_UUID="6f1d6a52-8c3b-4a51-9a2e-1b8e0c5d2b77"
 ETHERNET_CONNECTION_UUID="0b6c3f0e-5d7a-4e21-8f4b-3c9a2d1e7f58"
@@ -40,6 +42,9 @@ log() {
 }
 
 declare -A settings
+# the extensions' settings: the pattern of each one's value, and their keys in the order they were declared
+declare -A extensionPatterns
+EXTENSION_KEYS=()
 
 # Reads KEY=value lines into settings. Comments, empty values and Windows line endings are fine. When validating, only
 # keys that the defaults have are taken.
@@ -76,6 +81,35 @@ readSettings() {
   done < "${file}"
 }
 
+# Reads the settings the extensions declare in EXTENSION_SETTINGS_DIR/*.conf, which their install hooks put there: a
+# line per setting with its key, its default and the pattern its value must match (a bash extended regular expression,
+# anchored by the extension), separated by tabs; lines starting with # are comments. Their defaults go into settings,
+# so readSettings takes them from buzzerbox.txt, checked against their patterns, and they go into box.conf, where the
+# extensions read them. A key of the core's, or one declared before, is ignored, as is a setting whose default doesn't
+# match its own pattern. The same rules are in install/.assets/scripts/buzzerbox-settings.sh.
+readExtensionSettings() {
+  local file key default pattern
+  for file in "${EXTENSION_SETTINGS_DIR}"/*.conf; do
+    [ -f "${file}" ] || continue
+    while IFS=$'\t' read -r key default pattern || [ -n "${key}" ]; do
+      key="${key//$'\r'/}"
+      pattern="${pattern//$'\r'/}"
+      if [ -z "${key}" ] || [[ "${key}" == \#* ]]; then
+        continue
+      fi
+      if [[ ! "${key}" =~ ^[A-Z][A-Z0-9_]*$ ]] || [ -n "${settings[${key}]+set}" ] || [ "${key}" = EDIT_IN_MASTER ] \
+        || [ -z "${pattern}" ] \
+        || [[ ! "${default}" =~ ${pattern} ]]; then
+        log "Ignoring the extension setting ${key} in ${file}"
+        continue
+      fi
+      extensionPatterns["${key}"]="${pattern}"
+      EXTENSION_KEYS+=("${key}")
+      settings["${key}"]="${default}"
+    done < "${file}"
+  done
+}
+
 # The same rules are in install/.assets/scripts/buzzerbox-settings.sh and shared/helper/box-settings.helper.ts, which
 # change the settings for the master; change them together.
 # key::string
@@ -105,7 +139,8 @@ isValid() {
     TOUCH_DISPLAY_SCALE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^(1(\.[0-9]{1,2})?|2(\.[0-9]{1,2})?|3(\.0{1,2})?)$ ]] ;;
     # only read by the server, which lets the master change the settings (buzzerbox-settings)
     EDIT_IN_MASTER) [[ "${value,,}" =~ ^(true|false)$ ]] ;;
-    *) return 1 ;;
+    # an extension's setting (readExtensionSettings)
+    *) [ -n "${extensionPatterns[${key}]+set}" ] && [[ "${value}" =~ ${extensionPatterns[${key}]} ]] ;;
   esac
 }
 
@@ -127,6 +162,7 @@ writeIfChanged() {
 }
 
 readSettings "${DEFAULTS_FILE}"
+readExtensionSettings
 if [ -f "${SETTINGS_FILE}" ]; then
   readSettings "${SETTINGS_FILE}" true
 else
@@ -212,11 +248,15 @@ ANALOG_BUZZERS="${settings[ANALOG_BUZZERS]:-yes}"
 MODES="${settings[MODES]:-}"
 MODES="${MODES,,}"
 MODES="${MODES//[[:space:]]/}"
+# The extensions' settings follow as they are (or their defaults), for the extensions' servers and services.
 {
   printf 'ANALOG_BUZZERS=%s\n' "${ANALOG_BUZZERS,,}"
   if [ -n "${MODES}" ]; then
     printf 'MODES=%s\n' "${MODES}"
   fi
+  for key in "${EXTENSION_KEYS[@]}"; do
+    printf '%s=%s\n' "${key}" "${settings[${key}]}"
+  done
 } | writeIfChanged "${BOX_SETTINGS_FILE}" 644 || true
 
 # The box itself needs the hostnames too: the master stores media as full URLs on the host it was opened under (e.g.
