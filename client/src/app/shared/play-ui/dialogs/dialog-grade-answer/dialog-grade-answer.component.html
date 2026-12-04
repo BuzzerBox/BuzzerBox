@@ -34,12 +34,17 @@
         {{(selectedAnswer.isCorrect ? 'play.grade.hint.hiddenGreen' : 'play.grade.hint.hiddenRed') | transloco}}
       } @else if (selectedAnswer) {
         {{(selectedAnswer.isCorrect ? 'play.grade.hint.green' : 'play.grade.hint.red') | transloco}}
+      } @else if (data.isMultiAnswer) {
+        {{'play.grade.hint.noneMulti' | transloco}}
       } @else if (data.answersHiddenOnScreens) {
         {{'play.grade.hint.hidden' | transloco}}
       } @else {
         {{'play.grade.hint.none' | transloco}}
       }
     </p>
+    @if (getGoesOnHint(); as goesOn) {
+      <p class="hint goes-on">{{goesOn}}</p>
+    }
   }
   <p>{{'play.grade.how' | transloco}}</p>
 </div>

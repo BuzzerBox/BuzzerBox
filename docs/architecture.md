@@ -105,7 +105,11 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a
    double one adds twice or one more, a wrong one subtracts the points, one point or nothing. Scores can go below zero.
 3. A correct or double answer reveals the correct answers and keeps the lock. A wrong one unmarks the team and
-   releases the lock for the others.
+   releases the lock for the others. A question with several correct answer options
+   (`GameStateHelper.isMultiAnswerQuestion`) goes on instead: a correct answer whose option the master picked reveals
+   only that option, unmarks the team and releases the lock for all teams, until all correct answers are revealed;
+   a correct answer without a picked option reveals none of them and keeps the lock. Screens and master show
+   "2 of 4 answers found" while some are left (`QuestionPaneComponent.getFoundAnswersText`).
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
 

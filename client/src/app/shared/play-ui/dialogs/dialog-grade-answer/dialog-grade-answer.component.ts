@@ -24,6 +24,10 @@ export interface IDialogGradeAnswerData {
   answersHiddenOnScreens: boolean;
   // what a double and a wrong answer are worth in this game
   scoring: IScoring;
+  // the question has several correct answer options, see GameStateHelper.isMultiAnswerQuestion
+  isMultiAnswer?: boolean;
+  // how many of its correct answers aren't revealed yet
+  correctAnswersLeft?: number;
 }
 
 /**
@@ -73,6 +77,17 @@ export class DialogGradeAnswerComponent {
         this.dialogRef.close(RELEASE_WITHOUT_GRADE);
       }
     });
+  }
+
+  /**
+   * For a question with several correct answers, after the picked correct one: the others are still to be found
+   */
+  public getGoesOnHint(): string | null {
+    const left = (this.data.correctAnswersLeft ?? 0) - 1;
+    if (!this.data.isMultiAnswer || !this.selectedAnswer?.isCorrect || left < 1) {
+      return null;
+    }
+    return tn('play.grade.hint.goesOn', left);
   }
 
   public formatPoints(points: number): string {

@@ -997,7 +997,12 @@
         "green": "Diese Antwort leuchtet auf der Anzeige grün auf.",
         "red": "Diese Antwort leuchtet auf der Anzeige rot auf.",
         "hidden": "Die Antworten sind auf der Anzeige noch verborgen.",
-        "none": "Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf."
+        "none": "Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf.",
+        "noneMulti": "Diese Frage hat mehrere richtige Antworten. Wähle die, die das Team gegeben hat: Sie leuchtet auf, und alle Teams dürfen wieder buzzern, bis alle gefunden sind. Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.",
+        "goesOn": {
+          "one": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antwort ist zu finden.",
+          "other": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antworten sind zu finden."
+        }
       },
       "how": "Wie war die Antwort?",
       "correct": "Richtig",
@@ -1013,6 +1018,10 @@
       "message": "Möchtest du wirklich das Spiel beenden",
       "no": "Nein, doch nicht",
       "yes": "Ja, ich will"
+    },
+    "foundAnswers": {
+      "one": "{{found}} von {{count}} Antwort gefunden",
+      "other": "{{found}} von {{count}} Antworten gefunden"
     }
   }
 }

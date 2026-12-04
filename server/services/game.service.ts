@@ -707,6 +707,10 @@ export class GameService {
      * wrong one, as far as the game's scoring allows (IGameState.scoring). A correct answer solves the question: it
      * reveals the correct answer options and keeps the buzzers locked. A wrong one releases the buzzers for the other
      * teams.
+     *
+     * A question with several correct answer options (GameStateHelper.isMultiAnswerQuestion) goes on: a correct answer
+     * whose option the master picked reveals only that one and releases the buzzers for all teams, until all correct
+     * answers are found. Without a picked option, a correct answer reveals none of them and ends the question.
      */
     private onGradeAnswerPacket(packet: IGradeAnswerPacket): void {
         const team: ITeam = this.findTeam(packet.teamId);
@@ -725,14 +729,17 @@ export class GameService {
         const pointsPacket: ITeamSetPointsPacket = {packetType: EPacketTypes.TEAM_SET_POINTS, teamId: team.teamId, points: team.points};
         this.sendToMaster<ITeamSetPointsPacket>(pointsPacket);
         this.sendToAllScreens<ITeamSetPointsPacket>(pointsPacket);
-        // the answer the team gave lights up, or else for a correct answer all correct ones
+        const isMultiAnswer = GameStateHelper.isMultiAnswerQuestion(question);
+        // the answer the team gave lights up, or else for a correct answer all correct ones, unless there are several
         const givenAnswer = packet.answer ? question?.answers?.find(a => GameStateHelper.isSameAnswer(a, packet.answer)) : undefined;
         if (givenAnswer) {
             this.activateAnswer(givenAnswer);
-        } else if (isCorrect && packet.revealCorrectAnswers) {
+        } else if (isCorrect && packet.revealCorrectAnswers && !isMultiAnswer) {
             (question?.answers ?? []).filter(a => a.isCorrect).forEach(a => this.activateAnswer(a));
         }
-        if (!isCorrect) {
+        const goesOn = isCorrect && isMultiAnswer && !!givenAnswer?.isCorrect
+            && !GameStateHelper.areAllCorrectAnswersActivated(this.currentGameState, question);
+        if (!isCorrect || goesOn) {
             this.unmarkAllTeams();
             this.setKeypressLocked(false);
             this.releaseHardwareBuzzerLock();
