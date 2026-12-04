@@ -9,6 +9,8 @@ import {IQuestion, IAnswer, IMediaQuestionDefaults, IMediaQuestionState, IScorin
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {IMediaSelection} from '../interfaces/IMediaSelection';
 import {IGameRef, StorageService} from '../../services/storage.service';
+import {MatDialog} from '@angular/material/dialog';
+import {DialogCopyQuestionsComponent, IDialogCopyQuestionsData, TDialogCopyQuestionsResult} from '../dialog-copy-questions/dialog-copy-questions.component';
 import {IEditorNavigationState, INewGameNavigationState, IPrepareNavigationState} from '../game-navigation';
 import {baseUrlMaster, pathsMaster} from '../paths-master';
 
@@ -74,7 +76,8 @@ export class SetupComponent implements OnInit {
   // where a new game goes first, the location chosen in the game manager
   public readonly newGameLocationId: string | null;
 
-  constructor(private game: GameService, private storage: StorageService, private snackBar: MatSnackBar, private router: Router) {
+  constructor(private game: GameService, private storage: StorageService, private snackBar: MatSnackBar, private router: Router,
+              private dialog: MatDialog) {
     game.useAsMaster();
     this.navigation = (history.state as IEditorNavigationState)?.gameName ? history.state : null;
     this.newGameLocationId = (history.state as INewGameNavigationState)?.newGameLocationId ?? null;
@@ -186,34 +189,73 @@ export class SetupComponent implements OnInit {
       this.addQuestionToFormGroup();
       return;
     }
-    importedQuestions.forEach((q, i) => {
-      const fgn = 'question' + i;
-      this.questionFormGroupNames.push(fgn);
-      this.questionInitialConfig.push(q.initialConfig);
+    importedQuestions.forEach(q => this.appendQuestion(q));
+    this.setStep(0);
+  }
 
-      const showAnswers = !!q.show;
-      // setups saved before answers were kept filled answers of questions without answer options with placeholders
-      const answers: IAnswer[] = (q.answers ?? []).map(a => !showAnswers && a.text === 'bla' && a.isCorrect ? {text: '', isCorrect: false} : a);
-      const answersValue: Record<string, IAnswer> = {};
-      answers.slice(0, 4).forEach((a, j) => answersValue[this.ANSWER_FORM_GROUP_BASE_NAME + j] = {text: a.text, isCorrect: !!a.isCorrect});
+  /**
+   * Adds a question of a version, or one copied from another game, after the others
+   */
+  private appendQuestion(q: IQuestion): void {
+    const fgn = 'question' + this.questionFormGroupNames.length;
+    this.questionFormGroupNames.push(fgn);
+    this.questionInitialConfig.push(q.initialConfig);
 
-      // built like a new question so the imported one gets the same validators
-      const questionFormGroup = this.createQuestionFormGroup();
-      questionFormGroup.patchValue({
-        text: q.text,
-        mediaSrc: q.mediaDetails?.fileSrc ?? '',
-        slides: q.mediaDetails?.slides ?? null,
-        answers: answersValue,
-        answersVisible: showAnswers,
-        notes: q.notes ?? '',
-        points: GameService.getQuestionPoints(q)
-      });
-      this.questionsFormGroup.setControl(fgn, questionFormGroup);
-      if (!showAnswers) {
-        this.applyShowAnswersState(fgn, false);
+    const showAnswers = !!q.show;
+    // setups saved before answers were kept filled answers of questions without answer options with placeholders
+    const answers: IAnswer[] = (q.answers ?? []).map(a => !showAnswers && a.text === 'bla' && a.isCorrect ? {text: '', isCorrect: false} : a);
+    const answersValue: Record<string, IAnswer> = {};
+    answers.slice(0, 4).forEach((a, j) => answersValue[this.ANSWER_FORM_GROUP_BASE_NAME + j] = {text: a.text, isCorrect: !!a.isCorrect});
+
+    // built like a new question so the imported one gets the same validators
+    const questionFormGroup = this.createQuestionFormGroup();
+    questionFormGroup.patchValue({
+      text: q.text,
+      mediaSrc: q.mediaDetails?.fileSrc ?? '',
+      slides: q.mediaDetails?.slides ?? null,
+      answers: answersValue,
+      answersVisible: showAnswers,
+      notes: q.notes ?? '',
+      points: GameService.getQuestionPoints(q)
+    });
+    this.questionsFormGroup.setControl(fgn, questionFormGroup);
+    if (!showAnswers) {
+      this.applyShowAnswersState(fgn, false);
+    }
+  }
+
+  /**
+   * Picks questions of another game and adds them, with their media copied into this game's media
+   */
+  public openCopyQuestionsDialog(): void {
+    if (this.ref == null) {
+      return;
+    }
+    this.dialog.open<DialogCopyQuestionsComponent, IDialogCopyQuestionsData, TDialogCopyQuestionsResult>(DialogCopyQuestionsComponent, {
+      data: {game: this.ref},
+      width: '800px'
+    }).afterClosed().subscribe(questions => {
+      if (questions?.length) {
+        this.addCopiedQuestions(questions);
       }
     });
-    this.setStep(0);
+  }
+
+  /**
+   * The empty question a new game starts with makes way for them
+   */
+  public addCopiedQuestions(questions: IQuestion[]): void {
+    const onlyQuestion = this.questionFormGroupNames.length === 1 ? this.getQuestionFormGroup(this.questionFormGroupNames[0]) : null;
+    if (onlyQuestion != null && !onlyQuestion.get('text').value && !onlyQuestion.get('mediaSrc').value) {
+      this.questionsFormGroup.removeControl(this.questionFormGroupNames[0]);
+      this.questionFormGroupNames = [];
+      this.questionInitialConfig = [];
+    }
+    const first = this.questionFormGroupNames.length;
+    questions.forEach(q => this.appendQuestion(q));
+    this.setStep(first);
+    this.onQuestionsChanged();
+    this.snackBar.open(tn('copyQuestions.added', questions.length), t('common.ok'), {duration: 4000});
   }
 
   public removeQuestion(index: number, event: MouseEvent): void {

@@ -50,6 +50,13 @@ Jede Frage hat:
 dem Papierkorb (*Rückgängig* holt sie zurück). Einer Frage, die mit *Noch unvollständig* markiert ist, fehlt noch der
 Text, eine Antwort oder eine richtige Antwort, und das Spiel lässt sich erst speichern, wenn sie vollständig ist.
 
+**Fragen aus anderem Spiel** fügt Fragen hinzu, die du schon gemacht hast: Wähle, wo das andere Spiel gespeichert ist,
+und das Spiel, hak seine Fragen an (oder *Alle*) und **übernimm** sie. Sie kommen mit ihren Antworten, Punkten, Notizen
+und Medien ans Ende dieses Spiels; die leere erste Frage eines neuen Spiels macht ihnen Platz. Ihre Medien werden in die
+Medien dieses Spiels kopiert: Eine Datei, die mit demselben Inhalt schon da ist, wird so verwendet, und eine andere Datei
+mit demselben Namen bekommt eine Nummer, etwa `clip (2).mp4`. Das andere Spiel bleibt, wie es ist. Speichere, um die
+Fragen zu behalten.
+
 ![Eine Frage im Editor](../images/editor-questions.png)
 
 ### 3. Speichern

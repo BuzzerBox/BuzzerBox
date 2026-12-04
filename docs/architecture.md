@@ -234,7 +234,10 @@ A game is a folder with immutable versions, states and media, on the box (`stora
 files.
 
 - `StorageService` implements the storage; `StorageApiService` serves it as a REST API under `/storage` on the file
-  server's port. The routes are listed in `shared/helper/storage-api.helper.ts`.
+  server's port. The routes are listed in `shared/helper/storage-api.helper.ts`. `copy-questions` copies questions of
+  another game's version (`StorageService.copyQuestions`, for the editor's `DialogCopyQuestionsComponent`) with their
+  media into a game: a file keeps its path unless the game has a different file there, then it takes the first
+  numbered name that is free or holds the same content (compared byte by byte), and a slideshow its folder alike.
 - **Every request needs a token** (header `X-BuzzerBox-Token`), which the master gets in `STORAGE_ACCESS` when it
   registers, and which is revoked when it leaves. Downloading an archive, which the browser does without the header,
   takes a one-time ticket instead.

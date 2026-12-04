@@ -18,7 +18,7 @@ import {
   IStorageEntry,
   IStorageFolder,
   IStorageLocation,
-  StorageApiHelper
+  StorageApiHelper, IQuestionCopyResult
 } from '../../../../shared/shared';
 import {ConfigService} from './config.service';
 import {GameService} from './game.service';
@@ -222,6 +222,18 @@ export class StorageService {
   public saveVersion(ref: IGameRef, questions: IQuestion[], mediaDefaults: IMediaQuestionDefaults, scoring?: Partial<IScoring>,
                      ext?: Record<string, unknown>): Promise<IGameVersionInfo & {unchanged: boolean}> {
     return this.http.post<IGameVersionInfo & {unchanged: boolean}>(this.gameUrl(ref, 'versions'), {questions, mediaDefaults, scoring, ext}, {headers: this.headers()}).toPromise();
+  }
+
+  /**
+   * Copies questions of a version of another game (or of this one) with their media into this game's media
+   * @param version the version they are from; null for the latest
+   * @param indexes of the questions in that version
+   */
+  public async copyQuestions(ref: IGameRef, from: IGameRef, version: number | null, indexes: number[]): Promise<IQuestionCopyResult> {
+    const result = await this.http.post<IQuestionCopyResult>(this.gameUrl(ref, 'copy-questions'),
+      {fromLocation: from.location.id, fromGame: from.gameName, fromVersion: version, indexes}, {headers: this.headers()}).toPromise();
+    this.gameMediaChangedSubject.next(ref);
+    return result;
   }
 
   public deleteVersion(ref: IGameRef, version: number): Promise<void> {

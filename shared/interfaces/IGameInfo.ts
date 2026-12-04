@@ -1,3 +1,5 @@
+import {IQuestion} from './IQuestion';
+
 export interface IGameVersionInfo {
     version: number;
     savedAt: string;
@@ -87,4 +89,18 @@ export interface IGameImportResult {
      * Only for archives: what was in it but doesn't belong in a game, and was left out
      */
     skippedEntries?: string[];
+}
+
+/**
+ * Questions of another game, with their media copied into the game that asked for them (see StorageApiHelper)
+ */
+export interface IQuestionCopyResult {
+    /**
+     * The questions in the order they were asked for, with their media paths in this game's media
+     */
+    questions: IQuestion[];
+    /**
+     * Media of the questions that the other game doesn't have, e.g. since they were never uploaded
+     */
+    missingMedia: string[];
 }

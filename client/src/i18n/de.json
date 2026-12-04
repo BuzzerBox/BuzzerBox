@@ -865,6 +865,21 @@
     "copied": "„{{name}}“ wurde übernommen.",
     "failed": "„{{name}}“ konnte nicht übernommen werden: {{error}}"
   },
+  "copyQuestions": {
+    "open": "Fragen aus anderem Spiel",
+    "title": "Fragen aus einem anderen Spiel übernehmen",
+    "hint": "Wähle ein Spiel und seine Fragen. Sie werden zu {{game}} hinzugefügt, und ihre Medien werden in seine Medien kopiert.",
+    "noGames": "Hier gibt es keine Spiele mit Fragen.",
+    "game": "Spiel",
+    "thisGame": "dieses Spiel",
+    "all": "Alle {{count}} Fragen",
+    "copy": "{{count}} übernehmen",
+    "missingMedia": "Im anderen Spiel nicht gefunden, daher nicht kopiert: {{media}}",
+    "added": {
+      "one": "{{count}} Frage hinzugefügt. Speichere, um sie zu behalten.",
+      "other": "{{count}} Fragen hinzugefügt. Speichere, um sie zu behalten."
+    }
+  },
   "play": {
     "buzzed": "{{team}}!",
     "beginGameHint": "Die erste Frage zeigen und die Buzzer freigeben",
