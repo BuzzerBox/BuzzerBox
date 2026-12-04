@@ -118,7 +118,8 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
    `serial-buzzers` turns them off on the box (`serial.commands.disableBuzzer`/`enableAllBuzzers`), so pressing them
    neither locks the box nor lights them up; the wireless buzzers get `locked` in their `STATE`. In a Jeopardy round a
    team that answered the open tile wrong may not buzz on it again while `IGameState.playOptions.oneTryPerTile` is on
-   (the default), and the master and the screens dim it.
+   (the default), nor be graded on it, and the master and the screens dim it. It stays out when the master goes back
+   to the board and opens the tile again.
 2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The rules of the round
    say what it is worth (`IRoundRules.getGradePoints`); in a classic round, the points come from
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a

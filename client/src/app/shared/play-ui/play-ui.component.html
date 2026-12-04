@@ -1,9 +1,11 @@
 <ng-template #roundEndActions>
+  <!-- stands out once the round is over, e.g. when every tile of the board is played -->
   @if (getFollowingRound(); as nextRound) {
-    <button mat-flat-button class="nav-button" (click)="startNextRound()" [title]="'play.nextRoundHint' | transloco: {round: getNextRoundName()}">{{'play.nextRound' | transloco}}<mat-icon iconPositionEnd>skip_next</mat-icon></button>
+    <!-- stands out once the round is over by its rules -->
+    <button mat-flat-button class="nav-button" [class.round-over]="isRoundOver()" (click)="startNextRound()" [title]="'play.nextRoundHint' | transloco: {round: getNextRoundName()}">{{'play.nextRound' | transloco}}<mat-icon iconPositionEnd>skip_next</mat-icon></button>
   } @else {
     <!-- after the last question, the game ends here instead -->
-    <button mat-flat-button class="nav-button" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>
+    <button mat-flat-button class="nav-button" [class.round-over]="isRoundOver()" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>
   }
 </ng-template>
 

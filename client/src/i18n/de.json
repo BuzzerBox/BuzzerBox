@@ -578,7 +578,7 @@
     "import": "Importieren",
     "uploading": "Wird hochgeladen … {{percent}}",
     "checking": "Wird geprüft und gespeichert …",
-    "withState": "{{contents}} und ein Spielstand ({{teams}} Teams, bei {{progress}})",
+    "withState": "{{contents}} und ein Spielstand ({{teams}} Teams, {{progress}})",
     "imported": "„{{name}}“ wurde importiert.",
     "skipped": "Diese Dateien im Archiv gehören nicht zu einem Spiel und wurden weggelassen:",
     "missingMedia": "Diese Medien wurden nicht gefunden:",
@@ -634,8 +634,8 @@
     },
     "mediaCheckFailed": "Ob alle Medien da sind, ließ sich nicht prüfen: {{error}}",
     "progress": {
-      "finished": "Beendet bei {{progress}}",
-      "continue": "Weiter bei {{progress}}"
+      "finished": "Beendet: {{progress}}",
+      "continue": "Weiter: {{progress}}"
     },
     "confirmMissing": {
       "one": "Eine Mediendatei fehlt (Frage {{questions}}). Diese Fragen zeigen dann nichts an. Möchtest du trotzdem beginnen?",
@@ -647,7 +647,8 @@
       "oneTryHint": "Ein Team, das eine Kachel falsch beantwortet, kann bei ihr nicht mehr buzzern.",
       "allTriesHint": "Nach einer falschen Antwort dürfen alle Teams wieder buzzern, auch das Team, das falsch lag.",
       "firstPick": "Wer wählt die erste Kachel?",
-      "chooseOnBoard": "Auf dem Spielbrett wählen"
+      "chooseOnBoard": "Auf dem Spielbrett wählen",
+      "firstPickOfFirstRound": "Wer wählt die erste Kachel der ersten Jeopardy-Runde?"
     }
   },
   "games": {
@@ -1085,13 +1086,15 @@
     "name": "Runde {{number}}",
     "contents": "{{rounds}} Runden, {{questions}}",
     "progress": {
-      "start": {
-        "question": "Frage {{number}} von {{count}}",
-        "round": "Runde {{round}} von {{rounds}}, Frage {{number}} von {{count}}"
+      "single": {
+        "classic": "Frage {{number}} von {{count}}",
+        "jeopardy": "{{number}} von {{count}} Kacheln gespielt",
+        "final": "Finale"
       },
-      "inSentence": {
-        "question": "Frage {{number}} von {{count}}",
-        "round": "Runde {{round}} von {{rounds}}, Frage {{number}} von {{count}}"
+      "round": {
+        "classic": "Runde {{round}} von {{rounds}}, Frage {{number}} von {{count}}",
+        "jeopardy": "Runde {{round}} von {{rounds}}, {{number}} von {{count}} Kacheln gespielt",
+        "final": "Runde {{round}} von {{rounds}}, Finale"
       }
     },
     "missingMediaQuestion": "{{number}} aus Runde {{round}}"

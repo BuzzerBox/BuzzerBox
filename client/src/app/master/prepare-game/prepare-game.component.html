@@ -85,7 +85,7 @@
         <mat-slide-toggle [(ngModel)]="oneTryPerTile">{{'prepare.playOptions.oneTryPerTile' | transloco}}</mat-slide-toggle>
         <p class="hint">{{(oneTryPerTile ? 'prepare.playOptions.oneTryHint' : 'prepare.playOptions.allTriesHint') | transloco}}</p>
         @if (!isContinuing()) {
-          <p class="label">{{'prepare.playOptions.firstPick' | transloco}}</p>
+          <p class="label">{{(hasSeveralJeopardyRounds() ? 'prepare.playOptions.firstPickOfFirstRound' : 'prepare.playOptions.firstPick') | transloco}}</p>
           <mat-radio-group class="first-pick" [(ngModel)]="firstPickingBuzzerIndex" [attr.aria-label]="'prepare.playOptions.firstPick' | transloco">
             <mat-radio-button [value]="null">{{'prepare.playOptions.chooseOnBoard' | transloco}}</mat-radio-button>
             @for (row of getActiveRows(); track row.buzzerIndex) {

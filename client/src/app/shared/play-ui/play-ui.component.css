@@ -159,6 +159,13 @@ button.nav-button.mat-mdc-button-base:active:not(:disabled) {
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
+/* "Next round" and "End game" stand out once the round is over by its rules, in the primary color */
+button.nav-button.round-over.mat-mdc-button-base {
+  --mat-button-filled-container-color: var(--mat-sys-primary, #3f51b5);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-primary, #fff);
+  border-color: transparent;
+}
+
 /* at the first question there is nowhere to go back to */
 button.nav-button.mat-mdc-button-base:disabled {
   border-color: transparent;

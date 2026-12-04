@@ -25,18 +25,18 @@ export class RoundHelper {
   }
 
   /**
-   * E.g. "Round 2 of 3, question 4 of 10", or just "Question 4 of 10" for a game of one round
-   * @param isInSentence whether it follows other words, e.g. "Carries on at …", which only changes the capitals
+   * E.g. "Round 2 of 3, question 4 of 10", or just "Question 4 of 10" for a game of one round; "4 of 25 tiles played"
+   * on a Jeopardy board, "Final" in the final
    */
-  public static describeProgress(progress: IGameProgress, isInSentence = false): string {
+  public static describeProgress(progress: IGameProgress): string {
     const params = {
       round: progress.roundNumber,
       rounds: progress.roundCount,
       number: Math.min(progress.questionNumber, progress.questionCount),
       count: progress.questionCount
     };
-    const kind = progress.roundCount > 1 ? 'round' : 'question';
-    return t(`rounds.progress.${isInSentence ? 'inSentence' : 'start'}.${kind}`, params);
+    const mode = progress.mode ?? 'classic';
+    return t(`rounds.progress.${progress.roundCount > 1 ? 'round' : 'single'}.${mode}`, params);
   }
 
   /**

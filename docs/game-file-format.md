@@ -134,10 +134,11 @@ missing setting means the scoring from before it could be chosen: `double` and `
 - `gameState.roundProgress` holds how far each round got, by round ID, so going back to a round continues it. For a
   classic round it is the ID of its current question (`currentQuestionId`); for a Jeopardy round the IDs of the closed
   tiles' questions (`playedQuestionIds`), the open tile (`openQuestionId`, null while the board is shown) and the team
-  that picks next (`pickingTeamId`, null until the master chose one), and the wager on an open Daily Double (`wagers`,
-  by team ID). For a final: whether the question is shown yet (`questionShown`), the `wagers` and how the master graded
-  each team (`gradeResults`, by team ID, `EGradeResults`). A Jeopardy round's progress also lists the teams that
-  answered the open tile wrong (`lockedOutTeamIds`).
+  that picks next (`pickingTeamId`, null until the master chose one), and for the tile opened last
+  (`attemptQuestionId`, until it is closed for good) the wager on it if it is a Daily Double (`wagers`, by team ID) and
+  the teams that answered it wrong (`lockedOutTeamIds`), so going back to the board and opening it again goes on where
+  it was. For a final: whether the question is shown yet (`questionShown`), the `wagers` and how the master graded each
+  team (`gradeResults`, by team ID, `EGradeResults`).
 - `gameState.playOptions` is chosen when a game with a Jeopardy round is started: `oneTryPerTile` (a team that answered
   a tile wrong can't buzz on it again; missing means on). The team that picks the first tile, if the master chose one,
   starts as the rounds' `pickingTeamId`. Wagers count as they are, whatever the game's `scoring` says. What doesn't fit the version (an unknown round or question) starts

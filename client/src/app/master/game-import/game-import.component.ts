@@ -58,7 +58,7 @@ export class GameImportComponent implements OnDestroy {
   }
 
   /**
-   * E.g. "12 questions", and for a bundle with a state "12 questions and a savegame (3 teams, at question 4 of 12)"
+   * E.g. "12 questions", and for a bundle with a state "12 questions and a savegame (3 teams, question 4 of 12)"
    */
   public getBundleSummary(): string {
     const rounds = this.bundle.game.rounds;
@@ -68,7 +68,7 @@ export class GameImportComponent implements OnDestroy {
     if (state == null) {
       return contents;
     }
-    const progress = RoundHelper.describeProgress(GameFormatHelper.getProgress(rounds, state.gameState), true);
+    const progress = RoundHelper.describeProgress(GameFormatHelper.getProgress(rounds, state.gameState));
     return t('import.withState', {contents, teams: state.teams.length, progress});
   }
 

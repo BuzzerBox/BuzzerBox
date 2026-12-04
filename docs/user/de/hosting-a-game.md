@@ -121,6 +121,8 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 
 In einem Spiel mit mehreren Runden zeigt die Werkzeugleiste den Namen der Runde. Am Ende einer Runde steht statt
 *Nächste Frage* **Nächste Runde**, die mit der nächsten weitermacht; nach der letzten Runde ist es **Spiel beenden**.
+Beide heben sich ab, sobald die Runde vorbei ist (auf einem Spielbrett, wenn jede Kachel gespielt ist, im Finale, wenn
+jedes Team bewertet ist).
 
 **Jeopardy-Runden.** Spielleitung und Anzeige zeigen das Spielbrett. Wähle darüber das Team, das zuerst **wählt** (*Es
 wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederzeit ändern.
@@ -130,7 +132,7 @@ wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederz
 2. Bewerte die Antwort wie gewohnt. Eine richtige Antwort ist den Wert der Kachel wert und schließt sie; eine doppelte
    oder falsche zählt so, wie die Wertung des Spiels es sagt, und die anderen Teams dürfen wieder buzzern. Mit *Ein
    Versuch pro Kachel* ist das Team, das falsch lag, für die Kachel **gesperrt**: Seine Karte ist abgeblendet, und sein
-   Buzzer ist aus, bis die Kachel geschlossen ist.
+   Buzzer ist aus, bis die Kachel geschlossen ist, auch wenn du zwischendurch *Zurück* zum Spielbrett gehst.
 3. **Zum Spielbrett** geht zurück zum Spielbrett. **Zurück** tut das, während die Kachel offen bleibt, und **Ohne Punkte
    schließen** schließt sie, wenn niemand sie wusste.
 

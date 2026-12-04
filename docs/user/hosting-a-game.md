@@ -117,7 +117,8 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
 ### Rounds
 
 In a game of several rounds, the toolbar shows the name of the round. At the end of a round, **Next round** (*Nächste
-Runde*) takes the place of *Next question* and goes on with the next one; after the last round, it is **End game**.
+Runde*) takes the place of *Next question* and goes on with the next one; after the last round, it is **End game**. Both
+stand out once the round is over (on a board once every tile is played, in the final once every team is graded).
 
 **Jeopardy rounds.** The master and the screen show the board. Above it, choose the team that **picks** (*Es wählt*)
 first; after that, the team that answers correctly picks next, and you can change it at any time.
@@ -125,7 +126,7 @@ first; after that, the team that answers correctly picks next, and you can chang
 1. The picking team says a tile, and you tap it. It opens on the screen, and every team may buzz.
 2. Grade the answer as usual. A correct answer is worth the tile's value and closes the tile; a double or wrong answer
    counts as the game's scoring says, and the other teams may buzz again. With *One try per tile*, the team that was
-   wrong is **locked out** of the tile: its card is dimmed, and its buzzer is turned off until the tile is closed.
+   wrong is **locked out** of the tile: its card is dimmed, and its buzzer is turned off until the tile is closed, also if you go *Back* to the board in between.
 3. **To the board** (*Zum Spielbrett*) goes back to the board. **Back** (*Zurück*) does so with the tile still open, and
    **Close without points** (*Ohne Punkte schließen*) closes it if nobody knew it.
 
