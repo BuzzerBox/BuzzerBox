@@ -926,6 +926,7 @@
       "release": "Buzzer freigeben",
       "free": "Buzzer frei",
       "buzzed": "{{team}} hat gebuzzert",
+      "graded": "Antwort von {{team}} gewertet",
       "gradeHint": "Die Antwort des Teams, das gebuzzert hat, bewerten",
       "grade": "Bewerten",
       "confirm": {

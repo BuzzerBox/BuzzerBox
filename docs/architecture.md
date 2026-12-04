@@ -104,8 +104,10 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
 2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The points come from
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a
    double one adds twice or one more, a wrong one subtracts the points, one point or nothing. Scores can go below zero.
-3. A correct or double answer reveals the correct answers and keeps the lock. A wrong one unmarks the team and
-   releases the lock for the others.
+3. A correct or double answer reveals the correct answers and keeps the lock; `IGameState.gradedTeamId` then
+   remembers that the marked team's answer is graded (`GameStateHelper.applyGrade`, on the server and the clients), so
+   the master doesn't offer to grade it again and releases without asking. Marking or unmarking a team, and a new
+   question, clear it. A wrong one unmarks the team and releases the lock for the others.
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
 

@@ -90,8 +90,10 @@ Nach **Richtig** zeigt die Anzeige die richtige Antwort und den neuen Punktestan
 
 ![Die Anzeige nach einer richtigen Antwort](../images/screen-correct.jpg)
 
-Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. An
-einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
+Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. Bevor
+die Antwort bewertet ist, fragt er nach, denn die Antwort des Teams bliebe ohne Punkte. Nach **Richtig** zeigt er, dass
+die Antwort des Teams gewertet ist, und gibt ohne Nachfrage frei: Das Team behält seine Punkte, und alle Teams dürfen
+wieder buzzern. An einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
 
 **Punkte von Hand.** Jedes Team hat Knöpfe, um einen Punkt hinzuzufügen oder abzuziehen und um die Punkte der aktuellen
 Frage zu vergeben, etwa für eine Frage, die ohne Buzzer beantwortet wurde.

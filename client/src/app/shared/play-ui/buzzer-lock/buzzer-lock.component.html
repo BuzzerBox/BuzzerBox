@@ -4,11 +4,11 @@
   <span class="labels">
     <span class="label">{{(isLocked() ? 'play.lock.release' : 'play.lock.free') | transloco}}</span>
     @if (isLocked() && getBuzzedTeamName(); as teamName) {
-      <span class="team">{{'play.lock.buzzed' | transloco: {team: teamName} }}</span>
+      <span class="team">{{(isGraded() ? 'play.lock.graded' : 'play.lock.buzzed') | transloco: {team: teamName} }}</span>
     }
   </span>
 </button>
-@if (isLocked() && getBuzzedTeamName()) {
+@if (isLocked() && getBuzzedTeamName() && !isGraded()) {
   <!-- after the grade dialog was closed with "Später bewerten" -->
   <button mat-flat-button class="grade" (click)="grade()" [title]="'play.lock.gradeHint' | transloco">
     <mat-icon>rule</mat-icon>
