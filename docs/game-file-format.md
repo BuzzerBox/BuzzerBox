@@ -59,7 +59,7 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 |---|---|
 | `version` | Its number, set by the server when it stores it. |
 | `savedAt` | ISO date, from the server's `ClockService` (the master's clock, since the box has none). |
-| `questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. |
+| `questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. The editor writes 2 to 4 answers (older games always have 4); a game with more is cut to 4 when it is edited. |
 | `questions[].points` | What a correct answer is worth. Missing means 1. |
 | `questions[].notes` | Notes for the host, like presenter notes. They are never sent to the screens. |
 | `questions[].show` | Kept for old files; the client sets it. |

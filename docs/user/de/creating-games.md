@@ -41,7 +41,7 @@ Jede Frage hat:
 |---|---|
 | **Fragetext** | Was die Anzeige zeigt. |
 | **Punkte** | Was eine richtige Antwort wert ist, eine ganze Zahl ab 1. |
-| **Antwortmöglichkeiten zeigen** | Mit Antwortmöglichkeiten füllst du alle vier Antworten aus und hakst die richtigen an (mindestens eine); die Anzeige zeigt sie, in den Aussehen Studio und Tageslicht mit A bis D markiert. Ohne antworten die Teams frei, und du bewertest, was sie sagen. |
+| **Antwortmöglichkeiten zeigen** | Mit Antwortmöglichkeiten hat eine Frage zwei bis vier Antworten: Füll sie aus und hak die richtigen an (mindestens eine). Eine neue Frage beginnt mit vier; **Antwort hinzufügen** und das × neben einer Antwort ändern, wie viele es sind. Die Anzeige zeigt sie, in den Aussehen Studio und Tageslicht mit A, B, C, D markiert. Ohne antworten die Teams frei, und du bewertest, was sie sagen. |
 | **Medien** | Eine Bild-, Video- oder Audiodatei, oder ein Ordner mit Bildern als Bildserie, siehe unten. |
 | **Ablauf** | Ob die Frage und ihre Antworten zu Beginn gezeigt werden, verborgen sind oder erst nach dem Medium erscheinen. Standardmäßig gilt die Einstellung des Spiels; *Für diese Frage anpassen* gibt der Frage eine eigene. |
 | **Notizen für die Spielleitung** | Nur du siehst sie auf der Spielseite, wie Moderationsnotizen: die Quelle, ein Hinweis, die vollständige Antwort. |

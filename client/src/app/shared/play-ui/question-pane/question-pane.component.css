@@ -66,6 +66,15 @@ mat-card-content {
   min-height: 0;
 }
 
+/* a question with 3 answers: the last one in the middle of its row, as wide as the others */
+.answer-cell:last-child:nth-child(odd):not(:first-child) {
+  grid-column: 1 / -1;
+}
+
+.answer-cell:last-child:nth-child(odd):not(:first-child) button {
+  width: 47.5%;
+}
+
 .answer-cell button {
   height: 90% !important;
   width: 95%;
