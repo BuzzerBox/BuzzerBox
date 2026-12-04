@@ -405,6 +405,9 @@ export class GameService implements OnDestroy {
         this.handleMediaVolumePacket(message as ISetMediaVolumePacket);
         break;
       case EPacketTypes.GRADE_ANSWER:
+        if (this.currentGameState != null) {
+          GameStateHelper.applyGrade(this.currentGameState, message as IGradeAnswerPacket);
+        }
         this.gradeAnswerSubject.next(message as IGradeAnswerPacket);
         break;
       case EPacketTypes.UPDATE_TEAMS:

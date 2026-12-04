@@ -118,7 +118,7 @@ missing setting means the scoring from before it could be chosen: `double` and `
 - `teams[].color` is the case color of the team's wireless buzzer, if it has one.
 - `gameState` is `IGameState` (`shared/interfaces/IGameState.ts`), the same object the server sends to screens. Fields
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old
-  scoring, `welcome` no welcome screen.
+  scoring, `welcome` no welcome screen, `gradedTeamId` that the marked team's answer isn't graded yet.
 
 ## Files on a device
 

@@ -926,6 +926,7 @@
       "release": "Release buzzers",
       "free": "Buzzers free",
       "buzzed": "{{team}} buzzed",
+      "graded": "{{team}}'s answer counted",
       "gradeHint": "Grade the answer of the team that buzzed",
       "grade": "Grade",
       "confirm": {

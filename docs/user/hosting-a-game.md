@@ -89,8 +89,10 @@ After **Correct**, the screen shows the correct answer and the new score:
 
 ![The screen after a correct answer](images/screen-correct.jpg)
 
-The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) at any time, without grading. On a box
-with wired buzzers, its release button does the same.
+The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) at any time, without grading. Before
+the answer is graded, it asks first, since the team's answer would go without points. After **Correct** it says that
+the team's answer counted, and releases without asking: the team keeps its points, and all teams may buzz again. On a
+box with wired buzzers, its release button does the same.
 
 **Points by hand.** Each team has buttons to add or deduct a point, and to award the points of the current question,
 for example for a question answered without buzzers.

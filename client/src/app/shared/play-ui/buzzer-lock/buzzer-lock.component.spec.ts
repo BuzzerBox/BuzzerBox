@@ -80,4 +80,24 @@ describe('BuzzerLockComponent', () => {
     expect(dialog.open).not.toHaveBeenCalled();
     expect(game.releaseBuzzerLock).toHaveBeenCalled();
   });
+
+  it('releases without asking once the answer was graded correct, since the team keeps its points', () => {
+    gameState = {setBuzzerLock: true, markedTeamIds: ['C'], gradedTeamId: 'C'};
+    expect(button().textContent).toContain('Antwort von Team C gewertet');
+    button().click();
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(game.releaseBuzzerLock).toHaveBeenCalled();
+  });
+
+  it('offers to grade an answer that wasn\'t graded yet', () => {
+    gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button.grade')).not.toBeNull();
+  });
+
+  it('doesn\'t offer to grade an answer that was graded correct', () => {
+    gameState = {setBuzzerLock: true, markedTeamIds: ['C'], gradedTeamId: 'C'};
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button.grade')).toBeNull();
+  });
 });
