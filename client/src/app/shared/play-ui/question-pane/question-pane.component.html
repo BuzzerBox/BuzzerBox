@@ -7,7 +7,7 @@
     } @else {
       <div class="welcome-title">{{'play.welcome.title' | transloco}}</div>
     }
-    <div class="welcome-text">{{(getTotalQuestionNumber() === 1 ? 'play.welcome.soon.one' : 'play.welcome.soon.other') | transloco: {count: getTotalQuestionNumber()} }}</div>
+    <div class="welcome-text">{{(getAllQuestionCount() === 1 ? 'play.welcome.soon.one' : 'play.welcome.soon.other') | transloco: {count: getAllQuestionCount()} }}</div>
     @if (isMaster) {
       <p class="welcome-hint">{{'play.welcome.masterHint' | transloco}}</p>
     }
@@ -17,14 +17,17 @@
   @if (!isMaster) {
     <mat-card-header>
       <mat-card-title>
-        {{'common.questionProgress' | transloco: {current: getCurrentQuestionNumber(), total: getTotalQuestionNumber()} }}
+        @if (getRoundName(); as roundName) {
+          {{roundName}} ·
+        }
+        {{getQuestionTitle()}}
         @if (getPointsLabel(); as pointsLabel) {
           <span class="question-points">{{pointsLabel}}</span>
         }
       </mat-card-title>
     </mat-card-header>
   }
-  @if (!isMaster && isShowTheme()) {
+  @if (!isMaster && isShowTheme() && isClassic()) {
     <!-- how far the game is -->
     <div class="progress" role="progressbar" [attr.aria-valuenow]="getCurrentQuestionNumber()" aria-valuemin="1" [attr.aria-valuemax]="getTotalQuestionNumber()">
       <div class="progress-done" [style.width.%]="100 * getCurrentQuestionNumber() / getTotalQuestionNumber()"></div>

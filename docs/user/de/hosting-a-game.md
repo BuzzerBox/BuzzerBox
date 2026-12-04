@@ -49,6 +49,11 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
    - **Studio**: dunkel wie im Fernsehstudio, mit Teamfarben, Effekten und einem Siegertreppchen am Ende.
    - **Tageslicht**: genauso, aber hell, für helle Räume und Beamer.
    - **Klassisch**: das schlichte Aussehen der früheren Versionen.
+
+   Ein Spiel mit einer Jeopardy-Runde hat über dem Aussehen auch Einstellungen für **Jeopardy**: **Ein Versuch pro
+   Kachel** (an, außer du schaltest es aus) hält ein Team, das eine Kachel falsch beantwortet hat, davon ab, bei ihr
+   noch einmal zu buzzern, und für ein neues Spiel wählst du, **wer die erste Kachel wählt** (*Wer wählt die erste
+   Kachel?*), oder dass du es auf dem Spielbrett wählst.
 4. Fehlen im Spiel Medien (zum Beispiel, weil sie auf einem USB-Stick waren, der nicht eingesteckt ist), listet die
    Seite sie auf. Diese Fragen zeigen dann nichts an.
 5. **Spiel starten**, oder **Spiel fortsetzen** für einen Spielstand.
@@ -111,6 +116,37 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 - **Notizen**, falls die Frage welche hat, sind nur für dich; die Anzeige zeigt sie nie.
 
 ![Eine Frage mit ihren Antworten auf der Anzeige](../images/screen-question2.jpg)
+
+### Runden
+
+In einem Spiel mit mehreren Runden zeigt die Werkzeugleiste den Namen der Runde. Am Ende einer Runde steht statt
+*Nächste Frage* **Nächste Runde**, die mit der nächsten weitermacht; nach der letzten Runde ist es **Spiel beenden**.
+Beide heben sich ab, sobald die Runde vorbei ist (auf einem Spielbrett, wenn jede Kachel gespielt ist, im Finale, wenn
+jedes Team bewertet ist).
+
+**Jeopardy-Runden.** Spielleitung und Anzeige zeigen das Spielbrett. Wähle darüber das Team, das zuerst **wählt** (*Es
+wählt*); danach wählt das Team, das richtig antwortet, und du kannst es jederzeit ändern.
+
+1. Das wählende Team nennt eine Kachel, und du tippst sie an. Sie öffnet sich auf der Anzeige, und jedes Team darf
+   buzzern.
+2. Bewerte die Antwort wie gewohnt. Eine richtige Antwort ist den Wert der Kachel wert und schließt sie; eine doppelte
+   oder falsche zählt so, wie die Wertung des Spiels es sagt, und die anderen Teams dürfen wieder buzzern. Mit *Ein
+   Versuch pro Kachel* ist das Team, das falsch lag, für die Kachel **gesperrt**: Seine Karte ist abgeblendet, und sein
+   Buzzer ist aus, bis die Kachel geschlossen ist, auch wenn du zwischendurch *Zurück* zum Spielbrett gehst.
+3. **Zum Spielbrett** geht zurück zum Spielbrett. **Zurück** tut das, während die Kachel offen bleibt, und **Ohne Punkte
+   schließen** schließt sie, wenn niemand sie wusste.
+
+Auf der Anzeige lassen geschlossene Kacheln eine Lücke, und das wählende Team steht über dem Spielbrett.
+
+**Daily Double.** Auf der Spielleitung ist ein Daily Double auf dem Spielbrett mit *DD* markiert; die Anzeige zeigt es
+erst, wenn es geöffnet ist. Niemand buzzert: Wähle das Team, das es gewählt hat, falls noch kein Team wählt, und gib
+seinen **Einsatz** ein (bis zu seinen Punkten, oder bis zum höchsten Wert des Spielbretts, wenn der höher ist), dann
+**Einsatz festlegen**. Die Frage folgt, und du bewertest sie mit **Richtig** oder **Falsch**: Das Team gewinnt oder
+verliert seinen Einsatz, egal was die Wertung des Spiels sagt.
+
+**Finale.** Die Anzeige zeigt zuerst die Kategorie des Finales. Gib den Einsatz jedes Teams ein (bis zu seinen Punkten),
+dann **Frage zeigen**, was erst geht, wenn alle Teams gesetzt haben. Die Teams schreiben ihre Antworten auf; bewerte
+jedes Team mit **Richtig** oder **Falsch**, und es gewinnt oder verliert seinen Einsatz.
 
 ### Medien
 

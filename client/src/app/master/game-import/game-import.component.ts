@@ -1,9 +1,10 @@
 import {t} from '../../i18n/i18n';
 import {Component, EventEmitter, Input, OnDestroy, Output} from '@angular/core';
 import {Subscription} from 'rxjs';
-import {IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
+import {GameFormatHelper, IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
 import {StorageService} from '../../services/storage.service';
 import {GameFileHelper} from '../../helper/game-file.helper';
+import {RoundHelper} from '../../helper/round.helper';
 import {FormatHelper} from '../../helper/format.helper';
 
 /**
@@ -54,6 +55,21 @@ export class GameImportComponent implements OnDestroy {
     } catch (e) {
       this.error = e instanceof SyntaxError ? t('import.notAGame') : (e as Error).message;
     }
+  }
+
+  /**
+   * E.g. "12 questions", and for a bundle with a state "12 questions and a savegame (3 teams, question 4 of 12)"
+   */
+  public getBundleSummary(): string {
+    const rounds = this.bundle.game.rounds;
+    const questionCount = GameFormatHelper.getAllQuestions(rounds).length;
+    const contents = RoundHelper.describeContents(rounds.length, questionCount);
+    const state = this.bundle.state;
+    if (state == null) {
+      return contents;
+    }
+    const progress = RoundHelper.describeProgress(GameFormatHelper.getProgress(rounds, state.gameState));
+    return t('import.withState', {contents, teams: state.teams.length, progress});
   }
 
   public getSanitizedName(): string {

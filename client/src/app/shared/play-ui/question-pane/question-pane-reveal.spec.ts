@@ -14,7 +14,7 @@ describe('QuestionPaneComponent reveal on tap', () => {
   let closed: Subject<boolean>;
   let component: QuestionPaneComponent;
 
-  const question: IQuestion = {text: 'Wer singt das?', answers: [{text: 'A', isCorrect: true}], show: true, mediaDetails: {fileSrc: 'clip.mp4'}};
+  const question: IQuestion = {id: 'q', text: 'Wer singt das?', answers: [{text: 'A', isCorrect: true}], show: true, mediaDetails: {fileSrc: 'clip.mp4'}};
 
   beforeEach(() => {
     game = jasmine.createSpyObj<GameService>('GameService', ['changeMediaState']);

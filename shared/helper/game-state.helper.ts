@@ -24,9 +24,12 @@ export class GameStateHelper {
      * continued one is where it was) and the game's name
      */
     public static applySetup(gameState: IGameState,
-                             setup: Pick<ISetupPacket, 'currentGameState' | 'isNewState' | 'storage' | 'themeId' | 'scoring'>): void {
+                             setup: Pick<ISetupPacket, 'currentGameState' | 'isNewState' | 'storage' | 'themeId' | 'scoring' | 'playOptions'>): void {
         if (setup.themeId) {
             gameState.themeId = setup.themeId;
+        }
+        if (setup.playOptions) {
+            gameState.playOptions = setup.playOptions;
         }
         gameState.scoring = ScoringHelper.complete(setup.scoring ?? gameState.scoring);
         if (setup.isNewState && setup.currentGameState == null) {

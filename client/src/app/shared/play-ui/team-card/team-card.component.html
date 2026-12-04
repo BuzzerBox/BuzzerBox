@@ -10,6 +10,9 @@
   }
   <mat-card-header>
     <mat-card-title>{{getName()}}</mat-card-title>
+    @if (isLockedOut) {
+      <mat-card-subtitle class="locked-out-label">{{'play.lockedOut' | transloco}}</mat-card-subtitle>
+    }
   </mat-card-header>
   <mat-card-content>
     <p>

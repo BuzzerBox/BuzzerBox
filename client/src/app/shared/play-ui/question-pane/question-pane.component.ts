@@ -167,11 +167,37 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     return this.game.getQuestions().length;
   }
 
+  public getQuestionTitle(): string {
+    return this.game.getQuestionTitle();
+  }
+
+  /**
+   * Whether the question is one of a classic round: Jeopardy tiles show their value in the title, and wagers count in
+   * the final, instead of points of the question
+   */
+  public isClassic(): boolean {
+    return (this.game.getCurrentRound()?.mode ?? 'classic') === 'classic';
+  }
+
+  /**
+   * For the welcome screen: the questions of all rounds
+   */
+  public getAllQuestionCount(): number {
+    return this.game.getAllQuestionCount();
+  }
+
+  /**
+   * The name of the round, only for games with several
+   */
+  public getRoundName(): string | null {
+    return this.game.getCurrentRoundName();
+  }
+
   /**
    * What the question is worth, e.g. "3 Punkte"; only shown if some question in the game is not worth the default 1
    */
   public getPointsLabel(): string | null {
-    return this.game.getQuestionPointsLabel(this.question);
+    return this.isClassic() ? this.game.getQuestionPointsLabel(this.question) : null;
   }
 
   public getQuestionText(): string {
@@ -527,7 +553,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
       data: {
         teamName: team.name,
         questionText: this.getQuestionText(),
-        points: GameService.getQuestionPoints(this.question),
+        points: this.game.getCurrentQuestionValue(),
         answers: this.getGradeAnswerOptions(),
         answersHiddenOnScreens: !this.showAnswers,
         scoring: this.game.getScoring()

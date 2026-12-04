@@ -52,6 +52,23 @@ Text, eine Antwort oder eine richtige Antwort, und das Spiel lässt sich erst sp
 
 ![Eine Frage im Editor](../images/editor-questions.png)
 
+#### Runden
+
+Ein Spiel besteht aus einer oder mehreren **Runden**, die nacheinander gespielt werden. Die Zeile über den Fragen zeigt
+sie; tippe eine Runde an, um sie zu bearbeiten. **Runde hinzufügen** fügt eine dieser Arten hinzu:
+
+- **Klassisch**: Fragen nacheinander, wie oben.
+- **Jeopardy**: ein Spielbrett aus Kategorien und Werten (anfangs 100 bis 500). Jede Kategorie hat eine Frage für jeden
+  Wert, und eine Kachel ist ihren Wert wert statt eigener Punkte. Benenne die Kategorien, füge mit den Knöpfen unter dem
+  Spielbrett Kategorien und Werte hinzu oder lösche sie, und tippe eine Kachel an, um ihre Frage zu bearbeiten.
+  Schalte **Daily Double** für eine Kachel ein, damit nur das Team, das sie wählt, antwortet, mit einem Einsatz; das
+  Spielbrett im Editor markiert sie.
+- **Finale**: eine Frage zum Abschluss des Spiels. Gib ihre **Kategorie** ein, die die Teams zuerst sehen, und die Frage.
+  Die Teams setzen darauf und schreiben ihre Antworten auf.
+
+Jede Runde hat einen **Namen**, den Spielleitung und Anzeige in Spielen mit mehreren Runden zeigen. Die Pfeile
+verschieben die gezeigte Runde nach vorne oder hinten, der Papierkorb löscht sie (*Rückgängig* holt sie zurück).
+
 ### 3. Speichern
 
 **Spiel speichern** speichert eine neue Version. Hat sich nichts geändert, bleibt das Spiel bei seiner Version.

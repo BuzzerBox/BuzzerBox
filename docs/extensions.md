@@ -25,6 +25,7 @@ An extension only talks to the game through the `IExtensionHost` it gets in `sta
 | `pressBuzzer(buzzerId)` | A buzzer was pressed. The first press that counts marks its team and locks the buzzers; presses while they are locked, and of buzzers without a team, don't count. |
 | `releaseFromBox(extensionId)` | The release on the box (its button) released the buzzers, like the master's release |
 | `onLockReleased(callback)` | Called whenever the buzzers are released, with the ID of the extension that released them (from `releaseFromBox`), or `undefined` for the master and the game (a new question, a wrong answer, a reset) |
+| `onDisabledBuzzersChanged(callback)` | Called right away and whenever it changes, with the IDs of the buzzers whose teams the rules of the round don't let buzz now (e.g. on a Jeopardy board, or a team that answered the open tile wrong; none while no game runs), so that the extension can turn them off. Their presses don't count either way |
 | `getBoxSetting(key)` | A setting of `buzzerbox.txt` as the box applied it when the server started |
 | `registerPacketHandler(type, handler, options)` | Handles the extension's own packets, see [Packets](#packets) |
 | `sendToMaster(packet)`, `sendToAllScreens(packet)` | Sends packets |

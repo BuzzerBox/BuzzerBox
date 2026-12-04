@@ -6,6 +6,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {IGameInfo, IGameStateInfo, IGameVersionInfo, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
 import {IGameRef, StorageService} from '../../services/storage.service';
 import {FormatHelper} from '../../helper/format.helper';
+import {RoundHelper} from '../../helper/round.helper';
 import {GameFileHelper} from '../../helper/game-file.helper';
 import {DialogConfirmComponent, IDialogConfirmData} from '../../shared/dialog-confirm/dialog-confirm.component';
 import {DialogEditGameComponent, IDialogEditGameData, IDialogEditGameResult} from '../dialog-edit-game/dialog-edit-game.component';
@@ -98,25 +99,31 @@ export class GameListComponent implements OnChanges {
       return t('games.summary.unsaved');
     }
     const latest = game.versions[0];
-    return tn('games.summary', game.states.length, {version: latest.version, questions: tn('games.questionCount', latest.questionCount)});
+    return tn('games.summary', game.states.length, {version: latest.version, questions: this.getContents(latest)});
   }
 
   public getVersionDetails(version: IGameVersionInfo): string {
     return tn('games.versionDetails', version.stateCount, {
-      questions: tn('games.questionCount', version.questionCount),
+      questions: this.getContents(version),
       date: FormatHelper.formatDateTime(version.savedAt)
     });
   }
 
-  public getQuestionCount(game: IGameInfo, version: number): number {
-    return game.versions.find(v => v.version === version)?.questionCount ?? 0;
+  /**
+   * E.g. "12 questions", or "3 rounds, 30 questions"
+   */
+  public getContents(version: IGameVersionInfo): string {
+    return RoundHelper.describeContents(version.roundCount, version.questionCount);
   }
 
   public getStateDetails(game: IGameInfo, state: IGameStateInfo): string {
-    const questionCount = this.getQuestionCount(game, state.gameVersion);
     const date = FormatHelper.formatDateTime(state.updatedAt);
-    return state.finished ? t('games.state.finished', {date})
-      : t('games.state.progress', {current: Math.min(state.currentQuestionNumber + 1, questionCount), total: questionCount, date});
+    if (state.finished) {
+      return t('games.state.finished', {date});
+    }
+    // e.g. "Question 4 of 10"; the state's version may not be readable
+    return state.progress ? t('games.state.progress', {progress: RoundHelper.describeProgress(state.progress), date})
+      : t('games.state.versionMissing', {date});
   }
 
   public formatDate(isoDate: string): string {

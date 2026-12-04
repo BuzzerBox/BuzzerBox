@@ -48,6 +48,10 @@ After choosing a game, you prepare it:
    - **Studio**: dark like a TV studio, with team colors, effects and a podium at the end.
    - **Daylight** (*Tageslicht*): the same, but light, for bright rooms and projectors.
    - **Classic** (*Klassisch*): the plain look of earlier versions.
+
+   A game with a Jeopardy round also has **Jeopardy** settings above the look: **One try per tile** (*Ein Versuch pro
+   Kachel*, on unless you switch it off) keeps a team that answered a tile wrong from buzzing on it again, and for a new
+   game you choose **who picks the first tile** (*Wer wählt die erste Kachel?*), or to choose it on the board.
 4. If media are missing in the game (for example since they were on a USB stick that isn't plugged in), the page lists
    them. Those questions show nothing then.
 5. **Start game** (*Spiel starten*), or **Continue game** for a savegame.
@@ -109,6 +113,34 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
 - **Notes**, if the question has any, are only for you; the screen never shows them.
 
 ![A question with its answers on the screen](images/screen-question2.jpg)
+
+### Rounds
+
+In a game of several rounds, the toolbar shows the name of the round. At the end of a round, **Next round** (*Nächste
+Runde*) takes the place of *Next question* and goes on with the next one; after the last round, it is **End game**. Both
+stand out once the round is over (on a board once every tile is played, in the final once every team is graded).
+
+**Jeopardy rounds.** The master and the screen show the board. Above it, choose the team that **picks** (*Es wählt*)
+first; after that, the team that answers correctly picks next, and you can change it at any time.
+
+1. The picking team says a tile, and you tap it. It opens on the screen, and every team may buzz.
+2. Grade the answer as usual. A correct answer is worth the tile's value and closes the tile; a double or wrong answer
+   counts as the game's scoring says, and the other teams may buzz again. With *One try per tile*, the team that was
+   wrong is **locked out** of the tile: its card is dimmed, and its buzzer is turned off until the tile is closed, also if you go *Back* to the board in between.
+3. **To the board** (*Zum Spielbrett*) goes back to the board. **Back** (*Zurück*) does so with the tile still open, and
+   **Close without points** (*Ohne Punkte schließen*) closes it if nobody knew it.
+
+On the screen, closed tiles leave a gap, and the team that picks is shown above the board.
+
+**Daily Double.** On the master, a Daily Double is marked *DD* on the board; the screen only shows it once it is
+opened. Nobody buzzes: choose the team that picked it, if no team picks yet, and enter its **wager** (up to its points,
+or the board's highest value if that is more), then **Set wager** (*Einsatz festlegen*). The question follows, and you
+grade it with **Correct** (*Richtig*) or **Wrong** (*Falsch*): the team wins or loses its wager, whatever the game's
+scoring says.
+
+**Final.** The screen shows the final's category first. Enter every team's wager (up to its points), then **Show
+question** (*Frage zeigen*), which only works once every team has wagered. The teams write their answers down; grade
+each team with **Correct** or **Wrong**, and it wins or loses its wager.
 
 ### Media
 

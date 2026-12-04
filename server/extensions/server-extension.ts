@@ -58,6 +58,12 @@ export interface IExtensionHost {
      * reset) or by an extension, whose ID is the origin (undefined for the others).
      */
     onLockReleased(callback: (origin: string | undefined) => void): void;
+    /**
+     * Calls back, right away and whenever it changes, with the buzzers whose teams the rules of the round don't let
+     * buzz now (e.g. on a Jeopardy board, or a team that answered the open tile wrong; none while no game runs), so
+     * that the extension can turn them off. Their presses don't count either way.
+     */
+    onDisabledBuzzersChanged(callback: (buzzerIds: string[]) => void): void;
 
     /**
      * The value of a setting of buzzerbox.txt as the box applied it when the server started (see BoxSettingsService),

@@ -27,6 +27,9 @@ import {MatSliderModule} from '@angular/material/slider';
 import {FitTextDirective} from './fit-text.directive';
 import {LoadingSpinnerComponent} from './loading-spinner/loading-spinner.component';
 import {DialogConfirmComponent} from './dialog-confirm/dialog-confirm.component';
+import {JeopardyBoardComponent} from './play-ui/jeopardy-board/jeopardy-board.component';
+import {WagerPanelComponent} from './play-ui/wager-panel/wager-panel.component';
+import {WagerGradingComponent} from './play-ui/wager-grading/wager-grading.component';
 
 @NgModule({
     declarations: [
@@ -42,7 +45,10 @@ import {DialogConfirmComponent} from './dialog-confirm/dialog-confirm.component'
         MediaRemoteComponent,
         FitTextDirective,
         LoadingSpinnerComponent,
-        DialogConfirmComponent
+        DialogConfirmComponent,
+        JeopardyBoardComponent,
+        WagerPanelComponent,
+        WagerGradingComponent
     ],
     imports: [
         CommonModule,

@@ -7,6 +7,8 @@ import {
     EGradeResults,
     GameStateHelper,
     ModesHelper,
+    GameFormatHelper,
+    RoundRulesHelper,
     EMediaStates,
     MediaHelper,
     EPacketTypes,
@@ -25,6 +27,7 @@ import {
     INewMasterAccepted,
     IPresetupAvailableInfoPacket,
     IQuestion,
+    IRound,
     IRegisterMasterPacket,
     IRegisterScreenPacket,
     IResetServerPacket,
@@ -32,6 +35,12 @@ import {
     ISetBuzzerLockPacket,
     ISetMediaVolumePacket,
     ISetQuestionPacket,
+    ISetRoundPacket,
+    ISelectQuestionPacket,
+    ISetPickingTeamPacket,
+    ISetWagerPacket,
+    IFinalRoundProgress,
+    IJeopardyRoundProgress,
     ISetupPacket,
     IStartGamePacket,
     IStorageAccessPacket,
@@ -89,16 +98,16 @@ export class GameService {
     private readonly lockReleasedCallbacks: ((origin: string | undefined) => void)[] = [];
     private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromScreens: boolean}>();
     private teams: ITeam[] = [];
-    private questions: IQuestion[] = [];
+    private rounds: IRound[] = [];
     private currentGameState: IGameState;
     private keypressLocked = false;
     // whether the master that rejoined left a game that was already running, so starting it again continues it
     private resumesRunningGame = false;
     // whether the game was ended, for its saved state
     private gameFinished = false;
-    // buzzers whose presses don't count in this question (not used yet, see onAnswerSetStatePacket)
-    private ignoredBuzzerIds: string[] = [];
-    private lastBuzzerIdPressed: string;
+    // the buzzers the rules don't let buzz now, as the extensions last heard of them, see syncDisabledBuzzers()
+    private disabledBuzzerIds: string[] = [];
+    private readonly disabledBuzzersCallbacks: ((buzzerIds: string[]) => void)[] = [];
     private configInvalidReason: string;
     // what the master chose, which the screens follow; unknown until a master registered, and kept across games
     private language: TLanguage | undefined;
@@ -220,6 +229,10 @@ export class GameService {
             onLockReleased: callback => {
                 this.lockReleasedCallbacks.push(callback);
             },
+            onDisabledBuzzersChanged: callback => {
+                this.disabledBuzzersCallbacks.push(callback);
+                callback([...this.disabledBuzzerIds]);
+            },
             getBoxSetting: key => BoxSettingsService.get().getAppliedSetting(key),
             registerPacketHandler: (packetType, handler, options) => {
                 if (!PacketTypeHelper.isExtensionPacketType(packetType)) {
@@ -246,6 +259,7 @@ export class GameService {
             // a broken packet must not take the server and the running game down
             try {
                 this.onPacket(con, sub, packet);
+                this.syncDisabledBuzzers();
                 // most packets change the game; the autosave only writes once things calm down
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
@@ -283,6 +297,14 @@ export class GameService {
             this.onAnswerSetStatePacket(packet as IAnswerSetStatePacket);
         } else if (packet.packetType === EPacketTypes.SET_QUESTION) {
             this.onSetQuestionPacket(packet as ISetQuestionPacket);
+        } else if (packet.packetType === EPacketTypes.SET_ROUND) {
+            this.onSetRoundPacket(packet as ISetRoundPacket);
+        } else if (packet.packetType === EPacketTypes.SELECT_QUESTION) {
+            this.onSelectQuestionPacket(packet as ISelectQuestionPacket);
+        } else if (packet.packetType === EPacketTypes.SET_PICKING_TEAM) {
+            this.onSetPickingTeamPacket(packet as ISetPickingTeamPacket);
+        } else if (packet.packetType === EPacketTypes.SET_WAGER) {
+            this.onSetWagerPacket(packet as ISetWagerPacket);
         } else if (packet.packetType === EPacketTypes.END_GAME) {
             this.onEndGamePacket(packet as IEndGamePacket);
         } else if (packet.packetType === EPacketTypes.RESET_SERVER) {
@@ -491,6 +513,12 @@ export class GameService {
             LoggerService.warn('Ignoring a setup with teams on the buzzers of the box and on UDP buzzers');
             packetOk = false;
         }
+        // the questions get IDs if they lack them, the same way as when a version is loaded
+        const rounds = GameFormatHelper.checkRounds(packet.rounds);
+        if (rounds == null) {
+            LoggerService.warn('Ignoring a game with rounds this version can\'t play');
+            packetOk = false;
+        }
 
         const responsePacket: IResponsePacket = {
             packetType: EPacketTypes.RESPONSE_PACKET,
@@ -501,9 +529,9 @@ export class GameService {
         if (packetOk) {
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
-            this.questions = packet.questions;
+            this.rounds = rounds;
             // a new game is set up without a game state; a loaded save may lack fields added since it was made
-            this.currentGameState = {...this.makeInitialGameState(), ...packet.currentGameState};
+            this.currentGameState = GameFormatHelper.migrateGameState({...this.makeInitialGameState(), ...packet.currentGameState}, this.rounds);
             // a savegame can't lock the buzzers, only a buzzer press can
             this.currentGameState.setBuzzerLock = this.keypressLocked;
             // theme, scoring, welcome screen and name; saved with the state, so a continued game keeps them
@@ -561,7 +589,7 @@ export class GameService {
                         packetType: EPacketTypes.NEW_MASTER_ACCEPTED,
                         serverState: EGameStates.WAITING_FOR_START,
                         teams: this.teams,
-                        questions: this.questions,
+                        rounds: this.rounds,
                         currentGameState: this.currentGameState,
                         availableBuzzers: this.getAvailableBuzzers()
                     })
@@ -703,14 +731,15 @@ export class GameService {
     }
 
     /**
-     * Awards the team that buzzed the points of the question, twice them for a double answer, and takes them away for a
-     * wrong one, as far as the game's scoring allows (IGameState.scoring). A correct answer solves the question: it
-     * reveals the correct answer options and keeps the buzzers locked. A wrong one releases the buzzers for the other
-     * teams.
+     * Awards the team that buzzed the points the rules of the round give, e.g. in a classic round the points of the
+     * question, twice them for a double answer, and takes them away for a wrong one. A correct answer solves the
+     * question: it reveals the correct answer options and keeps the buzzers locked. A wrong one releases the buzzers for
+     * the other teams.
      */
     private onGradeAnswerPacket(packet: IGradeAnswerPacket): void {
         const team: ITeam = this.findTeam(packet.teamId);
-        if (team == null) {
+        const round = this.getCurrentRound();
+        if (team == null || round == null) {
             LoggerService.warn(`Can't grade the answer of unknown team ${packet.teamId}`);
             return;
         }
@@ -719,9 +748,16 @@ export class GameService {
             LoggerService.warn(`Ignoring a double grade of team ${packet.teamId}: this game has no double points`);
             return;
         }
+        const rules = RoundRulesHelper.get(round);
+        if (!rules.mayGrade(round, this.getCurrentProgress(), team.teamId, this.currentGameState.playOptions ?? {})) {
+            LoggerService.warn(`The rules of the round don't let the answer of ${team.name} be graded now`);
+            return;
+        }
         const question = this.getCurrentQuestion();
         const isCorrect = packet.result !== EGradeResults.WRONG;
-        team.points = (team.points ?? 0) + ScoringHelper.getPointsChange(packet.result, question?.points ?? 1, scoring);
+        team.points = (team.points ?? 0) + rules.getGradePoints(round, this.getCurrentProgress(), packet.result, team.teamId, scoring);
+        // e.g. a correct answer closes a Jeopardy tile; the master and the screens do the same with the packet
+        this.currentGameState.roundProgress[round.id] = rules.afterGrade(round, this.getCurrentProgress(), team.teamId, packet.result);
         const pointsPacket: ITeamSetPointsPacket = {packetType: EPacketTypes.TEAM_SET_POINTS, teamId: team.teamId, points: team.points};
         this.sendToMaster<ITeamSetPointsPacket>(pointsPacket);
         this.sendToAllScreens<ITeamSetPointsPacket>(pointsPacket);
@@ -735,6 +771,8 @@ export class GameService {
         if (!isCorrect) {
             this.unmarkAllTeams();
             this.setKeypressLocked(false);
+            // a team that is out for the tile is turned off before the others may buzz again
+            this.syncDisabledBuzzers();
             this.releaseHardwareBuzzerLock();
         }
         // the screens and the master flash the answers for a wrong one
@@ -836,11 +874,6 @@ export class GameService {
             this.unmarkAllTeams();
             this.setKeypressLocked(false);
             this.releaseHardwareBuzzerLock();
-            if (this.lastBuzzerIdPressed != null) {
-                // if the answer is wrong an there is a last buzzer press, then ignore it for this round
-                // TODO: shall be configurable, will be done somewhat later
-                // this.ignoredBuzzerIds.push(this.lastBuzzerIdPressed);
-            }
         }
         this.sendToAllScreens(packet);
     }
@@ -850,42 +883,113 @@ export class GameService {
      */
     private onSetQuestionPacket(packet: ISetQuestionPacket): void {
         this.currentGameState.welcome = false;
-        const value: number = packet.set;
-        if (value >= 0 && value <= this.questions.length - 1) {
-            this.currentGameState.currentQuestionNumber = value;
+        const round = this.getCurrentRound();
+        const progress = round ? RoundRulesHelper.get(round).selectQuestion(round, this.getCurrentProgress(), packet.set) : null;
+        if (progress != null) {
+            this.currentGameState.roundProgress[round.id] = progress;
         }
+        this.sendToAllScreens(packet);
+        this.showCurrentQuestion();
+    }
+
+    /**
+     * Goes on with another round, where it was left. Also ends the welcome screen, see IGameState.welcome
+     */
+    private onSetRoundPacket(packet: ISetRoundPacket): void {
+        if (GameFormatHelper.getRound(this.rounds, packet.roundId) == null) {
+            LoggerService.warn(`Ignoring unknown round ${packet.roundId}`);
+            return;
+        }
+        this.currentGameState.welcome = false;
+        this.currentGameState.currentRoundId = packet.roundId;
+        this.sendToAllScreens(packet);
+        this.showCurrentQuestion();
+    }
+
+    /**
+     * Opens a tile of the Jeopardy board, or goes back to the board; shows the question of the final
+     */
+    private onSelectQuestionPacket(packet: ISelectQuestionPacket): void {
+        const round = this.getCurrentRound();
+        let progress: IJeopardyRoundProgress | IFinalRoundProgress | null = null;
+        if (round?.mode === 'jeopardy') {
+            progress = RoundRulesHelper.jeopardy.applySelectQuestion(round, this.getCurrentProgress() as IJeopardyRoundProgress, packet);
+        } else if (round?.mode === 'final') {
+            progress = RoundRulesHelper.final.applySelectQuestion(round, this.getCurrentProgress() as IFinalRoundProgress, packet);
+        }
+        if (progress == null) {
+            LoggerService.warn(`Ignoring the selection of question ${packet.questionId}, which isn't on the board or is played`);
+            return;
+        }
+        this.currentGameState.roundProgress[round.id] = progress;
+        this.sendToAllScreens(packet);
+        this.showCurrentQuestion();
+    }
+
+    /**
+     * What a team wagers on a Daily Double or in the final, kept within what it may wager
+     */
+    private onSetWagerPacket(packet: ISetWagerPacket): void {
+        const round = this.getCurrentRound();
+        const team = this.findTeam(packet.teamId);
+        let progress: IJeopardyRoundProgress | IFinalRoundProgress | null = null;
+        if (team != null && round?.mode === 'jeopardy') {
+            progress = RoundRulesHelper.jeopardy.applySetWager(round, this.getCurrentProgress() as IJeopardyRoundProgress, team.teamId, packet.wager, team.points ?? 0);
+        } else if (team != null && round?.mode === 'final') {
+            progress = RoundRulesHelper.final.applySetWager(round, this.getCurrentProgress() as IFinalRoundProgress, team.teamId, packet.wager, team.points ?? 0);
+        }
+        if (progress == null) {
+            LoggerService.warn(`Ignoring the wager ${packet.wager} of team ${packet.teamId}`);
+            return;
+        }
+        this.currentGameState.roundProgress[round.id] = progress;
+        // the master and the screens take what was kept, which may be less than was asked for
+        const wagerPacket = PacketHelper.makeSetWagerPacket(team.teamId, progress.wagers[team.teamId]);
+        this.sendToMaster<ISetWagerPacket>(wagerPacket);
+        this.sendToAllScreens<ISetWagerPacket>(wagerPacket);
+    }
+
+    private onSetPickingTeamPacket(packet: ISetPickingTeamPacket): void {
+        const round = this.getCurrentRound();
+        if (round?.mode !== 'jeopardy' || (packet.teamId != null && this.findTeam(packet.teamId) == null)) {
+            LoggerService.warn(`Ignoring the picking team ${packet.teamId}`);
+            return;
+        }
+        this.currentGameState.roundProgress[round.id] = RoundRulesHelper.jeopardy.applySetPickingTeam(this.getCurrentProgress() as IJeopardyRoundProgress, packet.teamId);
+        this.sendToAllScreens(packet);
+    }
+
+    /**
+     * Starts the question that is current now: from no progress, with the buzzers released and its media as it starts
+     */
+    private showCurrentQuestion(): void {
         GameStateHelper.resetQuestionProgress(this.currentGameState);
-        // this.setKeypressLocked(false);
         const lockPacket: ISetBuzzerLockPacket = PacketHelper.makeBuzzerLockPacket(false);
         this.onSetBuzzerLockPacket(null, lockPacket);
-        this.ignoredBuzzerIds = [];
-        this.sendToAllScreens(packet);
-        let questionConfig = PacketHelper.getDefaultMediaState();
-        if (this.getCurrentQuestion().initialConfig) {
-            questionConfig = this.getCurrentQuestion().initialConfig;
-        }
+        const questionConfig = this.getCurrentQuestion()?.initialConfig ?? PacketHelper.getDefaultMediaState();
         this.currentGameState.mediaQuestionState = questionConfig;
         const mediaPacket: IUpdateMediaStatePacket = PacketHelper.makeMediaStatePacket(questionConfig.mediaState, questionConfig.questionState, questionConfig.answerState);
         this.onUpdateMediaStatePacket(mediaPacket);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasPreviousQuestion(): boolean {
-        return this.getCurrentQuestionNumber() > 0;
+    private getCurrentRound(): IRound | undefined {
+        return GameFormatHelper.getCurrentRound(this.rounds, this.currentGameState);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasNextQuestion(): boolean {
-        return this.getCurrentQuestionNumber() < this.questions.length - 1;
+    private getCurrentProgress() {
+        return GameFormatHelper.getCurrentProgress(this.currentGameState);
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private getCurrentQuestionNumber(): number {
-        return this.currentGameState.currentQuestionNumber;
+    private getCurrentQuestion(): IQuestion | undefined {
+        return GameFormatHelper.getCurrentQuestion(this.rounds, this.currentGameState);
     }
 
-    private getCurrentQuestion(): IQuestion {
-        return this.questions[this.getCurrentQuestionNumber()];
+    /**
+     * Whether the rules of the round let the team buzz now
+     */
+    private mayBuzz(team: ITeam): boolean {
+        const round = this.getCurrentRound();
+        return round != null && RoundRulesHelper.get(round).mayBuzz(round, this.getCurrentProgress(), team.teamId, this.currentGameState.playOptions ?? {});
     }
 
     private getIdOfAnswer(answer: IAnswer): number {
@@ -932,7 +1036,7 @@ export class GameService {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
             teams: this.teams,
             // the notes are for the game master only
-            questions: this.questions.map(({notes, ...question}) => question),
+            rounds: GameFormatHelper.mapQuestions(this.rounds, ({notes, ...question}) => question),
             gameState: this.currentGameState
         }
     }
@@ -951,14 +1055,14 @@ export class GameService {
         // saves the game as it was, before it is cleared
         AutosaveService.get().end();
         this.teams = [];
-        this.questions = [];
+        this.rounds = [];
         this.setKeypressLocked(false)
         this.releaseHardwareBuzzerLock();
-        this.ignoredBuzzerIds = [];
-        this.lastBuzzerIdPressed = null;
         this.resumesRunningGame = false;
         this.currentGameState = this.makeInitialGameState();
         UdpBuzzerService.get().sendStateToAll();
+        // no game: every buzzer counts again
+        this.syncDisabledBuzzers();
     }
 
     private makeInitialGameState(): IGameState {
@@ -969,7 +1073,8 @@ export class GameService {
                 answerState: EQuestionAnswerStates.WAIT_FOR_MEDIA
             },
             mediaVolume: PacketHelper.getDefaultMediaVolume(),
-            currentQuestionNumber: 0,
+            currentRoundId: '',
+            roundProgress: {},
             markedTeamIds: [],
             loggedAnswers: [],
             activatedAnswers: [],
@@ -1124,25 +1229,58 @@ export class GameService {
     }
 
     /**
-     * The earliest press that counts wins: buzzers without a team, or ignored ones, don't block the others. Presses
-     * while the buzzers are locked don't count.
+     * The earliest press that counts wins: buzzers without a team, or those of teams the rules of the round don't let
+     * buzz now, don't block the others. Presses while the buzzers are locked don't count.
      */
     private pressBuzzers(buzzerIds: string[]): void {
         if (this.isKeypressLocked()) {
             return;
         }
+        let wasRefused = false;
         for (const buzzerId of buzzerIds) {
             const team = this.teams.find(t => t.buzzerId === buzzerId);
-            if (team != null && !this.ignoredBuzzerIds.includes(buzzerId)) {
-                this.lastBuzzerIdPressed = buzzerId;
+            if (team != null && !this.mayBuzz(team)) {
+                wasRefused = true;
+                continue;
+            }
+            if (team != null) {
                 this.lockOnTeam(team);
+                this.syncDisabledBuzzers();
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
                 }
                 return;
             }
         }
+        if (wasRefused) {
+            // the box locked on the team anyway, e.g. with firmware that can't turn buzzers off
+            this.releaseHardwareBuzzerLock();
+            return;
+        }
         LoggerService.log(`no team found for buzzers ${buzzerIds.join(', ')}`);
+    }
+
+    /**
+     * Tells the extensions, and the wireless buzzers, which buzzers the rules of the round don't let buzz now, e.g. of
+     * a team that answered the open tile wrong, so that they can turn them off: pressing them then neither locks the
+     * box nor lights them up. Called after every packet and buzzer press; it only tells them of a change.
+     */
+    private syncDisabledBuzzers(): void {
+        const disabled = this.isGameRunning()
+            ? this.teams.filter(team => team.buzzerId != null && !this.mayBuzz(team)).map(team => team.buzzerId).sort()
+            : [];
+        if (disabled.join('\n') === this.disabledBuzzerIds.join('\n')) {
+            return;
+        }
+        this.disabledBuzzerIds = disabled;
+        for (const callback of this.disabledBuzzersCallbacks) {
+            try {
+                callback([...disabled]);
+            } catch (e) {
+                LoggerService.error('An extension failed to turn buzzers off', e);
+            }
+        }
+        UdpBuzzerService.get().sendStateToAll();
     }
 
     /**
@@ -1153,7 +1291,8 @@ export class GameService {
         const team = this.teams.find(t => t.buzzerId === buzzerId);
         return {
             selected: team != null && (this.currentGameState.markedTeamIds ?? []).includes(team.teamId),
-            locked: this.keypressLocked,
+            // a team the rules don't let buzz now can't, e.g. on a tile it answered wrong
+            locked: this.keypressLocked || (team != null && this.isGameRunning() && !this.mayBuzz(team)),
             game: this.isGameRunning() && this.teams.some(t => BuzzerHelper.isUdpBuzzerId(t.buzzerId))
         };
     }

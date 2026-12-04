@@ -79,6 +79,23 @@
       }
     }
 
+    @if (hasJeopardyRound()) {
+      <h2>{{'setup.rounds.mode.jeopardy' | transloco}}</h2>
+      <div class="play-options">
+        <mat-slide-toggle [(ngModel)]="oneTryPerTile">{{'prepare.playOptions.oneTryPerTile' | transloco}}</mat-slide-toggle>
+        <p class="hint">{{(oneTryPerTile ? 'prepare.playOptions.oneTryHint' : 'prepare.playOptions.allTriesHint') | transloco}}</p>
+        @if (!isContinuing()) {
+          <p class="label">{{(hasSeveralJeopardyRounds() ? 'prepare.playOptions.firstPickOfFirstRound' : 'prepare.playOptions.firstPick') | transloco}}</p>
+          <mat-radio-group class="first-pick" [(ngModel)]="firstPickingBuzzerIndex" [attr.aria-label]="'prepare.playOptions.firstPick' | transloco">
+            <mat-radio-button [value]="null">{{'prepare.playOptions.chooseOnBoard' | transloco}}</mat-radio-button>
+            @for (row of getActiveRows(); track row.buzzerIndex) {
+              <mat-radio-button [value]="row.buzzerIndex">{{getTeamName(row)}}</mat-radio-button>
+            }
+          </mat-radio-group>
+        }
+      </div>
+    }
+
     <h2>{{'prepare.theme' | transloco}}</h2>
     <div class="themes" role="radiogroup" [attr.aria-label]="'prepare.theme' | transloco">
       @for (theme of themes; track theme.id) {
@@ -106,15 +123,15 @@
       }
     </div>
 
-    @if (definition.questions.length === 0) {
+    @if (getQuestionCount() === 0) {
       <p class="warning">{{'prepare.noQuestions' | transloco}}</p>
     }
     @if (missingMedia.length > 0) {
       <div class="missing-media" role="alert">
         <p class="missing-title"><mat-icon>warning</mat-icon>{{'prepare.missingMedia.title' | transloco}}</p>
         <ul>
-          @for (media of missingMedia; track media.questionNumber + '/' + media.path) {
-            <li>{{'prepare.missingMedia.item' | transloco: {number: media.questionNumber} }} <code>{{media.path}}</code></li>
+          @for (media of missingMedia; track media.roundNumber + '/' + media.questionNumber + '/' + media.path) {
+            <li>{{'prepare.missingMedia.item' | transloco: {number: getQuestionLabel(media)} }} <code>{{media.path}}</code></li>
           }
         </ul>
         <p>{{'prepare.missingMedia.hint' | transloco}}</p>

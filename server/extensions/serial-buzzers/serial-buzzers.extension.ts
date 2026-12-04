@@ -17,6 +17,8 @@ import {SerialPortService} from './serial-port.service';
 export class SerialBuzzersExtension implements IServerExtension {
     public readonly id = 'serial-buzzers';
     private host: IExtensionHost;
+    // the buzzers the box has turned off, by their numbers in the firmware, see onDisabledBuzzersChanged()
+    private disabledFirmwareIds = new Set<number>();
 
     public start(host: IExtensionHost): void {
         this.host = host;
@@ -42,6 +44,47 @@ export class SerialBuzzersExtension implements IServerExtension {
                 MicroControllerSerialAdapter.sendSerialCommandReleaseLock();
             }
         });
+        host.onDisabledBuzzersChanged(buzzerIds => this.onDisabledBuzzersChanged(buzzerIds));
+        // the box turns all buzzers on again after a reset, so it gets the disabled ones with every heartbeat
+        setInterval(() => this.disabledFirmwareIds.forEach(id => MicroControllerSerialAdapter.sendSerialCommandDisableBuzzer(id)),
+            ConfigService.get().serial.heartbeatIntervalInMS);
+    }
+
+    /**
+     * Turns off the box's buzzers that may not buzz now, so pressing them neither locks the box nor lights them up.
+     * Firmware from before the commands ignores them; the server then releases the box right away when such a buzzer
+     * is pressed.
+     */
+    private onDisabledBuzzersChanged(buzzerIds: string[]): void {
+        const boxBuzzers = this.host.getBoxBuzzers();
+        const wanted = new Set<number>();
+        for (const buzzerId of buzzerIds) {
+            const index = boxBuzzers.findIndex(buzzer => buzzer.id === buzzerId);
+            const firmwareId = index < 0 ? null : SerialBuzzersExtension.getFirmwareId(ConfigService.get().buzzers[index]?.byte);
+            if (firmwareId != null) {
+                wanted.add(firmwareId);
+            }
+        }
+        // the box can only turn single buzzers off, and all on again
+        if ([...this.disabledFirmwareIds].some(id => !wanted.has(id))) {
+            MicroControllerSerialAdapter.sendSerialCommandEnableAllBuzzers();
+            this.disabledFirmwareIds.clear();
+        }
+        for (const id of wanted) {
+            if (!this.disabledFirmwareIds.has(id)) {
+                MicroControllerSerialAdapter.sendSerialCommandDisableBuzzer(id);
+                this.disabledFirmwareIds.add(id);
+            }
+        }
+    }
+
+    /**
+     * The firmware numbers the buzzers 0-9 and sends each number as an ASCII digit, which the config writes as its hex
+     * digits (e.g. 31 for "1"); null for a byte that isn't one of those
+     */
+    private static getFirmwareId(byte: number | undefined): number | null {
+        const id = byte == null ? NaN : parseInt(String(byte), 16) - 0x30;
+        return Number.isInteger(id) && id >= 0 && id <= 9 ? id : null;
     }
 
     private onDataIn(data: Buffer): void {

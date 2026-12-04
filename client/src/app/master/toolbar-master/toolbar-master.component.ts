@@ -122,8 +122,23 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
     return this.game.getQuestions().length;
   }
 
+  /**
+   * E.g. "Question 3/10", or the category and value of a tile of a Jeopardy board
+   */
+  public getQuestionTitle(): string {
+    return this.game.getQuestionTitle();
+  }
+
+  /**
+   * Only in games with several rounds
+   */
+  public getRoundName(): string | null {
+    return this.game.getCurrentRoundName();
+  }
+
   public getPointsLabel(): string | null {
-    return this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
+    // a tile of a Jeopardy board has its value in the title
+    return this.game.getOpenTile() || this.game.getCurrentFinalRound() ? null : this.game.getQuestionPointsLabel(this.game.getCurrentQuestion());
   }
 
   public endGame(): void {

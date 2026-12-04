@@ -74,6 +74,8 @@ Read by the extension `serial-buzzers` (see [extensions](extensions.md)), like `
 | `serial.baudRate` | `115200` | |
 | `serial.commands.softRelease` | `1` | The command that releases the box's lock. |
 | `serial.commands.setBuzzer` | `2` | The command that lights up one buzzer; its parameter is the buzzer. |
+| `serial.commands.disableBuzzer` | `3` | The command that turns one buzzer off until all are turned on again, also across releases; its parameter is the buzzer (0–9). The `serial-buzzers` extension sends it for the teams the rules don't let buzz, and again with every heartbeat, since the box turns all on after a reset. Firmware from before it ignores it. |
+| `serial.commands.enableAllBuzzers` | `4` | The command that turns all buzzers on again. |
 | `serial.stuffingBit` | `0` | The second byte of a command without a parameter. |
 | `serial.eol` | `255` | The byte that ends every command. |
 | `serial.heartbeatIntervalInMS` | `2000` | How often the server sends a heartbeat, so the box shows that the Pi is connected. |

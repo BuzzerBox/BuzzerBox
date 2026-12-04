@@ -31,10 +31,7 @@
   @if (bundle) {
     <div class="details">
       <p>
-        {{(bundle.game.questions.length === 1 ? 'import.questions.one' : 'import.questions.other') | transloco: {count: bundle.game.questions.length} }}
-        @if (bundle.state) {
-          {{'import.withState' | transloco: {teams: bundle.state.teams.length, question: bundle.state.gameState.currentQuestionNumber + 1} }}
-        }
+        {{getBundleSummary()}}
       </p>
       <form class="name" (ngSubmit)="import()">
         <mat-form-field>

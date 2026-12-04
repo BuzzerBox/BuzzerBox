@@ -578,11 +578,7 @@
     "import": "Import",
     "uploading": "Uploading … {{percent}}",
     "checking": "Checking and saving …",
-    "questions": {
-      "one": "{{count}} question",
-      "other": "{{count}} questions"
-    },
-    "withState": "and a savegame ({{teams}} teams, at question {{question}})",
+    "withState": "{{contents}} and a savegame ({{teams}} teams, {{progress}})",
     "imported": "“{{name}}” was imported.",
     "skipped": "These files in the archive don't belong to a game and were left out:",
     "missingMedia": "These media weren't found:",
@@ -590,7 +586,8 @@
     "notAGame": "The file is neither a game nor a savegame.",
     "exists": "There already is a game “{{name}}”. Choose another name.",
     "stateName": "Imported",
-    "gameName": "Imported game"
+    "gameName": "Imported game",
+    "broken": "The game is broken or was made by a newer version of the BuzzerBox."
   },
   "game": {
     "stateNamePrefix": "Game"
@@ -637,17 +634,21 @@
     },
     "mediaCheckFailed": "Whether all media are there couldn't be checked: {{error}}",
     "progress": {
-      "new": {
-        "one": "{{count}} question",
-        "other": "{{count}} questions"
-      },
-      "finished": "Ended at question {{current}} of {{total}}",
-      "continue": "Carries on at question {{current}} of {{total}}"
+      "finished": "Ended: {{progress}}",
+      "continue": "Carries on: {{progress}}"
     },
     "confirmMissing": {
       "one": "One media file is missing (question {{questions}}). These questions show nothing then. Do you want to start anyway?",
       "other": "{{count}} media files are missing (question {{questions}}). These questions show nothing then. Do you want to start anyway?",
       "confirm": "Start anyway"
+    },
+    "playOptions": {
+      "oneTryPerTile": "One try per tile",
+      "oneTryHint": "A team that answers a tile wrong can't buzz on it again.",
+      "allTriesHint": "After a wrong answer, every team may buzz again, also the one that was wrong.",
+      "firstPick": "Who picks the first tile?",
+      "chooseOnBoard": "Choose on the board",
+      "firstPickOfFirstRound": "Who picks the first tile of the first Jeopardy round?"
     }
   },
   "games": {
@@ -694,7 +695,8 @@
     },
     "state": {
       "finished": "ended · last played {{date}}",
-      "progress": "Question {{current}} of {{total}} · last played {{date}}"
+      "progress": "{{progress}} · last played {{date}}",
+      "versionMissing": "version missing · last played {{date}}"
     },
     "broken": {
       "one": "One media file is missing in version {{version}}, so it can't be played completely. You see which one when you start it.",
@@ -788,10 +790,7 @@
       "undo": "Undo"
     },
     "save": {
-      "summary": {
-        "one": "The game has <b>{{count}} question</b>. Saving makes a new version; savegames keep playing the version they were started with.",
-        "other": "The game has <b>{{count}} questions</b>. Saving makes a new version; savegames keep playing the version they were started with."
-      },
+      "summary": "The game has <b>{{contents}}</b>. Saving makes a new version; savegames keep playing the version they were started with.",
       "save": "Save game",
       "play": "Play version {{version}}",
       "unchanged": "Nothing changed, it stays at version {{version}}.",
@@ -801,6 +800,37 @@
       "gameGone": "The game {{game}} no longer exists.",
       "versionGone": "Version {{version}} of {{game}} no longer exists.",
       "exists": "There already is a game “{{name}}” on {{location}}. Choose another name or edit it in the game manager."
+    },
+    "rounds": {
+      "title": "Rounds",
+      "add": "Add round",
+      "name": "Name of the round",
+      "moveEarlier": "Move the round forward",
+      "moveLater": "Move the round back",
+      "delete": "Delete round",
+      "deleted": "{{name}} deleted",
+      "mode": {
+        "classic": "Classic",
+        "jeopardy": "Jeopardy",
+        "final": "Final"
+      }
+    },
+    "board": {
+      "hint": "Each category has a question for each value. A correct answer earns the tile's value; what a double or wrong one counts follows the game's scoring.",
+      "category": "Category {{number}}",
+      "deleteCategory": "Delete category",
+      "value": "Value",
+      "deleteValue": "Delete value",
+      "empty": "Still empty",
+      "addCategory": "Add category",
+      "addValue": "Add value",
+      "fill": "Add categories and values to fill the board.",
+      "dailyDouble": "Daily Double",
+      "dailyDoubleHint": "Only the team that picks the tile answers it, for a wager."
+    },
+    "final": {
+      "hint": "First the teams see the category and wager part of their points, then the question follows. The teams write their answers down, and the host grades every team.",
+      "category": "Category"
     }
   },
   "editMedia": {
@@ -1013,6 +1043,60 @@
       "message": "Do you really want to end the game?",
       "no": "No, not yet",
       "yes": "Yes, end it"
-    }
+    },
+    "nextRound": "Next round",
+    "nextRoundHint": "Go on with {{round}}",
+    "board": {
+      "picks": "Picks:",
+      "pickHint": "This team picks the next tile",
+      "chooseFirst": "Choose which team begins.",
+      "teamPicks": "{{team}} picks",
+      "tile": "{{category}}, {{value}}",
+      "playedTile": "{{category}}, {{value}}, played",
+      "toBoard": "To the board",
+      "toBoardHint": "Show the board again",
+      "backHint": "Show the board again; the tile stays open",
+      "closeWithoutPoints": "Close without points",
+      "closeWithoutPointsHint": "Nobody knew it: close the tile without points"
+    },
+    "wager": {
+      "dailyDouble": "Daily Double!",
+      "final": "Final",
+      "whoPicked": "Which team picked the tile?",
+      "input": "Wager (0 to {{max}})",
+      "set": "Set wager",
+      "done": "Wager set",
+      "wagered": "has wagered",
+      "wagering": "wagering …",
+      "showQuestion": "Show question",
+      "showQuestionHint": "Show the question on the screens",
+      "waitForWagers": "Only once every team has wagered",
+      "wager": "Wager {{wager}}",
+      "correct": "Correct (+{{wager}})",
+      "wrong": "Wrong (−{{wager}})",
+      "resultCorrect": "Correct, +{{wager}}",
+      "resultWrong": "Wrong, −{{wager}}",
+      "resultNone": "{{result}}, 0",
+      "correctResult": "Correct",
+      "wrongResult": "Wrong"
+    },
+    "lockedOut": "locked out"
+  },
+  "rounds": {
+    "name": "Round {{number}}",
+    "contents": "{{rounds}} rounds, {{questions}}",
+    "progress": {
+      "single": {
+        "classic": "Question {{number}} of {{count}}",
+        "jeopardy": "{{number}} of {{count}} tiles played",
+        "final": "Final"
+      },
+      "round": {
+        "classic": "Round {{round}} of {{rounds}}, question {{number}} of {{count}}",
+        "jeopardy": "Round {{round}} of {{rounds}}, {{number}} of {{count}} tiles played",
+        "final": "Round {{round}} of {{rounds}}, final"
+      }
+    },
+    "missingMediaQuestion": "{{number}} of round {{round}}"
   }
 }
