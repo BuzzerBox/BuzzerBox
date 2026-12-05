@@ -153,6 +153,8 @@
     "waitingForSetup": "Warte auf Spielaufbau …",
     "waitingForServer": "Warte auf Verbindung zum Server …",
     "waitingForSetupClassic": "Warte auf Spielaufbau!",
+    "teamsEntered": "Die Teams werden eingetragen …",
+    "teamsEnteredClassic": "Diese Teams spielen mit!",
     "joinWifi": "WLAN <strong>{{wifi}}</strong>",
     "joinAddress": "<strong>{{address}}</strong> öffnen"
   },
@@ -548,6 +550,19 @@
       "skipped": "{{file}} wird übersprungen: Nur Bilder, Videos und Audiodateien mit gültigem Namen können hochgeladen werden.",
       "exists": "Es gibt schon eine Datei mit diesem Namen.",
       "notUploaded": "{{file}} wurde nicht hochgeladen: {{reason}}",
+      "slideOrder": "Reihenfolge der Bilder",
+      "sortByName": "Nach Namen sortieren",
+      "dragSlide": "Ziehen, um das Bild zu verschieben",
+      "slideUp": "Nach oben",
+      "slideDown": "Nach unten",
+      "slideUpLabel": "{{name}} nach oben",
+      "slideDownLabel": "{{name}} nach unten",
+      "removeSlide": "Aus der Bildserie nehmen",
+      "removeSlideLabel": "{{name}} aus der Bildserie nehmen",
+      "keepTwoSlides": "Eine Bildserie behält mindestens zwei Bilder",
+      "hiddenSlides": "Nicht gezeigt ({{count}})",
+      "addSlide": "Wieder in die Bildserie aufnehmen",
+      "addSlideLabel": "{{name}} wieder in die Bildserie aufnehmen",
       "kind": {
         "slideshow": "Diashow · {{count}} Bilder"
       }
@@ -777,6 +792,9 @@
       "answer": "Antwort {{number}}",
       "correctAnswer": "Richtige Antwort",
       "answerIsCorrect": "Antwort {{number}} ist richtig",
+      "addAnswer": "Antwort hinzufügen",
+      "removeAnswer": "Antwort entfernen",
+      "removeAnswerLabel": "Antwort {{number}} entfernen",
       "needsCorrect": "Hake mindestens eine richtige Antwort an.",
       "noOptions": "Die Teams sehen keine Antwortmöglichkeiten, die Spielleitung bewertet die Antwort selbst.",
       "media": "Medien",
@@ -931,6 +949,7 @@
       "release": "Buzzer freigeben",
       "free": "Buzzer frei",
       "buzzed": "{{team}} hat gebuzzert",
+      "graded": "Antwort von {{team}} gewertet",
       "gradeHint": "Die Antwort des Teams, das gebuzzert hat, bewerten",
       "grade": "Bewerten",
       "confirm": {
@@ -1002,7 +1021,12 @@
         "green": "Diese Antwort leuchtet auf der Anzeige grün auf.",
         "red": "Diese Antwort leuchtet auf der Anzeige rot auf.",
         "hidden": "Die Antworten sind auf der Anzeige noch verborgen.",
-        "none": "Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf."
+        "none": "Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf.",
+        "noneMulti": "Diese Frage hat mehrere richtige Antworten. Wähle die, die das Team gegeben hat: Sie leuchtet auf, und alle Teams dürfen wieder buzzern, bis alle gefunden sind. Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.",
+        "goesOn": {
+          "one": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antwort ist zu finden.",
+          "other": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antworten sind zu finden."
+        }
       },
       "how": "Wie war die Antwort?",
       "correct": "Richtig",
@@ -1018,6 +1042,11 @@
       "message": "Möchtest du wirklich das Spiel beenden",
       "no": "Nein, doch nicht",
       "yes": "Ja, ich will"
+    },
+    "moreAnswersToFind": "Es gibt noch weitere richtige Antworten",
+    "foundAnswers": {
+      "one": "{{found}} von {{count}} Antwort gefunden",
+      "other": "{{found}} von {{count}} Antworten gefunden"
     }
   }
 }

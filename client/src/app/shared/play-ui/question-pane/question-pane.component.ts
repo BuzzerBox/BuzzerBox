@@ -1,4 +1,4 @@
-import {t} from '../../../i18n/i18n';
+import {t, tn} from '../../../i18n/i18n';
 import {Component, HostBinding, Input, OnChanges, OnDestroy, OnInit, SimpleChanges} from '@angular/core';
 import {GameService} from '../../../services/game.service';
 import {
@@ -94,10 +94,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
       // "Bewerten" next to the buzzer button, after the dialog was closed without grading
       this.gradingRequestSubscription = this.game.observeGradingRequests().subscribe(() => this.reopenGradeDialog());
       // after a reload or rejoining, a team may have buzzed already
-      const gameState = this.game.getGameStateData();
-      if (gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1) {
-        this.openGradeDialog(gameState.markedTeamIds[0]);
-      }
+      this.reopenGradeDialog();
     }
     this.mediaUpdateSubscription = this.game.observeMediaStateUpdates().subscribe(
       (packet) => this.applyMediaQuestionState(packet.mediaQuestionState)
@@ -358,6 +355,23 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /**
+   * While a question with several correct answers goes on: on the screens only that there is more to find, so the
+   * teams know it goes on without learning how many; on the master how many, e.g. "2 von 4 Antworten gefunden".
+   * Nothing before the first one is found and once all are.
+   */
+  public getFoundAnswersText(): string | null {
+    const correct = GameStateHelper.getCorrectAnswers(this.question);
+    if (correct.length < 2) {
+      return null;
+    }
+    const found = correct.filter(answer => this.activatedAnswers.includes(answer)).length;
+    if (found === 0 || found === correct.length) {
+      return null;
+    }
+    return this.isMaster ? tn('play.foundAnswers', correct.length, {found}) : t('play.moreAnswersToFind');
+  }
+
   public getAnswers(): IAnswer[] {
     return this.question?.answers;
   }
@@ -530,7 +544,9 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
         points: GameService.getQuestionPoints(this.question),
         answers: this.getGradeAnswerOptions(),
         answersHiddenOnScreens: !this.showAnswers,
-        scoring: this.game.getScoring()
+        scoring: this.game.getScoring(),
+        isMultiAnswer: GameStateHelper.isMultiAnswerQuestion(this.question),
+        correctAnswersLeft: this.correctAnswersThatAreLeft
       }
     });
     this.gradeDialogRef = dialogRef;
@@ -549,9 +565,13 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  /**
+   * Not once the answer was graded correct, see IGameState.gradedTeamId
+   */
   private reopenGradeDialog(): void {
     const gameState = this.game.getGameStateData();
-    if (this.gradeDialogRef == null && gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1) {
+    if (this.gradeDialogRef == null && gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1
+      && !GameStateHelper.isAnswerGraded(gameState, gameState.markedTeamIds[0])) {
       this.openGradeDialog(gameState.markedTeamIds[0]);
     }
   }

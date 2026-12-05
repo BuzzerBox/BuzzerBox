@@ -45,6 +45,8 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
    müssen mindestens zwei Teams spielen, und jedes braucht einen eigenen Namen: Solange zwei denselben haben, sind beide
    mit „Ein anderes Team hat schon diesen Namen“ markiert, und das Spiel lässt sich nicht starten. Ein Funkbuzzer, der
    ausgeschaltet ist oder schläft, ist als nicht verbunden markiert, einer mit fast leerem Akku mit einem Batteriesymbol.
+   Die Anzeige zeigt die Teams, sobald du sie eintippst, in ihren Farben, so können die Spieler ihre Namen prüfen, bevor
+   das Spiel beginnt. In den Show-Themes ist das Team, dessen Namen du gerade bearbeitest, hervorgehoben.
 3. **Aussehen der Anzeige**:
    - **Studio**: dunkel wie im Fernsehstudio, mit Teamfarben, Effekten und einem Siegertreppchen am Ende.
    - **Tageslicht**: genauso, aber hell, für helle Räume und Beamer.
@@ -86,12 +88,25 @@ Knopf für die Buzzer.
 
 ![Die Antwort bewerten: Die Antwort des Teams ist gewählt, und „Richtig“ vergibt den Punkt](../images/grade-dialog.png)
 
+**Fragen mit mehreren richtigen Antworten** (mehr als eine Antwortmöglichkeit als richtig angehakt) gehen nach einer
+richtigen Antwort weiter, bis alle richtigen Antworten gefunden sind:
+
+- Tippe die Antwort an, die das Team gegeben hat, dann **Richtig**: Das Team bekommt seine Punkte, nur diese Antwort
+  leuchtet auf, und die Buzzer werden für alle Teams freigegeben, auch für das Team, das gerade geantwortet hat. Die
+  Anzeige sagt *Es gibt noch weitere richtige Antworten*, ohne wie viele; du siehst, wie viele schon gefunden sind, zum
+  Beispiel *2 von 4 Antworten gefunden*. Ist die letzte gefunden,
+  bleiben die Buzzer gesperrt wie nach jeder richtigen Antwort.
+- **Richtig**, ohne eine Antwort anzutippen: Das Team bekommt seine Punkte, und die Anzeige zeigt, dass die Antwort
+  richtig war, aber keine der Antworten leuchtet auf. Die Buzzer bleiben gesperrt, und die Frage ist zu Ende.
+
 Nach **Richtig** zeigt die Anzeige die richtige Antwort und den neuen Punktestand:
 
 ![Die Anzeige nach einer richtigen Antwort](../images/screen-correct.jpg)
 
-Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. An
-einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
+Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. Bevor
+die Antwort bewertet ist, fragt er nach, denn die Antwort des Teams bliebe ohne Punkte. Nach **Richtig** zeigt er, dass
+die Antwort des Teams gewertet ist, und gibt ohne Nachfrage frei: Das Team behält seine Punkte, und alle Teams dürfen
+wieder buzzern. An einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
 
 **Punkte von Hand.** Jedes Team hat Knöpfe, um einen Punkt hinzuzufügen oder abzuziehen und um die Punkte der aktuellen
 Frage zu vergeben, etwa für eine Frage, die ohne Buzzer beantwortet wurde.

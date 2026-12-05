@@ -79,6 +79,13 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, questions, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
   page.
+- **Teams before the game.** While the master enters the teams on *prepare game*, it sends them as `PREVIEW_TEAMS`
+  (`IPreviewTeamsPacket`: the ticked teams with a name, their color, and `editing` for the one whose name field has the
+  focus), 300 ms after the last change, and an empty
+  list when it leaves the page. The server takes it only in `WAITING_FOR_SETUP` without an extension's mode, passes it
+  on to the screens (also to one that registers later), and forgets it once the game is set up, a mode is switched on
+  or the master's connection closes (then it sends the screens an empty list; a master that registers again sends the
+  teams again). The screens' waiting page (`screen/connect`) shows them; the show themes highlight the team being edited.
 - **Playing.** `SET_QUESTION`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
   `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
   (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.
@@ -104,8 +111,15 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
 2. The master grades the answer (`GRADE_ANSWER`, `EGradeResults`): correct, wrong or double. The points come from
    the question's `points` and the game's scoring (`shared/helper/scoring.helper.ts`): a correct answer adds them, a
    double one adds twice or one more, a wrong one subtracts the points, one point or nothing. Scores can go below zero.
-3. A correct or double answer reveals the correct answers and keeps the lock. A wrong one unmarks the team and
-   releases the lock for the others.
+3. A correct or double answer reveals the correct answers and keeps the lock; `IGameState.gradedTeamId` then
+   remembers that the marked team's answer is graded (`GameStateHelper.applyGrade`, on the server and the clients), so
+   the master doesn't offer to grade it again and releases without asking. Marking or unmarking a team, and a new
+   question, clear it. A wrong one unmarks the team and releases the lock for the others.
+   A question with several correct answer options (`GameStateHelper.isMultiAnswerQuestion`) goes on instead: a
+   correct answer whose option the master picked reveals only that option, unmarks the team and releases the lock for
+   all teams, until all correct answers are revealed; a correct answer without a picked option reveals none of them and
+   keeps the lock. While some are left, the screens say that there are more to find and the master shows how many
+   were found, e.g. "2 of 4 answers found" (`QuestionPaneComponent.getFoundAnswersText`).
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
 

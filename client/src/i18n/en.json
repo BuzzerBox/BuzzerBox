@@ -153,6 +153,8 @@
     "waitingForSetup": "Waiting for the game to be set up …",
     "waitingForServer": "Waiting for the connection to the server …",
     "waitingForSetupClassic": "Waiting for the game to be set up!",
+    "teamsEntered": "The teams are being entered …",
+    "teamsEnteredClassic": "These teams are playing!",
     "joinWifi": "WiFi <strong>{{wifi}}</strong>",
     "joinAddress": "Open <strong>{{address}}</strong>"
   },
@@ -548,6 +550,19 @@
       "skipped": "{{file}} is skipped: only images, videos and audio files with a valid name can be uploaded.",
       "exists": "There already is a file with this name.",
       "notUploaded": "{{file}} wasn't uploaded: {{reason}}",
+      "slideOrder": "Order of the images",
+      "sortByName": "Sort by name",
+      "dragSlide": "Drag to move the image",
+      "slideUp": "Move up",
+      "slideDown": "Move down",
+      "slideUpLabel": "Move {{name}} up",
+      "slideDownLabel": "Move {{name}} down",
+      "removeSlide": "Leave out of the slideshow",
+      "removeSlideLabel": "Leave {{name}} out of the slideshow",
+      "keepTwoSlides": "A slideshow keeps at least two images",
+      "hiddenSlides": "Not shown ({{count}})",
+      "addSlide": "Add to the slideshow again",
+      "addSlideLabel": "Add {{name}} to the slideshow again",
       "kind": {
         "slideshow": "Slideshow · {{count}} images"
       }
@@ -777,6 +792,9 @@
       "answer": "Answer {{number}}",
       "correctAnswer": "Correct answer",
       "answerIsCorrect": "Answer {{number}} is correct",
+      "addAnswer": "Add answer",
+      "removeAnswer": "Remove answer",
+      "removeAnswerLabel": "Remove answer {{number}}",
       "needsCorrect": "Check at least one correct answer.",
       "noOptions": "The teams see no answer options, the game master grades the answer.",
       "media": "Media",
@@ -931,6 +949,7 @@
       "release": "Release buzzers",
       "free": "Buzzers free",
       "buzzed": "{{team}} buzzed",
+      "graded": "{{team}}'s answer counted",
       "gradeHint": "Grade the answer of the team that buzzed",
       "grade": "Grade",
       "confirm": {
@@ -1002,7 +1021,12 @@
         "green": "This answer lights up green on the screen.",
         "red": "This answer lights up red on the screen.",
         "hidden": "The answers are still hidden on the screen.",
-        "none": "Without a choice, “Correct” lights up all correct answers."
+        "none": "Without a choice, “Correct” lights up all correct answers.",
+        "noneMulti": "This question has several correct answers. Pick the one the team gave: it lights up, and all teams may buzz again until all are found. Without a choice, “Correct” reveals none of them and ends the question.",
+        "goesOn": {
+          "one": "Then all teams may buzz again: {{count}} more correct answer to find.",
+          "other": "Then all teams may buzz again: {{count}} more correct answers to find."
+        }
       },
       "how": "How was the answer?",
       "correct": "Correct",
@@ -1018,6 +1042,11 @@
       "message": "Do you really want to end the game?",
       "no": "No, not yet",
       "yes": "Yes, end it"
+    },
+    "moreAnswersToFind": "There are more correct answers to find",
+    "foundAnswers": {
+      "one": "{{found}} of {{count}} answer found",
+      "other": "{{found}} of {{count}} answers found"
     }
   }
 }

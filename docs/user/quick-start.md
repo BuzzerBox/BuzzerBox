@@ -28,7 +28,7 @@ Open **`http://buzzer.box`** in the browser (or `http://10.0.0.5` if that doesn'
 1. On the home page, choose **New game** (*Neues Spiel*) and then a game. No game yet? Choose **Manage games**
    (*Spiele verwalten*) to create or upload one, see [creating games](creating-games.md).
 2. Choose the **buzzers** (the box's analog buzzers or the wireless ones), tick a buzzer for each team and type the
-   team's name. At least two teams have to play.
+   team's name. At least two teams have to play. The screen shows the teams as you type them.
 3. Choose the **look of the screen** and tap **Start game** (*Spiel starten*).
 4. The screen shows a welcome. Tap **Start game** once more to show the first question and release the buzzers.
 
