@@ -675,6 +675,8 @@
     "begin": "Start",
     "beginOtherVersion": "Start another version",
     "latest": "latest",
+    "draft": "draft",
+    "draftHint": "Not played yet: saving it in the editor updates it. Once a game is started with it, it no longer changes.",
     "playsVersion": "plays version {{version}}",
     "reopen": "Open again",
     "continue": "Continue",
@@ -697,6 +699,8 @@
     },
     "deriveHint": "Opens the editor with the questions of this version; saving makes a new version",
     "derive": "New version from it",
+    "editDraftHint": "Opens the editor with this draft; saving updates it",
+    "editDraft": "Edit draft",
     "media": "Media",
     "summary": {
       "unsaved": "Not saved yet",
@@ -773,6 +777,8 @@
     "editing": "You are editing <b>{{game}}</b> on {{location}}.",
     "editingVersion": "You are editing <b>{{game}}</b> on {{location}}, starting from version {{version}}.",
     "notLatest": "The latest is version {{version}}; saving makes a new version with these questions.",
+    "draft": "It is a draft: saving updates it, until a game is started with it.",
+    "played": "A game was started with it, so saving makes a new version.",
     "question": {
       "move": "Move question",
       "number": "Question {{number}}",
@@ -807,13 +813,14 @@
     },
     "save": {
       "summary": {
-        "one": "The game has <b>{{count}} question</b>. Saving makes a new version; savegames keep playing the version they were started with.",
-        "other": "The game has <b>{{count}} questions</b>. Saving makes a new version; savegames keep playing the version they were started with."
+        "one": "The game has <b>{{count}} question</b>. Saving updates the draft until a game is started with it; after that, saving makes a new version, and savegames keep playing the version they were started with.",
+        "other": "The game has <b>{{count}} questions</b>. Saving updates the draft until a game is started with it; after that, saving makes a new version, and savegames keep playing the version they were started with."
       },
       "save": "Save game",
       "play": "Play version {{version}}",
       "unchanged": "Nothing changed, it stays at version {{version}}.",
-      "saved": "Version {{version}} was saved."
+      "saved": "Version {{version}} was saved.",
+      "draftSaved": "The draft, version {{version}}, was saved."
     },
     "error": {
       "gameGone": "The game {{game}} no longer exists.",

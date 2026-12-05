@@ -216,12 +216,14 @@ export class StorageService {
   }
 
   /**
-   * Saves the questions and media defaults as a new version, unless they are the same as in the latest one. The
-   * extensions' data (IGameDefinition.ext) of the version it was edited from is saved again as it was.
+   * Saves the questions and media defaults, unless they are the same as in the latest version: over the latest version
+   * if it is a draft and they were edited from it (baseVersion), else as a new version. The extensions' data
+   * (IGameDefinition.ext) of the version it was edited from is saved again as it was.
    */
   public saveVersion(ref: IGameRef, questions: IQuestion[], mediaDefaults: IMediaQuestionDefaults, scoring?: Partial<IScoring>,
-                     ext?: Record<string, unknown>): Promise<IGameVersionInfo & {unchanged: boolean}> {
-    return this.http.post<IGameVersionInfo & {unchanged: boolean}>(this.gameUrl(ref, 'versions'), {questions, mediaDefaults, scoring, ext}, {headers: this.headers()}).toPromise();
+                     ext?: Record<string, unknown>, baseVersion?: number | null): Promise<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}> {
+    return this.http.post<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}>(this.gameUrl(ref, 'versions'),
+      {questions, mediaDefaults, scoring, ext, baseVersion: baseVersion ?? undefined}, {headers: this.headers()}).toPromise();
   }
 
   public deleteVersion(ref: IGameRef, version: number): Promise<void> {

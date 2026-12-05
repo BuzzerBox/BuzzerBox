@@ -73,6 +73,10 @@
         <span [innerHTML]="(loadedVersion !== null ? 'setup.editingVersion' : 'setup.editing') | transloco: {game: ref.gameName, location: getLocationText(ref.location), version: loadedVersion}"></span>
         @if (loadedVersion !== null && loadedVersion !== latestVersion) {
           {{'setup.notLatest' | transloco: {version: latestVersion} }}
+        } @else if (loadedVersion !== null && loadedIsDraft) {
+          {{'setup.draft' | transloco: {version: loadedVersion} }}
+        } @else if (loadedVersion !== null) {
+          {{'setup.played' | transloco: {version: loadedVersion} }}
         }
       </p>
       <ng-container *ngTemplateOutlet="gameSettingsSection"></ng-container>

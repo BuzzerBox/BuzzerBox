@@ -675,6 +675,8 @@
     "begin": "Beginnen",
     "beginOtherVersion": "Eine andere Version beginnen",
     "latest": "aktuell",
+    "draft": "Entwurf",
+    "draftHint": "Noch nicht gespielt: Speichern im Editor aktualisiert sie. Sobald ein Spiel mit ihr begonnen wird, ändert sie sich nicht mehr.",
     "playsVersion": "spielt Version {{version}}",
     "reopen": "Wieder öffnen",
     "continue": "Fortsetzen",
@@ -697,6 +699,8 @@
     },
     "deriveHint": "Öffnet den Editor mit den Fragen dieser Version; beim Speichern entsteht eine neue Version",
     "derive": "Neue Version daraus",
+    "editDraftHint": "Öffnet den Editor mit diesem Entwurf; beim Speichern wird er aktualisiert",
+    "editDraft": "Entwurf bearbeiten",
     "media": "Medien",
     "summary": {
       "unsaved": "Noch nicht gespeichert",
@@ -773,6 +777,8 @@
     "editing": "Du bearbeitest <b>{{game}}</b> auf {{location}}.",
     "editingVersion": "Du bearbeitest <b>{{game}}</b> auf {{location}}, ausgehend von Version {{version}}.",
     "notLatest": "Die neueste ist Version {{version}}; beim Speichern entsteht eine neue Version mit diesen Fragen.",
+    "draft": "Sie ist ein Entwurf: Speichern aktualisiert sie, bis ein Spiel mit ihr begonnen wird.",
+    "played": "Mit ihr wurde schon gespielt, daher entsteht beim Speichern eine neue Version.",
     "question": {
       "move": "Frage verschieben",
       "number": "Frage {{number}}",
@@ -807,13 +813,14 @@
     },
     "save": {
       "summary": {
-        "one": "Das Spiel hat <b>{{count}} Frage</b>. Beim Speichern entsteht eine neue Version; Spielstände spielen weiter die Version, mit der sie begonnen wurden.",
-        "other": "Das Spiel hat <b>{{count}} Fragen</b>. Beim Speichern entsteht eine neue Version; Spielstände spielen weiter die Version, mit der sie begonnen wurden."
+        "one": "Das Spiel hat <b>{{count}} Frage</b>. Speichern aktualisiert den Entwurf, bis ein Spiel mit ihm begonnen wird; danach entsteht beim Speichern eine neue Version, und Spielstände spielen weiter die Version, mit der sie begonnen wurden.",
+        "other": "Das Spiel hat <b>{{count}} Fragen</b>. Speichern aktualisiert den Entwurf, bis ein Spiel mit ihm begonnen wird; danach entsteht beim Speichern eine neue Version, und Spielstände spielen weiter die Version, mit der sie begonnen wurden."
       },
       "save": "Spiel speichern",
       "play": "Version {{version}} spielen",
       "unchanged": "Nichts geändert, es bleibt bei Version {{version}}.",
-      "saved": "Version {{version}} wurde gespeichert."
+      "saved": "Version {{version}} wurde gespeichert.",
+      "draftSaved": "Der Entwurf, Version {{version}}, wurde gespeichert."
     },
     "error": {
       "gameGone": "Das Spiel {{game}} gibt es nicht mehr.",

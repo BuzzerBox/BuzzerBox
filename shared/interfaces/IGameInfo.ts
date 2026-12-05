@@ -11,6 +11,10 @@ export interface IGameVersionInfo {
      * as it is
      */
     missingMediaCount: number;
+    /**
+     * The latest version, as long as no game was started with it: saving it again in the editor overwrites it
+     */
+    isDraft: boolean;
 }
 
 export interface IGameStateInfo {

@@ -10,14 +10,17 @@ Wähle oben in *Spiele verwalten* den **Speicherort**: die **BuzzerBox** selbst 
 Ein Spiel hat dort alles in einem Ordner: seine Fragen, seine Spielstände und seine Medien. So lässt sich ein ganzes
 Spiel in einem Zug verschieben oder kopieren.
 
-Ein Spiel hat **Versionen**. Jedes Speichern im Editor erzeugt eine neue Version, und ein Spielstand spielt immer die
-Version weiter, mit der er begonnen wurde. Du kannst ein Spiel also ändern, während ein Spielstand davon halb gespielt
-ist, und der Spielstand bleibt davon unberührt.
+Ein Spiel hat **Versionen**. Die neueste Version ist ein **Entwurf**, bis ein Spiel mit ihr begonnen wird: Speichern im
+Editor aktualisiert den Entwurf. Wurde ein Spiel mit ihr begonnen, ändert sie sich nie mehr, und beim Speichern entsteht
+eine neue Version (wieder ein Entwurf). Ein Spielstand spielt immer die Version weiter, mit der er begonnen wurde. Du
+kannst ein Spiel also ändern, während ein Spielstand davon halb gespielt ist, und der Spielstand bleibt davon
+unberührt.
 
 ## Der Editor
 
 **Neues Spiel erstellen** öffnet den Editor. Um ein Spiel zu ändern, öffne es in *Spiele verwalten* und wähle bei einer
-Version **Neue Version daraus** (oder **Fragen erstellen**, wenn es noch keine hat).
+Version **Neue Version daraus**, bei einem Entwurf **Entwurf bearbeiten** (oder **Fragen erstellen**, wenn es noch keine
+hat).
 
 Der Editor hat drei Schritte:
 
@@ -54,8 +57,9 @@ Text, eine Antwort oder eine richtige Antwort, und das Spiel lässt sich erst sp
 
 ### 3. Speichern
 
-**Spiel speichern** speichert eine neue Version. Hat sich nichts geändert, bleibt das Spiel bei seiner Version.
-**Version … spielen** startet es dann sofort.
+**Spiel speichern** aktualisiert den Entwurf, den du bearbeitest, oder speichert eine neue Version, wenn mit der Version
+schon ein Spiel begonnen wurde (der Editor sagt unter dem Namen des Spiels, was davon). Hat sich nichts geändert, bleibt
+das Spiel bei seiner Version. **Version … spielen** startet es dann sofort; ab dann ist sie kein Entwurf mehr.
 
 ## Medien
 
@@ -78,7 +82,7 @@ Jedes Spiel hat seine eigenen Medien. Im Feld *Medien* einer Frage im Editor, od
 
 Lädst du eine Datei hoch, die es im Ordner schon gibt, wirst du gefragt, ob sie ersetzt werden soll; jede Frage, die
 sie zeigt, zeigt dann die neue. Eine Datei, die eine Version des Spiels zeigt, lässt sich nicht umbenennen, verschieben
-oder löschen, denn Versionen ändern sich nie.
+oder löschen, denn die Version verlässt sich auf sie.
 
 ### Welche Dateien funktionieren
 
@@ -110,7 +114,8 @@ dem Spiel immer auf der BuzzerBox aus**, auf dem Fernseher, auf dem es gezeigt w
 
 Öffne ein Spiel in *Spiele verwalten*, um zu sehen:
 
-- **Versionen**, die neueste zuerst. *Neue Version daraus* öffnet den Editor mit ihren Fragen; eine Version ohne
+- **Versionen**, die neueste zuerst. Die neueste ist als *Entwurf* markiert, solange kein Spiel mit ihr begonnen wurde.
+  *Neue Version daraus* öffnet den Editor mit ihren Fragen, *Entwurf bearbeiten* den Entwurf selbst; eine Version ohne
   Spielstände lässt sich löschen. Eine Version, deren Medien fehlen, ist markiert.
 - **Spielstände**: jedes Mal, wenn das Spiel gespielt wurde, und wie weit es kam. Sie lassen sich umbenennen oder
   löschen.
