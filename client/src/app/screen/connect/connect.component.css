@@ -89,3 +89,61 @@
   0%, 100% { transform: scale(1); opacity: 0.9; }
   50% { transform: scale(1.06); opacity: 1; }
 }
+
+/* the teams the master is entering for the next game (classic theme): their names in a row */
+.teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: max(8px, min(1.5vh, 1.5vw)) max(16px, min(3vh, 3vw));
+  max-width: 90vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(16px, min(3.5vh, 3.5vw));
+  font-weight: 500;
+}
+
+/* in the show themes: a chip in each team's color, which pops in when the team is added */
+.show .teams {
+  gap: calc(var(--u) * 1.8);
+  margin-top: calc(var(--u) * 2);
+  font-size: max(16px, calc(var(--u) * 3.4));
+}
+
+.show .team {
+  max-width: 40vw;
+  overflow: hidden;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 4);
+  background: var(--team-color, var(--bb-surface));
+  color: var(--team-on-color, var(--bb-text));
+  box-shadow: inset 0 0 0 1px var(--bb-border);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: team-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@keyframes team-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* the team whose name the master is editing: raised with a ring */
+.show .team {
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.show .team.editing {
+  transform: scale(1.08);
+  box-shadow: inset 0 0 0 1px var(--bb-border), 0 0 0 calc(var(--u) * 0.5) var(--bb-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show .team {
+    animation: none;
+    transition: none;
+  }
+}

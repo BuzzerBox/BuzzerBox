@@ -52,4 +52,9 @@ export enum EPacketTypes {
      * Sent from the master to give a wireless buzzer plugged in over USB the box's WiFi, see IAdoptUsbBuzzerPacket
      */
     ADOPT_USB_BUZZER,
+    /**
+     * Sent from the master while it enters the teams before a game, and from the server to the screens, which show
+     * them while they wait for the game, see IPreviewTeamsPacket
+     */
+    PREVIEW_TEAMS,
 }

@@ -44,6 +44,8 @@ import {
   IUsbBuzzer,
   IUsbBuzzersPacket,
   IAdoptUsbBuzzerPacket,
+  IPreviewTeam,
+  IPreviewTeamsPacket,
   BuzzerHelper,
   PacketHelper,
   IScoring,
@@ -123,6 +125,9 @@ export class GameService implements OnDestroy {
   private readonly masterId = GameService.loadMasterId();
   // registering again after a reconnect has to take over as well, see registerMaster()
   private takeOverRequested = false;
+  // the teams before a game: for the master the ones it sent last, for a screen the ones the server sent, see
+  // IPreviewTeamsPacket
+  private previewTeamsSubject = new BehaviorSubject<IPreviewTeam[]>([]);
 
   constructor(
     private webSocketService: WebSocketService,
@@ -194,6 +199,33 @@ export class GameService implements OnDestroy {
       masterId: this.masterId,
       takeOver: this.takeOverRequested || undefined
     });
+    // the server forgot the teams being entered with the lost connection
+    if (this.previewTeamsSubject.value.length > 0) {
+      this.sendPreviewTeams();
+    }
+  }
+
+  /**
+   * As the master, shows the teams on the screens while they are entered, before the game is set up; an empty list
+   * takes them off again
+   */
+  public previewTeams(teams: IPreviewTeam[]): void {
+    if (!this.initedAsMaster || JSON.stringify(teams) === JSON.stringify(this.previewTeamsSubject.value)) {
+      return;
+    }
+    this.previewTeamsSubject.next(teams);
+    this.sendPreviewTeams();
+  }
+
+  private sendPreviewTeams(): void {
+    this.webSocketService.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeamsSubject.value});
+  }
+
+  /**
+   * As a screen, the teams the master is entering before the game, see IPreviewTeamsPacket
+   */
+  public observePreviewTeams(): Observable<IPreviewTeam[]> {
+    return this.previewTeamsSubject.asObservable();
   }
 
   /**
@@ -332,6 +364,11 @@ export class GameService implements OnDestroy {
         break;
       case EPacketTypes.USB_BUZZERS:
         this.usbBuzzersSubject.next((message as IUsbBuzzersPacket).buzzers ?? []);
+        break;
+      case EPacketTypes.PREVIEW_TEAMS:
+        if (this.initedAsScreen) {
+          this.previewTeamsSubject.next((message as IPreviewTeamsPacket).teams ?? []);
+        }
         break;
       default:
         break;

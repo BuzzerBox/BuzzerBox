@@ -39,6 +39,8 @@ import {
     IAvailableBuzzersPacket,
     IUsbBuzzersPacket,
     IAdoptUsbBuzzerPacket,
+    IPreviewTeam,
+    IPreviewTeamsPacket,
     ITeam,
     ITeamSetPointsPacket,
     IUpdateInfoPacket,
@@ -71,6 +73,9 @@ enum LOOKUP_TEAM_CODE {
 
 export class GameService {
     private static instance: GameService;
+    // bounds for what a master sends in IPreviewTeamsPacket
+    private static readonly MAX_PREVIEW_TEAMS = 64;
+    private static readonly MAX_PREVIEW_NAME_LENGTH = 100;
     private webSocketConnectionMaster: WebSocketConnection;
     // the device of the current or last master, see mayBecomeMaster()
     private lastMasterId: string | undefined;
@@ -94,6 +99,8 @@ export class GameService {
     // TODO: maybe rename it to lastBuzzerPressed to reflect an upcoming change in behavior for this field
     private lastKeyPressed: string;
     private configInvalidReason: string;
+    // the teams the master is entering before a game, which the screens show while they wait, see IPreviewTeamsPacket
+    private previewTeams: IPreviewTeam[] = [];
 
     private constructor() {
         if (!this.validateConfig()) {
@@ -215,7 +222,35 @@ export class GameService {
         } else if (packet.packetType === EPacketTypes.ADOPT_USB_BUZZER) {
             const adoptPacket = packet as IAdoptUsbBuzzerPacket;
             BuzzerProvisioningService.get().adopt(adoptPacket.path, adoptPacket.color);
+        } else if (packet.packetType === EPacketTypes.PREVIEW_TEAMS) {
+            this.onPreviewTeamsPacket(packet as IPreviewTeamsPacket);
         }
+    }
+
+    /**
+     * The screens show the teams as soon as the master enters them, before the game is set up
+     */
+    private onPreviewTeamsPacket(packet: IPreviewTeamsPacket): void {
+        if (this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) {
+            return;
+        }
+        const teams = (Array.isArray(packet.teams) ? packet.teams : [])
+            .filter(team => typeof team?.name === 'string' && team.name.trim() !== '')
+            .slice(0, GameService.MAX_PREVIEW_TEAMS)
+            .map(team => ({
+                name: team.name.trim().slice(0, GameService.MAX_PREVIEW_NAME_LENGTH),
+                color: BuzzerHelper.normalizeColor(team.color),
+                ...(team.editing === true ? {editing: true} : {})
+            }));
+        this.setPreviewTeams(teams);
+    }
+
+    private setPreviewTeams(teams: IPreviewTeam[]): void {
+        if (JSON.stringify(teams) === JSON.stringify(this.previewTeams)) {
+            return;
+        }
+        this.previewTeams = teams;
+        this.sendToAllScreens<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams});
     }
 
     private isGameSetUp(): boolean {
@@ -243,6 +278,8 @@ export class GameService {
 
     private onMasterConnectionDestroy(): void {
         LoggerService.log('Connection to master was closed');
+        // the teams it was entering are gone with it; a master that registers again sends them again
+        this.setPreviewTeams([]);
         this.webSocketConnectionMaster = null;
         StorageService.get().revokeAccessToken();
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP) {
@@ -329,6 +366,8 @@ export class GameService {
         }
 
         if (packetOk) {
+            // the screens show the game's teams from now on
+            this.previewTeams = [];
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
             this.questions = packet.questions;
@@ -692,6 +731,9 @@ export class GameService {
 
     private onRegisterScreenPacket(con: WebSocketConnection, sub: Subscription, packet: IRegisterScreenPacket): void {
         this.webSocketConnectionsScreens.set(packet.screenId, con);
+        if (this.previewTeams.length > 0) {
+            con.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeams});
+        }
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_START || this.currentStateInAutomaton === EGameStates.LOST_MASTER || this.currentStateInAutomaton === EGameStates.PLAYING) {
             con.send<IDataForScreenPacket>(this.makeInitDataForScreen());
         }

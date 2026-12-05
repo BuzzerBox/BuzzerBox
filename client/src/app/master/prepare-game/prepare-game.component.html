@@ -55,7 +55,8 @@
           </mat-checkbox>
           <mat-form-field class="team-name">
             <mat-label>Teamname</mat-label>
-            <input matInput [formControlName]="row.controlName">
+            <input matInput [formControlName]="row.controlName"
+                   (focus)="setEditingRow(row)" (blur)="setEditingRow(null)">
           </mat-form-field>
           <span class="team-points">
             @if (row.team) {

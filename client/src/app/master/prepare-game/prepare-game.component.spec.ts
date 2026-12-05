@@ -1,5 +1,6 @@
+import {fakeAsync, tick} from '@angular/core/testing';
 import {Subject} from 'rxjs';
-import {IBuzzer, IGameInstanceState, IGameState, ITeam} from '../../../../../shared/shared';
+import {IBuzzer, IGameInstanceState, IGameState, IPreviewTeam, ITeam} from '../../../../../shared/shared';
 import {PrepareGameComponent} from './prepare-game.component';
 
 describe('PrepareGameComponent', () => {
@@ -9,11 +10,16 @@ describe('PrepareGameComponent', () => {
   let buzzers: IBuzzer[];
   let buzzersSubject: Subject<IBuzzer[]>;
   let component: PrepareGameComponent;
+  // what the screens were sent last, see GameService.previewTeams
+  let previewed: IPreviewTeam[][];
+
+  beforeEach(() => previewed = []);
 
   const create = (state: IGameInstanceState = null) => {
     buzzersSubject = new Subject<IBuzzer[]>();
     const game = {
       useAsMaster: () => undefined,
+      previewTeams: (teams: IPreviewTeam[]) => previewed.push(teams),
       getAvailableBuzzers: () => buzzers,
       observeAvailableBuzzers: () => buzzersSubject.asObservable(),
       // the teams' buzzers are found by ID here, which is enough for these tests
@@ -35,6 +41,51 @@ describe('PrepareGameComponent', () => {
   const rowIds = () => component.rows.map(row => row.buzzer.id);
 
   afterEach(() => component.ngOnDestroy());
+
+  it('shows the active teams on the screens as they are entered, and takes them off when the page is left', fakeAsync(() => {
+    buzzers = [box('b0'), box('b1'), box('b2')];
+    create();
+    tick(1000);
+    expect(previewed.at(-1).map(team => team.name)).toEqual(['Team 1', 'Team 2']);
+    expect(previewed.at(-1)[0].color).toBe(component.getColor(component.rows[0]));
+    const count = previewed.length;
+    // typing sends once things calm down
+    const control = component.teamsFormGroup.get(component.rows[1].controlName);
+    control.setValue('Q');
+    control.setValue('Quizzers ');
+    tick(100);
+    expect(previewed.length).toBe(count);
+    tick(1000);
+    expect(previewed.length).toBe(count + 1);
+    expect(previewed.at(-1).map(team => team.name)).toEqual(['Team 1', 'Quizzers']);
+    // a team that is switched on, and one without a name, which isn't shown
+    component.setActive(component.rows[2], true);
+    component.teamsFormGroup.get(component.rows[0].controlName).setValue('  ');
+    tick(1000);
+    expect(previewed.at(-1).map(team => team.name)).toEqual(['Quizzers', 'Team 3']);
+    component.ngOnDestroy();
+    expect(previewed.at(-1)).toEqual([]);
+  }));
+
+  it('marks the team whose name is being edited', fakeAsync(() => {
+    buzzers = [box('b0'), box('b1')];
+    create();
+    tick(1000);
+    expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
+    component.setEditingRow(component.rows[1]);
+    tick(1000);
+    expect(previewed.at(-1).map(team => !!team.editing)).toEqual([false, true]);
+    // moving from one field to the next sends once
+    const count = previewed.length;
+    component.setEditingRow(null);
+    component.setEditingRow(component.rows[0]);
+    tick(1000);
+    expect(previewed.length).toBe(count + 1);
+    expect(previewed.at(-1).map(team => !!team.editing)).toEqual([true, false]);
+    component.setEditingRow(null);
+    tick(1000);
+    expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
+  }));
 
   it('offers no choice without wireless buzzers and shows those of the box', () => {
     buzzers = [box('b0'), box('b1'), box('b2')];
