@@ -111,7 +111,19 @@ server/media/DevStick/             a stick named "DevStick"
 
 ## Tests and lint
 
-There are no server tests. The client's specs run with Karma and Jasmine:
+There are no server tests. The [Playwright quiz test](../deploy/e2e/README.md) plays a two-question quiz with the
+master, an audience screen and the virtual dev board, each in its own browser session, against production builds
+of the server and the client. It needs Docker and runs from the repository root:
+
+```sh
+docker compose -f deploy/e2e/compose.yml up --build --abort-on-container-exit --exit-code-from playwright
+```
+
+It isn't part of CI yet, so run it yourself after a change to the master, the screen, the dev board or the game
+flow. The test finds the controls by their German texts (`client/src/i18n/de.json`) and by some CSS classes, so a
+change to one of them has to change `deploy/e2e/tests/quiz.spec.ts` too.
+
+The client's specs run with Karma and Jasmine:
 
 ```sh
 npm test                                                                  # all, watching, in a Chrome window

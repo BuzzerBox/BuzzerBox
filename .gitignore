@@ -19,6 +19,7 @@ server/box-storage/
 
 # Test environment secrets
 deploy/test/.env
+deploy/e2e/artifacts/
 
 # Update bundles (scripts/create-update-bundle.sh)
 /updates/

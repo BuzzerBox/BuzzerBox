@@ -11,11 +11,13 @@ are not here but in `buzzerbox.txt`, see the [box settings reference](box-settin
 | `config.json` | always | The values of a box. |
 | `config.dev.json` | in dev mode | Merged over `config.json` at run time (`defaultsDeep`): the server is in dev mode when started with `--dev=1`, the client in a development build (`isDevMode()`). Not in git; copy `config.dev.json.example`. It has to exist for every build, also production ones, since the code imports it. |
 | `config.test.json` | in the test environment's images | Merged into `config.json` when the Docker images are built (`scripts/merge-config.js`, build argument `CONFIG_OVERRIDE`), so those images run the production code paths. |
+| `config.e2e.json` | in the images of the Playwright test | Merged into `config.json` the same way, when `deploy/e2e/compose.yml` builds the images. |
 
 `config.dev.json.example` sets the server to `localhost`, the sticks to `server/media`, the box's storage to
 `server/box-storage`, the serial port to `/tmp/ttyV0`, turns the browser's keys into buzzers and turns updates off.
 `config.test.json` turns on the keys and `reverseProxy`, turns off the serial port and updates, and uses `/srv/media`
-and `/srv/storage`.
+and `/srv/storage`. `config.e2e.json` does the same and also turns off the wireless buzzers and their provisioning.
+Change both files together, so that the test keeps running what the test environment runs.
 
 ## Keys
 
