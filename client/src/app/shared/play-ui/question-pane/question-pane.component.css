@@ -485,3 +485,25 @@ button.screen-visibility:disabled {
 :host(.screen.show) .answer-grid.flash-wrong .answer-letter {
   background-color: rgba(0, 0, 0, 0.25);
 }
+
+/* "2 von 4 Antworten gefunden": a question with several correct answers goes on */
+.found-answers {
+  align-self: center;
+  margin: 0.25em auto;
+  padding: 0.15em 0.8em;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-weight: 500;
+  text-align: center;
+  width: fit-content;
+}
+
+:host(.screen) .found-answers {
+  font-size: calc(var(--u, 1vh) * 3);
+}
+
+:host(.screen.show) .found-answers {
+  background: var(--bb-correct, #2e7d32);
+  color: #fff;
+}

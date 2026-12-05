@@ -146,3 +146,16 @@ button.answer-option.selected.is-correct {
 button.answer-option.selected .correct-icon {
   color: white;
 }
+
+/* the hints on top of each other in one cell, so the place is as high as the longest; only the current one shows */
+.hints {
+  display: grid;
+}
+
+.hint-state {
+  grid-area: 1 / 1;
+}
+
+.hint-state.inactive {
+  visibility: hidden;
+}

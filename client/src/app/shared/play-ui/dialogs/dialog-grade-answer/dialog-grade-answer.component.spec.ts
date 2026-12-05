@@ -31,10 +31,14 @@ describe('DialogGradeAnswerComponent', () => {
   // the answer options the dialog shows; none unless a test sets them
   let answers: IDialogGradeAnswerData['answers'] = [];
 
+  // a question with several correct answers, see GameStateHelper.isMultiAnswerQuestion
+  let multi: Pick<IDialogGradeAnswerData, 'isMultiAnswer' | 'correctAnswersLeft'> = {};
+  beforeEach(() => multi = {});
+
   async function open(): Promise<{closed: jasmine.Spy, element: HTMLElement, close: (result?: TGradeDialogResult) => void}> {
     const dialogRef = dialog.open<DialogGradeAnswerComponent, IDialogGradeAnswerData, TGradeDialogResult>(DialogGradeAnswerComponent, {
       disableClose: true,
-      data: {teamName: 'Team A', points: 1, answers, answersHiddenOnScreens: false, scoring}
+      data: {teamName: 'Team A', points: 1, answers, answersHiddenOnScreens: false, scoring, ...multi}
     });
     const closed = jasmine.createSpy('closed');
     dialogRef.afterClosed().subscribe(closed);
@@ -42,6 +46,8 @@ describe('DialogGradeAnswerComponent', () => {
     return {closed, element: document.querySelector('app-dialog-grade-answer') as HTMLElement, close: result => dialogRef.close(result)};
   }
 
+  // the hint that shows; the others take the same place, invisible
+  const shownHint = (element: HTMLElement): string => element.querySelector('.hint-state:not(.inactive)').textContent;
   const confirmation = (): HTMLElement => document.querySelector('app-dialog-confirm');
 
   function findButton(element: HTMLElement, text: string): HTMLButtonElement {
@@ -174,5 +180,51 @@ describe('DialogGradeAnswerComponent', () => {
     const grades = Array.from(element.querySelectorAll('.grade-actions button')).map(b => b.getBoundingClientRect());
     expect(Math.round(grades[0].left)).toBe(Math.round(options[0].left));
     expect(Math.round(grades[grades.length - 1].right)).toBe(Math.round(options[options.length - 1].right));
+  });
+
+  describe('with several correct answers', () => {
+    beforeEach(() => {
+      answers = [
+        {answer: {text: 'Rhein', isCorrect: true}, letter: 'A', isRevealed: false},
+        {answer: {text: 'Donau', isCorrect: true}, letter: 'B', isRevealed: false},
+        {answer: {text: 'Elbe', isCorrect: true}, letter: 'C', isRevealed: false},
+        {answer: {text: 'Seine', isCorrect: false}, letter: 'D', isRevealed: false}
+      ];
+    });
+
+    it('says that without a choice no answer is revealed', async () => {
+      multi = {isMultiAnswer: true, correctAnswersLeft: 3};
+      const {element} = await open();
+      expect(element.textContent).toContain('Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.');
+    });
+
+    it('says how many are left to find after the picked one', async () => {
+      multi = {isMultiAnswer: true, correctAnswersLeft: 3};
+      const {element} = await open();
+      (element.querySelectorAll('button.answer-option')[0] as HTMLButtonElement).click();
+      await settle();
+      expect(shownHint(element)).toContain('Noch 2 richtige Antworten sind zu finden.');
+    });
+
+    it('says nothing more for the last one', async () => {
+      multi = {isMultiAnswer: true, correctAnswersLeft: 1};
+      const {element} = await open();
+      (element.querySelectorAll('button.answer-option')[2] as HTMLButtonElement).click();
+      await settle();
+      expect(shownHint(element)).not.toContain('zu finden');
+    });
+
+    it('keeps its size when an answer is picked', async () => {
+      multi = {isMultiAnswer: true, correctAnswersLeft: 3};
+      const {element} = await open();
+      const height = () => element.getBoundingClientRect().height;
+      const before = height();
+      (element.querySelectorAll('button.answer-option')[0] as HTMLButtonElement).click();
+      await settle();
+      expect(height()).toBe(before);
+      (element.querySelectorAll('button.answer-option')[3] as HTMLButtonElement).click();
+      await settle();
+      expect(height()).toBe(before);
+    });
   });
 });

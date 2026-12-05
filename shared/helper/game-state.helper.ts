@@ -66,6 +66,29 @@ export class GameStateHelper {
         gameState.activatedAnswers = [];
     }
 
+    /**
+     * The correct answer options of a question that shows them; one without answer options has none
+     */
+    public static getCorrectAnswers(question: IQuestion | null | undefined): IAnswer[] {
+        return question?.show ? (question.answers ?? []).filter(a => a.isCorrect) : [];
+    }
+
+    /**
+     * A question with several correct answer options goes on after a correct answer whose option the master picked,
+     * until all of them are found
+     */
+    public static isMultiAnswerQuestion(question: IQuestion | null | undefined): boolean {
+        return this.getCorrectAnswers(question).length > 1;
+    }
+
+    /**
+     * How many of the question's correct answers were revealed
+     */
+    public static countFoundCorrectAnswers(gameState: IGameState, question: IQuestion | null | undefined): number {
+        return this.getCorrectAnswers(question)
+            .filter(c => (gameState?.activatedAnswers ?? []).some(a => this.isSameAnswer(a, c))).length;
+    }
+
     public static areAllCorrectAnswersActivated(gameState: IGameState, question: IQuestion): boolean {
         const correctAnswers = (question?.answers ?? []).filter(a => a.isCorrect);
         return correctAnswers.length > 0

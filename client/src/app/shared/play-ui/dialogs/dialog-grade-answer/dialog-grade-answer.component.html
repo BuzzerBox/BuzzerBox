@@ -25,17 +25,18 @@
         </button>
       }
     </div>
-    <p class="hint">
-      @if (selectedAnswer && data.answersHiddenOnScreens) {
-        Die Antworten sind auf der Anzeige noch verborgen; diese leuchtet {{selectedAnswer.isCorrect ? 'grün' : 'rot'}} auf, sobald sie erscheinen.
-      } @else if (selectedAnswer) {
-        Diese Antwort leuchtet auf der Anzeige {{selectedAnswer.isCorrect ? 'grün' : 'rot'}} auf.
-      } @else if (data.answersHiddenOnScreens) {
-        Die Antworten sind auf der Anzeige noch verborgen.
-      } @else {
-        Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf.
+    <!-- every hint this dialog can show takes the same place, the others invisible, so picking an answer doesn't
+         change the dialog's size -->
+    <div class="hints">
+      @for (state of getHintStates(); track state) {
+        <div class="hint-state" [class.inactive]="state !== getHintState()" [attr.aria-hidden]="state !== getHintState()">
+          <p class="hint">{{getHintText(state)}}</p>
+          @if (getGoesOnHint(state); as goesOn) {
+            <p class="hint goes-on">{{goesOn}}</p>
+          }
+        </div>
       }
-    </p>
+    </div>
   }
   <p>Wie war die Antwort?</p>
 </div>
