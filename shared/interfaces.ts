@@ -8,6 +8,7 @@ import {IBuzzer} from './interfaces/IBuzzer';
 import {ICaseColor} from './interfaces/ICaseColor';
 import {ISetLanguagePacket} from './interfaces/ISetLanguagePacket';
 import {ISetActiveExtensionPacket} from './interfaces/ISetActiveExtensionPacket';
+import {IPreviewTeam, IPreviewTeamsPacket} from './interfaces/IPreviewTeamsPacket';
 import {IQuestion} from './interfaces/IQuestion';
 import {IMediaDetails} from './interfaces/IMediaDetails';
 import {IMediaQuestionState, IMediaQuestionDefaults, TMediaKind} from './interfaces/IMediaQuestionState';
@@ -116,6 +117,8 @@ export {
 	ICaseColor,
 	ISetLanguagePacket,
 	ISetActiveExtensionPacket,
+	IPreviewTeam,
+	IPreviewTeamsPacket,
 	IStorageEntry,
 	IStorageFolder,
 	IBoxSetting,

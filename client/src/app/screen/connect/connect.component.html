@@ -4,13 +4,22 @@
     <img #logo class="logo" src="assets/images/logo.png" alt="">
     <div class="brand"><span class="brand-bold">Buzzer</span>Box</div>
     <p class="message">
-      @if (isWebsocketConnected) {
-        {{'screen.waitingForSetup' | transloco}}
-      } @else {
+      @if (!isWebsocketConnected) {
         {{'screen.waitingForServer' | transloco}}
+      } @else if (teams.length > 0) {
+        {{'screen.teamsEntered' | transloco}}
+      } @else {
+        {{'screen.waitingForSetup' | transloco}}
       }
     </p>
-    @if (isWebsocketConnected && join) {
+    @if (isWebsocketConnected && teams.length > 0) {
+      <!-- the teams as the master enters them; each one pops in when it is added -->
+      <ul class="teams" [attr.aria-label]="'teams.title' | transloco">
+        @for (team of teams; track $index) {
+          <li class="team" [style.--team-color]="team.color" [style.--team-on-color]="getTextColor(team.color)">{{team.name}}</li>
+        }
+      </ul>
+    } @else if (isWebsocketConnected && join) {
       <div class="join">
         <span class="join-step"><mat-icon>wifi</mat-icon><span [innerHTML]="'screen.joinWifi' | transloco: {wifi: join.wifiName}"></span></span>
         <span class="join-step"><mat-icon>language</mat-icon><span [innerHTML]="'screen.joinAddress' | transloco: {address: join.masterAddress}"></span></span>
@@ -21,11 +30,20 @@
   <div class="container">
     <mat-spinner [diameter]="spinnerDiameter"></mat-spinner>
     <p class="message">
-      @if (isWebsocketConnected) {
-        {{'screen.waitingForSetupClassic' | transloco}}
-      } @else {
+      @if (!isWebsocketConnected) {
         {{'common.waitingForServer' | transloco}}
+      } @else if (teams.length > 0) {
+        {{'screen.teamsEnteredClassic' | transloco}}
+      } @else {
+        {{'screen.waitingForSetupClassic' | transloco}}
       }
     </p>
+    @if (isWebsocketConnected && teams.length > 0) {
+      <ul class="teams" [attr.aria-label]="'teams.title' | transloco">
+        @for (team of teams; track $index) {
+          <li class="team">{{team.name}}</li>
+        }
+      </ul>
+    }
   </div>
 }

@@ -153,6 +153,8 @@
     "waitingForSetup": "Warte auf Spielaufbau …",
     "waitingForServer": "Warte auf Verbindung zum Server …",
     "waitingForSetupClassic": "Warte auf Spielaufbau!",
+    "teamsEntered": "Die Teams werden eingetragen …",
+    "teamsEnteredClassic": "Diese Teams spielen mit!",
     "joinWifi": "WLAN <strong>{{wifi}}</strong>",
     "joinAddress": "<strong>{{address}}</strong> öffnen"
   },

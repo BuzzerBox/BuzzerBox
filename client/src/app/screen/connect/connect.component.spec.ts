@@ -1,14 +1,27 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {BehaviorSubject, of} from 'rxjs';
 
-import { ConnectComponent } from './connect.component';
+import {ConnectComponent} from './connect.component';
+import {GameService} from '../../services/game.service';
+import {NO_ERRORS_SCHEMA, provideZoneChangeDetection} from '@angular/core';
+import {IPreviewTeam} from '../../../../../shared/shared';
 
 describe('ConnectComponent', () => {
   let component: ConnectComponent;
   let fixture: ComponentFixture<ConnectComponent>;
+  let teams: BehaviorSubject<IPreviewTeam[]>;
 
   beforeEach(async () => {
+    teams = new BehaviorSubject<IPreviewTeam[]>([]);
+    const game = {
+      useAsScreen: () => undefined,
+      observeIsWebsocketConnected: () => of(true),
+      observePreviewTeams: () => teams.asObservable()
+    };
     await TestBed.configureTestingModule({
-      declarations: [ ConnectComponent ]
+      declarations: [ ConnectComponent ],
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [provideZoneChangeDetection(), {provide: GameService, useValue: game}]
     })
     .compileComponents();
   });
@@ -21,5 +34,16 @@ describe('ConnectComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('shows the teams the master is entering', () => {
+    const names = () => [...fixture.nativeElement.querySelectorAll('.team')].map((li: HTMLElement) => li.textContent.trim());
+    expect(names()).toEqual([]);
+    teams.next([{name: 'Blau', color: '#1e88e5'}, {name: 'Quizzers'}]);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Blau', 'Quizzers']);
+    teams.next([]);
+    fixture.detectChanges();
+    expect(names()).toEqual([]);
   });
 });

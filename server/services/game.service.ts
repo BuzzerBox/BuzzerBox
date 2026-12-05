@@ -46,6 +46,8 @@ import {
     IRemoveSshKeyPacket,
     ISetLanguagePacket,
     ISetActiveExtensionPacket,
+    IPreviewTeam,
+    IPreviewTeamsPacket,
     ITeam,
     ITeamSetPointsPacket,
     IUpdateInfoPacket,
@@ -73,6 +75,9 @@ import {IExtensionHost, IServerExtension, TExtensionPacketHandler} from '../exte
 
 export class GameService {
     private static instance: GameService;
+    // bounds for what a master sends in IPreviewTeamsPacket
+    private static readonly MAX_PREVIEW_TEAMS = 64;
+    private static readonly MAX_PREVIEW_NAME_LENGTH = 100;
     private webSocketConnectionMaster: WebSocketConnection;
     // the device of the current or last master, see mayBecomeMaster()
     private lastMasterId: string | undefined;
@@ -102,6 +107,8 @@ export class GameService {
     private configInvalidReason: string;
     // what the master chose, which the screens follow; unknown until a master registered, and kept across games
     private language: TLanguage | undefined;
+    // the teams the master is entering before a game, which the screens show while they wait, see IPreviewTeamsPacket
+    private previewTeams: IPreviewTeam[] = [];
     // the extensions that started, see startExtensions()
     private readonly startedExtensionIds = new Set<string>();
     // the extension whose mode is on, which the master and the screens follow, or null for the quiz
@@ -321,6 +328,8 @@ export class GameService {
             this.onSetLanguagePacket(packet as ISetLanguagePacket);
         } else if (packet.packetType === EPacketTypes.SET_ACTIVE_EXTENSION) {
             this.onSetActiveExtensionPacket(packet as ISetActiveExtensionPacket);
+        } else if (packet.packetType === EPacketTypes.PREVIEW_TEAMS) {
+            this.onPreviewTeamsPacket(packet as IPreviewTeamsPacket);
         }
     }
 
@@ -357,6 +366,31 @@ export class GameService {
     }
 
     /**
+     * The screens show the teams as soon as the master enters them, before the game is set up
+     */
+    private onPreviewTeamsPacket(packet: IPreviewTeamsPacket): void {
+        if (this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP || this.activeExtensionId !== null) {
+            return;
+        }
+        const teams = (Array.isArray(packet.teams) ? packet.teams : [])
+            .filter(team => typeof team?.name === 'string' && team.name.trim() !== '')
+            .slice(0, GameService.MAX_PREVIEW_TEAMS)
+            .map(team => ({
+                name: team.name.trim().slice(0, GameService.MAX_PREVIEW_NAME_LENGTH),
+                color: BuzzerHelper.normalizeColor(team.color)
+            }));
+        this.setPreviewTeams(teams);
+    }
+
+    private setPreviewTeams(teams: IPreviewTeam[]): void {
+        if (JSON.stringify(teams) === JSON.stringify(this.previewTeams)) {
+            return;
+        }
+        this.previewTeams = teams;
+        this.sendToAllScreens<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams});
+    }
+
+    /**
      * Switches an extension's mode on, or back to the quiz (null); only while no game is set up, since the mode takes
      * over the master and the screens
      */
@@ -371,6 +405,8 @@ export class GameService {
         } else if (extensionId !== this.activeExtensionId) {
             this.activeExtensionId = extensionId;
             LoggerService.log(`The mode is now ${extensionId ?? 'the quiz'}`);
+            // the screens show the mode's pages now, not the teams the master was entering
+            this.setPreviewTeams([]);
         }
         // the master is told in any case, so that it shows the mode that is on
         const answer = this.makeActiveExtensionPacket();
@@ -403,6 +439,8 @@ export class GameService {
 
     private onMasterConnectionDestroy(): void {
         LoggerService.log('Connection to master was closed');
+        // the teams it was entering are gone with it; a master that registers again sends them again
+        this.setPreviewTeams([]);
         this.webSocketConnectionMaster = null;
         StorageService.get().revokeAccessToken();
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP) {
@@ -499,6 +537,8 @@ export class GameService {
         }
 
         if (packetOk) {
+            // the screens show the game's teams from now on
+            this.previewTeams = [];
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
             this.questions = packet.questions;
@@ -912,6 +952,9 @@ export class GameService {
             con.send<ISetLanguagePacket>({packetType: EPacketTypes.SET_LANGUAGE, language: this.language});
         }
         con.send<ISetActiveExtensionPacket>(this.makeActiveExtensionPacket());
+        if (this.previewTeams.length > 0) {
+            con.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeams});
+        }
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_START || this.currentStateInAutomaton === EGameStates.LOST_MASTER || this.currentStateInAutomaton === EGameStates.PLAYING) {
             con.send<IDataForScreenPacket>(this.makeInitDataForScreen());
         }

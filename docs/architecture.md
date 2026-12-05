@@ -79,6 +79,12 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, questions, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
   page.
+- **Teams before the game.** While the master enters the teams on *prepare game*, it sends them as `PREVIEW_TEAMS`
+  (`IPreviewTeamsPacket`: the ticked teams with a name, and their color), 300 ms after the last change, and an empty
+  list when it leaves the page. The server takes it only in `WAITING_FOR_SETUP` without an extension's mode, passes it
+  on to the screens (also to one that registers later), and forgets it once the game is set up, a mode is switched on
+  or the master's connection closes (then it sends the screens an empty list; a master that registers again sends the
+  teams again). The screens' waiting page (`screen/connect`) shows them.
 - **Playing.** `SET_QUESTION`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
   `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
   (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.

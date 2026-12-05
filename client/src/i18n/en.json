@@ -153,6 +153,8 @@
     "waitingForSetup": "Waiting for the game to be set up …",
     "waitingForServer": "Waiting for the connection to the server …",
     "waitingForSetupClassic": "Waiting for the game to be set up!",
+    "teamsEntered": "The teams are being entered …",
+    "teamsEnteredClassic": "These teams are playing!",
     "joinWifi": "WiFi <strong>{{wifi}}</strong>",
     "joinAddress": "Open <strong>{{address}}</strong>"
   },

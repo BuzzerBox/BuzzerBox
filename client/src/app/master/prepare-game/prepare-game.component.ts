@@ -2,7 +2,8 @@ import {BuzzerNameHelper} from '../../helper/buzzer-name.helper';
 import {t, tn} from '../../i18n/i18n';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Router} from '@angular/router';
-import {Subscription} from 'rxjs';
+import {Subject, Subscription} from 'rxjs';
+import {debounceTime} from 'rxjs/operators';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {
@@ -12,6 +13,7 @@ import {
   IGameDefinition,
   IGameInstanceState,
   IGameState,
+  IPreviewTeam,
   ITeam,
   MediaHelper,
   StorageApiHelper
@@ -54,6 +56,7 @@ interface IMissingMedia {
 export class PrepareGameComponent implements OnInit, OnDestroy {
   // like in the game, at least two teams have to play
   public readonly MIN_TEAMS = 2;
+  private static readonly PREVIEW_DELAY_MS = 300;
   public readonly homeUrl = '/' + baseUrlMaster + pathsMaster.home;
 
   public navigation: IPrepareNavigationState;
@@ -80,9 +83,16 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   public readonly themes: IScreenTheme[] = SCREEN_THEMES;
   public themeId: string = ScreenThemeHelper.getLastChosen().id;
   private buzzersSubscription: Subscription;
+  // the screens show the teams while they are entered, a moment after the last change, see sendPreview()
+  private readonly previewChanged = new Subject<void>();
+  private previewSubscription: Subscription;
+  private formSubscription: Subscription;
 
   constructor(private game: GameService, private storage: StorageService, private router: Router, private dialog: MatDialog) {
     game.useAsMaster();
+    this.previewSubscription = this.previewChanged.pipe(debounceTime(PrepareGameComponent.PREVIEW_DELAY_MS))
+      .subscribe(() => this.sendPreview());
+    this.watchTeamsForm();
     this.navigation = (history.state as IPrepareNavigationState)?.gameName ? history.state : null;
   }
 
@@ -115,6 +125,27 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.buzzersSubscription?.unsubscribe();
+    this.previewSubscription.unsubscribe();
+    this.formSubscription?.unsubscribe();
+    // the screens no longer show teams that may not play; a game that was set up shows its own (the server ignores this then)
+    this.game.previewTeams([]);
+  }
+
+  /**
+   * The teams the screens show while they wait: the active ones with a name, as they are entered
+   */
+  private sendPreview(): void {
+    const teams: IPreviewTeam[] = this.rows
+      .filter(row => this.isActive(row))
+      .map(row => ({name: (this.teamsFormGroup.get(row.controlName).value ?? '').toString().trim(), color: this.getColor(row)}))
+      .filter(team => team.name !== '');
+    this.game.previewTeams(teams);
+  }
+
+  private watchTeamsForm(): void {
+    this.formSubscription?.unsubscribe();
+    // also when a team is switched on or off, which changes the form's value
+    this.formSubscription = this.teamsFormGroup.valueChanges.subscribe(() => this.previewChanged.next());
   }
 
   private async findMissingMedia(): Promise<void> {
@@ -193,6 +224,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   private clearRows(): void {
     this.rows = [];
     this.teamsFormGroup = new UntypedFormGroup({}, {validators: TeamHelper.distinctNamesValidator});
+    this.watchTeamsForm();
+    this.previewChanged.next();
   }
 
   /**
@@ -239,6 +272,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       row.team = team;
     });
     this.updateDefaultNames();
+    // a buzzer's color may have changed, or a row was added
+    this.previewChanged.next();
   }
 
   /**
