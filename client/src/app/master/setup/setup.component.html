@@ -143,16 +143,28 @@
                 </div>
                 @if (getQuestionFormGroup(questionFormGroupName).get('answersVisible').value) {
                   <div class="answers" formGroupName="answers">
-                    @for (answerIndex of answerIndexes; track answerIndex) {
+                    @for (answerIndex of getAnswerIndexes(questionFormGroupName); track answerIndex) {
                       <mat-form-field [formGroupName]="ANSWER_FORM_GROUP_BASE_NAME + answerIndex"
                                       [class.correct-answer]="isCorrectAnswer(questionFormGroupName, answerIndex)">
                         <mat-label>Antwort {{answerIndex + 1}}</mat-label>
                         <input matInput formControlName="text">
                         <mat-checkbox matSuffix formControlName="isCorrect" class="correct-checkbox" title="Richtige Antwort"
                                       [attr.aria-label]="'Antwort ' + (answerIndex + 1) + ' ist richtig'"></mat-checkbox>
+                        @if (canRemoveAnswer(questionFormGroupName)) {
+                          <button mat-icon-button matSuffix type="button" class="remove-answer" (click)="removeAnswer(questionFormGroupName, answerIndex)"
+                                  title="Antwort entfernen"
+                                  [attr.aria-label]="'Antwort ' + (answerIndex + 1) + ' entfernen'">
+                            <mat-icon>close</mat-icon>
+                          </button>
+                        }
                       </mat-form-field>
                     }
                   </div>
+                  @if (canAddAnswer(questionFormGroupName)) {
+                    <button mat-button type="button" class="add-answer" (click)="addAnswer(questionFormGroupName)">
+                      <mat-icon>add</mat-icon> Antwort hinzufügen
+                    </button>
+                  }
                   @if (getAnswerFromGroup(questionFormGroupName).hasError('error')) {
                     <p class="hint">Hake mindestens eine richtige Antwort an.</p>
                   }

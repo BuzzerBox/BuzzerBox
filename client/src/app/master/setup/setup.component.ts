@@ -62,6 +62,9 @@ export class SetupComponent implements OnInit {
   public readonly mediaKinds = MediaHelper.MEDIA_KINDS;
   public readonly mediaKindLabels: Record<TMediaKind, string> = {image: 'Bild', playable: 'Video & Audio', slideshow: 'Diashow'};
   public readonly mediaKindIcons: Record<TMediaKind, string> = {image: 'image', playable: 'movie', slideshow: 'burst_mode'};
+  // a question has 2 to 4 answer options; the form always holds 4, of which the first answerCount are used
+  public static readonly MIN_ANSWERS = 2;
+  public static readonly MAX_ANSWERS = 4;
   public readonly answerIndexes = [0, 1, 2, 3];
 
   step = 0;
@@ -190,7 +193,8 @@ export class SetupComponent implements OnInit {
       // setups saved before answers were kept filled answers of questions without answer options with placeholders
       const answers: IAnswer[] = (q.answers ?? []).map(a => !showAnswers && a.text === 'bla' && a.isCorrect ? {text: '', isCorrect: false} : a);
       const answersValue: Record<string, IAnswer> = {};
-      answers.slice(0, 4).forEach((a, j) => answersValue[this.ANSWER_FORM_GROUP_BASE_NAME + j] = {text: a.text, isCorrect: !!a.isCorrect});
+      answers.slice(0, SetupComponent.MAX_ANSWERS).forEach((a, j) => answersValue[this.ANSWER_FORM_GROUP_BASE_NAME + j] = {text: a.text, isCorrect: !!a.isCorrect});
+      const answerCount = Math.min(SetupComponent.MAX_ANSWERS, Math.max(SetupComponent.MIN_ANSWERS, answers.length));
 
       // built like a new question so the imported one gets the same validators
       const questionFormGroup = this.createQuestionFormGroup();
@@ -199,14 +203,13 @@ export class SetupComponent implements OnInit {
         mediaSrc: q.mediaDetails?.fileSrc ?? '',
         slides: q.mediaDetails?.slides ?? null,
         answers: answersValue,
+        answerCount,
         answersVisible: showAnswers,
         notes: q.notes ?? '',
         points: GameService.getQuestionPoints(q)
       });
       this.questionsFormGroup.setControl(fgn, questionFormGroup);
-      if (!showAnswers) {
-        this.applyShowAnswersState(fgn, false);
-      }
+      this.applyShowAnswersState(fgn, showAnswers);
     });
     this.setStep(0);
   }
@@ -301,6 +304,8 @@ export class SetupComponent implements OnInit {
         answer2: this.createFormGroupForAnswer(),
         answer3: this.createFormGroupForAnswer()
       }, {validators: this.atLeastOneCorrectAnswer()}),
+      // how many of the answers are used, see MIN_ANSWERS
+      answerCount: new UntypedFormControl(SetupComponent.MAX_ANSWERS),
       answersVisible: new UntypedFormControl(true),
       notes: new UntypedFormControl(''),
       // whole points, at least 1
@@ -323,19 +328,67 @@ export class SetupComponent implements OnInit {
     return this.getQuestionFormGroup(questionName).get('answers') as UntypedFormGroup;
   }
 
+  /**
+   * Only the answers in use count; the others are disabled, see applyShowAnswersState()
+   */
   private atLeastOneCorrectAnswer(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      const ac0 = control.get(this.ANSWER_FORM_GROUP_BASE_NAME + '0');
-      const ac1 = control.get(this.ANSWER_FORM_GROUP_BASE_NAME + '1');
-      const ac2 = control.get(this.ANSWER_FORM_GROUP_BASE_NAME + '2');
-      const ac3 = control.get(this.ANSWER_FORM_GROUP_BASE_NAME + '3');
-      const a0 = ac0.get('isCorrect');
-      const a1 = ac1.get('isCorrect');
-      const a2 = ac2.get('isCorrect');
-      const a3 = ac3.get('isCorrect');
-      const atLeastOneCorrectAnswer = a0.value || a1.value || a2.value || a3.value;
+      const atLeastOneCorrectAnswer = this.answerIndexes
+        .map(i => control.get(this.ANSWER_FORM_GROUP_BASE_NAME + i))
+        .some(answer => answer?.enabled && !!answer.get('isCorrect').value);
       return atLeastOneCorrectAnswer ? null : {error: 'needs at least one correct answer'};
     };
+  }
+
+  public getAnswerCount(questionFormGroupName: string): number {
+    return Number(this.getQuestionFormGroup(questionFormGroupName).get('answerCount').value) || SetupComponent.MAX_ANSWERS;
+  }
+
+  /**
+   * The answer fields in use
+   */
+  public getAnswerIndexes(questionFormGroupName: string): number[] {
+    return this.answerIndexes.slice(0, this.getAnswerCount(questionFormGroupName));
+  }
+
+  public canAddAnswer(questionFormGroupName: string): boolean {
+    return this.getAnswerCount(questionFormGroupName) < SetupComponent.MAX_ANSWERS;
+  }
+
+  public canRemoveAnswer(questionFormGroupName: string): boolean {
+    return this.getAnswerCount(questionFormGroupName) > SetupComponent.MIN_ANSWERS;
+  }
+
+  /**
+   * Adds an empty answer after the others
+   */
+  public addAnswer(questionFormGroupName: string): void {
+    if (!this.canAddAnswer(questionFormGroupName)) {
+      return;
+    }
+    const count = this.getAnswerCount(questionFormGroupName);
+    this.getAnswerFromGroup(questionFormGroupName).get(this.ANSWER_FORM_GROUP_BASE_NAME + count).reset({text: null, isCorrect: false});
+    this.getQuestionFormGroup(questionFormGroupName).get('answerCount').setValue(count + 1);
+    this.applyShowAnswersState(questionFormGroupName, true);
+    this.onQuestionsChanged();
+  }
+
+  /**
+   * Removes an answer; the ones after it move up
+   */
+  public removeAnswer(questionFormGroupName: string, answerIndex: number): void {
+    if (!this.canRemoveAnswer(questionFormGroupName)) {
+      return;
+    }
+    const count = this.getAnswerCount(questionFormGroupName);
+    const answers = this.getAnswerFromGroup(questionFormGroupName);
+    for (let i = answerIndex; i < count - 1; i++) {
+      answers.get(this.ANSWER_FORM_GROUP_BASE_NAME + i).setValue(answers.get(this.ANSWER_FORM_GROUP_BASE_NAME + (i + 1)).value);
+    }
+    answers.get(this.ANSWER_FORM_GROUP_BASE_NAME + (count - 1)).reset({text: null, isCorrect: false});
+    this.getQuestionFormGroup(questionFormGroupName).get('answerCount').setValue(count - 1);
+    this.applyShowAnswersState(questionFormGroupName, true);
+    this.onQuestionsChanged();
   }
 
   public getNumberOfQuestions(): number {
@@ -349,7 +402,7 @@ export class SetupComponent implements OnInit {
       const questionText: string = questionFormGroup.get('text').value.toString();
       const mediaSrc: string = questionFormGroup.get('mediaSrc').value.toString();
       const answers: IAnswer[] = [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < this.getAnswerCount(name); i++) {
         const answerFormGroup: UntypedFormGroup = questionFormGroup.get('answers').get(this.ANSWER_FORM_GROUP_BASE_NAME + i) as UntypedFormGroup;
         answers.push({
           // answers of questions without answer options may never have been filled in
@@ -431,12 +484,15 @@ export class SetupComponent implements OnInit {
   // TODO: implement it in a correct way, this is just because of the haste
   /**
    * Questions without answer options keep their answers in the form, disabled, so turning the option back on restores them.
+   * The fields beyond the question's number of answers stay disabled.
    */
   public applyShowAnswersState(fgn: string, showAnswers: boolean): void {
     const fga = this.questionsFormGroup.get(fgn).get('answers');
-    for (let i = 0; i < 4; i++) {
+    const count = this.getAnswerCount(fgn);
+    for (let i = 0; i < SetupComponent.MAX_ANSWERS; i++) {
       const answer = fga.get(this.ANSWER_FORM_GROUP_BASE_NAME + i);
-      if (showAnswers) {
+      // answers beyond the count aren't used, so they neither need text nor count as correct
+      if (showAnswers && i < count) {
         answer.enable();
       } else {
         answer.disable();
