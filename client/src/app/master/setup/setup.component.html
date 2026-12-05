@@ -163,7 +163,7 @@
 
               <section class="question-section">
                 <h4 class="section-title">Medien</h4>
-                <app-select-media [game]="ref" [fileLocation]="getQuestionFormGroup(questionFormGroupName).get('mediaSrc').value.toString()" (locationChange)="changeMediaSelection({selection: $event, question: i}); onQuestionsChanged()"></app-select-media>
+                <app-select-media [game]="ref" [fileLocation]="getQuestionFormGroup(questionFormGroupName).get('mediaSrc').value.toString()" [slides]="getQuestionFormGroup(questionFormGroupName).get('slides').value" (locationChange)="changeMediaSelection({selection: $event, question: i}); onQuestionsChanged()"></app-select-media>
                 @if (getMediaKind(questionFormGroupName); as kind) {
                   <div class="media-config">
                     @if (questionInitialConfig[i]) {
