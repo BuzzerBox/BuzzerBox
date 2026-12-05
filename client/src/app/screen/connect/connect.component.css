@@ -128,7 +128,7 @@
   }
 }
 
-/* the team whose name the master is editing: raised with a ring, and a blinking cursor after its name */
+/* the team whose name the master is editing: raised with a ring */
 .show .team {
   transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
 }
@@ -138,37 +138,9 @@
   box-shadow: inset 0 0 0 1px var(--bb-border), 0 0 0 calc(var(--u) * 0.5) var(--bb-text);
 }
 
-.team.editing::after {
-  content: '';
-  display: inline-block;
-  width: 0.08em;
-  height: 1em;
-  margin-left: 0.12em;
-  vertical-align: -0.12em;
-  background: currentColor;
-  animation: caret 1s steps(1) infinite;
-}
-
-/* classic theme: the name underlined */
-.team.editing {
-  text-decoration: underline;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.2em;
-}
-
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .show .team {
     animation: none;
     transition: none;
-  }
-
-  .team.editing::after {
-    animation: none;
   }
 }

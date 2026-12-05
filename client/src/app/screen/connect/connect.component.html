@@ -41,7 +41,7 @@
     @if (isWebsocketConnected && teams.length > 0) {
       <ul class="teams" [attr.aria-label]="'teams.title' | transloco">
         @for (team of teams; track $index) {
-          <li class="team" [class.editing]="team.editing">{{team.name}}</li>
+          <li class="team">{{team.name}}</li>
         }
       </ul>
     }
