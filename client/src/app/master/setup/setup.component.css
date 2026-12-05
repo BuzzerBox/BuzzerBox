@@ -163,6 +163,14 @@
   margin-right: 4px;
 }
 
+.remove-answer {
+  margin-right: 4px;
+}
+
+.add-answer {
+  margin-bottom: 8px;
+}
+
 .correct-answer {
   --mat-form-field-filled-container-color: #e8f5e9;
   --mdc-filled-text-field-container-color: #e8f5e9;

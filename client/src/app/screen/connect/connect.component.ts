@@ -4,6 +4,8 @@ import {Subscription} from 'rxjs';
 import {ConfigService} from '../../services/config.service';
 import {ScreenThemeHelper} from '../../themes/screen-theme.helper';
 import {BreathHelper} from '../../helper/breath.helper';
+import {TeamColorHelper} from '../../helper/team-color.helper';
+import {IPreviewTeam} from '../../../../../shared/shared';
 
 @Component({
     selector: 'app-connect',
@@ -21,6 +23,9 @@ export class ConnectComponent implements OnInit, OnDestroy {
   // how to get to the master, shown to the person hosting while the screen waits
   public readonly join = ConfigService.get().join;
   private isWebsocketConnectedSubscription: Subscription;
+  // the teams the master is entering for the next game, shown as they come, see IPreviewTeamsPacket
+  public teams: IPreviewTeam[] = [];
+  private teamsSubscription: Subscription;
   // the logo breathing, for a minute after the screen changed (show themes only)
   private logo?: Element;
   private breath?: Animation;
@@ -42,6 +47,17 @@ export class ConnectComponent implements OnInit, OnDestroy {
         this.breathe();
       }
     });
+    this.teamsSubscription = this.game.observePreviewTeams().subscribe(teams => {
+      if (teams.length > 0 && this.teams.length === 0) {
+        // a new message as well
+        this.breathe();
+      }
+      this.teams = teams;
+    });
+  }
+
+  public getTextColor(color: string | undefined): string {
+    return color ? TeamColorHelper.getTextColor(color) : 'var(--bb-text)';
   }
 
   ngOnInit(): void {
@@ -50,6 +66,7 @@ export class ConnectComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.breath?.cancel();
     this.isWebsocketConnectedSubscription.unsubscribe();
+    this.teamsSubscription.unsubscribe();
   }
 
   private breathe(): void {

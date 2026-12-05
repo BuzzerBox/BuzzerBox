@@ -9,6 +9,7 @@ import {DialogCopyMediaComponent, IDialogCopyMediaData} from '../dialog-copy-med
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeNestedDataSource} from '@angular/material/tree';
 import {IMediaSelection} from '../interfaces/IMediaSelection';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
     selector: 'app-select-media',
@@ -29,6 +30,11 @@ export class SelectMediaComponent implements OnInit, OnChanges, OnDestroy {
    * The game whose media are offered
    */
   @Input() game: IGameRef;
+  /**
+   * Only for a selected slideshow: its images in the order they are shown, as the question has them. Without them, the
+   * folder's images are shown sorted by name.
+   */
+  @Input() slides: string[] | null = null;
   // the selected media file or folder if it isn't in the media folder (e.g. the USB stick is missing)
   public missingLocation: string | null = null;
 
@@ -165,6 +171,106 @@ export class SelectMediaComponent implements OnInit, OnChanges, OnDestroy {
       .sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'}));
   }
 
+  /**
+   * The images of the selected slideshow in the order they are shown
+   */
+  getOrderedSlides(): string[] {
+    if (this.slides?.length) {
+      return this.slides;
+    }
+    return this.activeNode?.type === 'directory' ? this.getSlideImages(this.activeNode).map(image => image.path) : [];
+  }
+
+  /**
+   * The folder's images that the slideshow leaves out, sorted by name
+   */
+  getHiddenSlides(): string[] {
+    if (this.activeNode?.type !== 'directory') {
+      return [];
+    }
+    const shown = new Set(this.getOrderedSlides());
+    return this.getSlideImages(this.activeNode).map(image => image.path).filter(path => !shown.has(path));
+  }
+
+  /**
+   * Whether the shown slides are in another order than by name, which "Nach Namen sortieren" restores
+   */
+  isCustomSlideOrder(): boolean {
+    if (this.activeNode?.type !== 'directory') {
+      return false;
+    }
+    const slides = this.getOrderedSlides();
+    const byName = this.sortByName(slides);
+    return slides.some((slide, i) => slide !== byName[i]);
+  }
+
+  /**
+   * Whether a slide can be removed: a slideshow keeps at least two images
+   */
+  canRemoveSlide(): boolean {
+    return this.getOrderedSlides().length > 2;
+  }
+
+  /**
+   * Leaves an image out of the slideshow; it stays in the folder and can be added again
+   */
+  removeSlide(index: number): void {
+    const slides = [...this.getOrderedSlides()];
+    if (!this.canRemoveSlide() || index < 0 || index >= slides.length || this.activeNode == null) {
+      return;
+    }
+    slides.splice(index, 1);
+    this.locationChange.emit({path: this.activeNode.path, slides});
+  }
+
+  /**
+   * Adds an image that was left out again, at the end of the slideshow
+   */
+  addSlide(path: string): void {
+    const slides = this.getOrderedSlides();
+    if (this.activeNode == null || slides.includes(path)) {
+      return;
+    }
+    this.locationChange.emit({path: this.activeNode.path, slides: [...slides, path]});
+  }
+
+  dropSlide(event: CdkDragDrop<string[]>): void {
+    this.moveSlide(event.previousIndex, event.currentIndex);
+  }
+
+  /**
+   * Moves a slide to another place, e.g. one up or down with its buttons
+   */
+  moveSlide(from: number, to: number): void {
+    const slides = [...this.getOrderedSlides()];
+    if (from === to || to < 0 || to >= slides.length || this.activeNode == null) {
+      return;
+    }
+    moveItemInArray(slides, from, to);
+    this.locationChange.emit({path: this.activeNode.path, slides});
+  }
+
+  /**
+   * Puts the shown slides in the order of their names; images that were left out stay out
+   */
+  sortSlidesByName(): void {
+    if (this.activeNode?.type === 'directory') {
+      this.locationChange.emit({path: this.activeNode.path, slides: this.sortByName(this.getOrderedSlides())});
+    }
+  }
+
+  private sortByName(paths: string[]): string[] {
+    return [...paths].sort((a, b) => this.getSlideName(a).localeCompare(this.getSlideName(b), undefined, {numeric: true, sensitivity: 'base'}));
+  }
+
+  getSlideUrl(path: string): string {
+    return StorageService.getGameMediaUrl(this.game, path);
+  }
+
+  getSlideName(path: string): string {
+    return path.split('/').pop();
+  }
+
   canBeSlideshow(folder: IDirectoryTree): boolean {
     return this.getSlideImages(folder).length >= 2;
   }
@@ -210,7 +316,8 @@ export class SelectMediaComponent implements OnInit, OnChanges, OnDestroy {
    */
   public getKindText(node: IDirectoryTree): string {
     if (node.type === 'directory') {
-      return t('media.select.kind.slideshow', {count: this.getSlideImages(node).length});
+      const count = node === this.activeNode ? this.getOrderedSlides().length : this.getSlideImages(node).length;
+      return t('media.select.kind.slideshow', {count});
     }
     return t(this.isVideo(node) ? 'media.kind.video' : this.isAudio(node) ? 'media.kind.audio' : 'media.kind.image');
   }

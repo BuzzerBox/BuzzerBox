@@ -45,6 +45,8 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
    müssen mindestens zwei Teams spielen, und jedes braucht einen eigenen Namen: Solange zwei denselben haben, sind beide
    mit „Ein anderes Team hat schon diesen Namen“ markiert, und das Spiel lässt sich nicht starten. Ein Funkbuzzer, der
    ausgeschaltet ist oder schläft, ist als nicht verbunden markiert, einer mit fast leerem Akku mit einem Batteriesymbol.
+   Die Anzeige zeigt die Teams, sobald du sie eintippst, in ihren Farben, so können die Spieler ihre Namen prüfen, bevor
+   das Spiel beginnt. In den Show-Themes ist das Team, dessen Namen du gerade bearbeitest, hervorgehoben.
 3. **Aussehen der Anzeige**:
    - **Studio**: dunkel wie im Fernsehstudio, mit Teamfarben, Effekten und einem Siegertreppchen am Ende.
    - **Tageslicht**: genauso, aber hell, für helle Räume und Beamer.
@@ -100,8 +102,10 @@ Nach **Richtig** zeigt die Anzeige die richtige Antwort und den neuen Punktestan
 
 ![Die Anzeige nach einer richtigen Antwort](../images/screen-correct.jpg)
 
-Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. An
-einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
+Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. Bevor
+die Antwort bewertet ist, fragt er nach, denn die Antwort des Teams bliebe ohne Punkte. Nach **Richtig** zeigt er, dass
+die Antwort des Teams gewertet ist, und gibt ohne Nachfrage frei: Das Team behält seine Punkte, und alle Teams dürfen
+wieder buzzern. An einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
 
 **Punkte von Hand.** Jedes Team hat Knöpfe, um einen Punkt hinzuzufügen oder abzuziehen und um die Punkte der aktuellen
 Frage zu vergeben, etwa für eine Frage, die ohne Buzzer beantwortet wurde.

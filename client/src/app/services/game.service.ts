@@ -50,6 +50,8 @@ import {
   IRemoveSshKeyPacket,
   ISetLanguagePacket,
   ISetActiveExtensionPacket,
+  IPreviewTeam,
+  IPreviewTeamsPacket,
   TLanguage,
   BuzzerHelper,
   ModesHelper,
@@ -143,6 +145,9 @@ export class GameService implements OnDestroy {
   private activeExtensionSubject = new BehaviorSubject<string | null>(null);
   // the modes the box runs as the server says (ISetActiveExtensionPacket.modes), or null for every mode of the build
   private serverModes: string[] | null = null;
+  // the teams before a game: for the master the ones it sent last, for a screen the ones the server sent, see
+  // IPreviewTeamsPacket
+  private previewTeamsSubject = new BehaviorSubject<IPreviewTeam[]>([]);
   private readonly extensions = inject(CLIENT_EXTENSION_LIST);
 
   constructor(
@@ -218,6 +223,33 @@ export class GameService implements OnDestroy {
     });
     // the screens follow the master's language; a refused master's packet is ignored
     this.sendLanguage();
+    // the server forgot the teams being entered with the lost connection
+    if (this.previewTeamsSubject.value.length > 0) {
+      this.sendPreviewTeams();
+    }
+  }
+
+  /**
+   * As the master, shows the teams on the screens while they are entered, before the game is set up; an empty list
+   * takes them off again
+   */
+  public previewTeams(teams: IPreviewTeam[]): void {
+    if (!this.initedAsMaster || JSON.stringify(teams) === JSON.stringify(this.previewTeamsSubject.value)) {
+      return;
+    }
+    this.previewTeamsSubject.next(teams);
+    this.sendPreviewTeams();
+  }
+
+  private sendPreviewTeams(): void {
+    this.webSocketService.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeamsSubject.value});
+  }
+
+  /**
+   * As a screen, the teams the master is entering before the game, see IPreviewTeamsPacket
+   */
+  public observePreviewTeams(): Observable<IPreviewTeam[]> {
+    return this.previewTeamsSubject.asObservable();
   }
 
   /**
@@ -405,6 +437,9 @@ export class GameService implements OnDestroy {
         this.handleMediaVolumePacket(message as ISetMediaVolumePacket);
         break;
       case EPacketTypes.GRADE_ANSWER:
+        if (this.currentGameState != null) {
+          GameStateHelper.applyGrade(this.currentGameState, message as IGradeAnswerPacket);
+        }
         this.gradeAnswerSubject.next(message as IGradeAnswerPacket);
         break;
       case EPacketTypes.UPDATE_TEAMS:
@@ -433,6 +468,11 @@ export class GameService implements OnDestroy {
         break;
       case EPacketTypes.SET_ACTIVE_EXTENSION:
         this.handleSetActiveExtensionPacket(message as ISetActiveExtensionPacket);
+        break;
+      case EPacketTypes.PREVIEW_TEAMS:
+        if (this.initedAsScreen) {
+          this.previewTeamsSubject.next((message as IPreviewTeamsPacket).teams ?? []);
+        }
         break;
       case EPacketTypes.SET_LANGUAGE:
         // what the master chose

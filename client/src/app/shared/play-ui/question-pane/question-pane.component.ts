@@ -94,10 +94,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
       // "Bewerten" next to the buzzer button, after the dialog was closed without grading
       this.gradingRequestSubscription = this.game.observeGradingRequests().subscribe(() => this.reopenGradeDialog());
       // after a reload or rejoining, a team may have buzzed already
-      const gameState = this.game.getGameStateData();
-      if (gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1) {
-        this.openGradeDialog(gameState.markedTeamIds[0]);
-      }
+      this.reopenGradeDialog();
     }
     this.mediaUpdateSubscription = this.game.observeMediaStateUpdates().subscribe(
       (packet) => this.applyMediaQuestionState(packet.mediaQuestionState)
@@ -564,9 +561,13 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  /**
+   * Not once the answer was graded correct, see IGameState.gradedTeamId
+   */
   private reopenGradeDialog(): void {
     const gameState = this.game.getGameStateData();
-    if (this.gradeDialogRef == null && gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1) {
+    if (this.gradeDialogRef == null && gameState?.setBuzzerLock && gameState.markedTeamIds?.length === 1
+      && !GameStateHelper.isAnswerGraded(gameState, gameState.markedTeamIds[0])) {
       this.openGradeDialog(gameState.markedTeamIds[0]);
     }
   }

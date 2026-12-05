@@ -41,7 +41,7 @@ Jede Frage hat:
 |---|---|
 | **Fragetext** | Was die Anzeige zeigt. |
 | **Punkte** | Was eine richtige Antwort wert ist, eine ganze Zahl ab 1. |
-| **Antwortmöglichkeiten zeigen** | Mit Antwortmöglichkeiten füllst du alle vier Antworten aus und hakst die richtigen an (mindestens eine); die Anzeige zeigt sie, in den Aussehen Studio und Tageslicht mit A bis D markiert. Ohne antworten die Teams frei, und du bewertest, was sie sagen. |
+| **Antwortmöglichkeiten zeigen** | Mit Antwortmöglichkeiten hat eine Frage zwei bis vier Antworten: Füll sie aus und hak die richtigen an (mindestens eine). Eine neue Frage beginnt mit vier; **Antwort hinzufügen** und das × neben einer Antwort ändern, wie viele es sind. Die Anzeige zeigt sie, in den Aussehen Studio und Tageslicht mit A, B, C, D markiert. Ohne antworten die Teams frei, und du bewertest, was sie sagen. |
 | **Medien** | Eine Bild-, Video- oder Audiodatei, oder ein Ordner mit Bildern als Bildserie, siehe unten. |
 | **Ablauf** | Ob die Frage und ihre Antworten zu Beginn gezeigt werden, verborgen sind oder erst nach dem Medium erscheinen. Standardmäßig gilt die Einstellung des Spiels; *Für diese Frage anpassen* gibt der Frage eine eigene. |
 | **Notizen für die Spielleitung** | Nur du siehst sie auf der Spielseite, wie Moderationsnotizen: die Quelle, ein Hinweis, die vollständige Antwort. |
@@ -69,9 +69,12 @@ Jedes Spiel hat seine eigenen Medien. Im Feld *Medien* einer Frage im Editor, od
 - **Vom USB-Stick übernehmen**: kopiert Dateien oder ganze Ordner von einem USB-Stick, der in der Box steckt. Bei großen
   Dateien geht das viel schneller: Leg sie am Computer auf einen Stick, steck ihn in die Box und kopiere sie ins Spiel.
 - **Neuer Ordner** hält die Medien eines Spiels ordentlich. Ein Ordner mit Bildern lässt sich als **Bildserie** zeigen:
-  Wähle den Ordner statt einer Datei, und seine Bilder (mindestens zwei) werden nacheinander gezeigt, in der
-  Reihenfolge ihrer Namen: Nummeriere sie wie `01.jpg`, `02.jpg` oder `1.jpg` … `10.jpg`, das sortiert sich ebenfalls
-  richtig.
+  Wähle den Ordner statt einer Datei, und seine Bilder (mindestens zwei) werden nacheinander gezeigt. Sie beginnen in
+  der Reihenfolge ihrer Namen (nummeriere sie wie `01.jpg`, `02.jpg` oder `1.jpg` … `10.jpg`, das sortiert sich
+  ebenfalls richtig). Unter dem gewählten Ordner listet **Reihenfolge der Bilder** sie auf: Zieh ein Bild an eine andere
+  Stelle, oder verschiebe es mit seinen Pfeilen. **Nach Namen sortieren** stellt die Reihenfolge der Namen wieder her.
+  Soll ein Bild nicht gezeigt werden, drück sein Minus: Es wandert nach **Nicht gezeigt**, wo es sein Plus am Ende wieder
+  aufnimmt. Die Datei bleibt im Ordner, und eine Bildserie behält mindestens zwei Bilder.
 
 Lädst du eine Datei hoch, die es im Ordner schon gibt, wirst du gefragt, ob sie ersetzt werden soll; jede Frage, die
 sie zeigt, zeigt dann die neue. Eine Datei, die eine Version des Spiels zeigt, lässt sich nicht umbenennen, verschieben

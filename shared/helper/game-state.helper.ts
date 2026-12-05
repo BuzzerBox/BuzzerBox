@@ -1,4 +1,5 @@
-import {IAnswer, IAnswerSetStatePacket, IGameState, IMarkTeamPacket, IQuestion, ISetupPacket} from "../interfaces";
+import {IAnswer, IAnswerSetStatePacket, IGameState, IGradeAnswerPacket, IMarkTeamPacket, IQuestion, ISetupPacket} from "../interfaces";
+import {EGradeResults} from "../enums/EGradeResults";
 import {EAnswerStates} from "../enums/EAnswerStates";
 import {ScoringHelper} from "./scoring.helper";
 
@@ -37,7 +38,11 @@ export class GameStateHelper {
         }
     }
 
+    /**
+     * Marking or unmarking a team ends the graded answer, see IGameState.gradedTeamId
+     */
     public static applyMarkTeam(gameState: IGameState, packet: IMarkTeamPacket): void {
+        delete gameState.gradedTeamId;
         const marked = (gameState.markedTeamIds ?? []).filter(id => id !== packet.teamId);
         if (packet.unmarkAll) {
             gameState.markedTeamIds = [];
@@ -58,12 +63,28 @@ export class GameStateHelper {
     }
 
     /**
+     * A correct or double answer of a marked team is graded; a wrong one unmarks the team anyway
+     */
+    public static applyGrade(gameState: IGameState, packet: IGradeAnswerPacket): void {
+        if (packet.result !== EGradeResults.WRONG && (gameState.markedTeamIds ?? []).includes(packet.teamId)) {
+            gameState.gradedTeamId = packet.teamId;
+        } else {
+            delete gameState.gradedTeamId;
+        }
+    }
+
+    public static isAnswerGraded(gameState: IGameState | null | undefined, teamId: string): boolean {
+        return gameState?.gradedTeamId != null && gameState.gradedTeamId === teamId;
+    }
+
+    /**
      * Forgets the progress within the question, e.g. when switching to another one
      */
     public static resetQuestionProgress(gameState: IGameState): void {
         gameState.markedTeamIds = [];
         gameState.loggedAnswers = [];
         gameState.activatedAnswers = [];
+        delete gameState.gradedTeamId;
     }
 
     /**

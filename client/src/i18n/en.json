@@ -153,6 +153,8 @@
     "waitingForSetup": "Waiting for the game to be set up …",
     "waitingForServer": "Waiting for the connection to the server …",
     "waitingForSetupClassic": "Waiting for the game to be set up!",
+    "teamsEntered": "The teams are being entered …",
+    "teamsEnteredClassic": "These teams are playing!",
     "joinWifi": "WiFi <strong>{{wifi}}</strong>",
     "joinAddress": "Open <strong>{{address}}</strong>"
   },
@@ -548,6 +550,19 @@
       "skipped": "{{file}} is skipped: only images, videos and audio files with a valid name can be uploaded.",
       "exists": "There already is a file with this name.",
       "notUploaded": "{{file}} wasn't uploaded: {{reason}}",
+      "slideOrder": "Order of the images",
+      "sortByName": "Sort by name",
+      "dragSlide": "Drag to move the image",
+      "slideUp": "Move up",
+      "slideDown": "Move down",
+      "slideUpLabel": "Move {{name}} up",
+      "slideDownLabel": "Move {{name}} down",
+      "removeSlide": "Leave out of the slideshow",
+      "removeSlideLabel": "Leave {{name}} out of the slideshow",
+      "keepTwoSlides": "A slideshow keeps at least two images",
+      "hiddenSlides": "Not shown ({{count}})",
+      "addSlide": "Add to the slideshow again",
+      "addSlideLabel": "Add {{name}} to the slideshow again",
       "kind": {
         "slideshow": "Slideshow · {{count}} images"
       }
@@ -773,6 +788,9 @@
       "answer": "Answer {{number}}",
       "correctAnswer": "Correct answer",
       "answerIsCorrect": "Answer {{number}} is correct",
+      "addAnswer": "Add answer",
+      "removeAnswer": "Remove answer",
+      "removeAnswerLabel": "Remove answer {{number}}",
       "needsCorrect": "Check at least one correct answer.",
       "noOptions": "The teams see no answer options, the game master grades the answer.",
       "media": "Media",
@@ -926,6 +944,7 @@
       "release": "Release buzzers",
       "free": "Buzzers free",
       "buzzed": "{{team}} buzzed",
+      "graded": "{{team}}'s answer counted",
       "gradeHint": "Grade the answer of the team that buzzed",
       "grade": "Grade",
       "confirm": {

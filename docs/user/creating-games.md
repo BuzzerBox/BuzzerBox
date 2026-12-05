@@ -40,7 +40,7 @@ Each question has:
 |---|---|
 | **Question text** | What the screen shows. |
 | **Points** | What a correct answer is worth, a whole number from 1. |
-| **Show answer options** | With options, you fill in all four answers and tick the correct ones (at least one); the screen shows them, marked A to D in the Studio and Daylight looks. Without, the teams answer freely and you grade what they say. |
+| **Show answer options** | With options, a question has two to four answers: fill them in and tick the correct ones (at least one). A new question starts with four; **Add answer** (*Antwort hinzufügen*) and the × next to an answer change how many there are. The screen shows them, marked A, B, C, D in the Studio and Daylight looks. Without, the teams answer freely and you grade what they say. |
 | **Media** | An image, video or audio file, or a folder of images as a slideshow, see below. |
 | **Sequence** | Whether the question and its answers are shown at the start, hidden, or only after the media. By default the game's setting; *Adjust for this question* gives the question its own. |
 | **Notes for the game master** | Only you see them on the play page, like presenter notes: the source, a hint, the full answer. |
@@ -68,8 +68,12 @@ games*:
   box. That is much faster for large files: put them on a stick on your computer, plug it into the box, and copy them
   into the game.
 - **New folder** keeps the media of a game tidy. A folder of images can be shown as a **slideshow**: choose the folder
-  instead of a file, and its images (at least two) are shown one after the other, in the order of their names: number
-  them like `01.jpg`, `02.jpg`, or `1.jpg` … `10.jpg`, which also sorts right.
+  instead of a file, and its images (at least two) are shown one after the other. They start in the order of their
+  names (number them like `01.jpg`, `02.jpg`, or `1.jpg` … `10.jpg`, which also sorts right). Below the chosen folder,
+  **Order of the images** (*Reihenfolge der Bilder*) lists them: drag an image to another place, or move it with its
+  arrows. **Sort by name** (*Nach Namen sortieren*) puts them back in the order of their names. To leave an image out,
+  press its minus button: it moves to **Not shown** (*Nicht gezeigt*), where its plus button adds it again at the end. The
+  file stays in the folder, and a slideshow keeps at least two images.
 
 Uploading a file that the folder already has asks whether to replace it; every question that shows it shows the new one
 then. A file that a version of the game shows can't be renamed, moved or deleted, since versions never change.
