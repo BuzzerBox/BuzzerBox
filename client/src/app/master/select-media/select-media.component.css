@@ -169,3 +169,8 @@
 .slide-list.cdk-drop-list-dragging .slide:not(.cdk-drag-placeholder) {
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 }
+
+.hidden-slides .slide-thumbnail,
+.hidden-slides .slide-name {
+  opacity: 0.6;
+}

@@ -555,6 +555,12 @@
       "slideDown": "Move down",
       "slideUpLabel": "Move {{name}} up",
       "slideDownLabel": "Move {{name}} down",
+      "removeSlide": "Leave out of the slideshow",
+      "removeSlideLabel": "Leave {{name}} out of the slideshow",
+      "keepTwoSlides": "A slideshow keeps at least two images",
+      "hiddenSlides": "Not shown ({{count}})",
+      "addSlide": "Add to the slideshow again",
+      "addSlideLabel": "Add {{name}} to the slideshow again",
       "kind": {
         "slideshow": "Slideshow · {{count}} images"
       }

@@ -555,6 +555,12 @@
       "slideDown": "Nach unten",
       "slideUpLabel": "{{name}} nach oben",
       "slideDownLabel": "{{name}} nach unten",
+      "removeSlide": "Aus der Bildserie nehmen",
+      "removeSlideLabel": "{{name}} aus der Bildserie nehmen",
+      "keepTwoSlides": "Eine Bildserie behält mindestens zwei Bilder",
+      "hiddenSlides": "Nicht gezeigt ({{count}})",
+      "addSlide": "Wieder in die Bildserie aufnehmen",
+      "addSlideLabel": "{{name}} wieder in die Bildserie aufnehmen",
       "kind": {
         "slideshow": "Diashow · {{count}} Bilder"
       }

@@ -73,6 +73,8 @@ Jedes Spiel hat seine eigenen Medien. Im Feld *Medien* einer Frage im Editor, od
   der Reihenfolge ihrer Namen (nummeriere sie wie `01.jpg`, `02.jpg` oder `1.jpg` … `10.jpg`, das sortiert sich
   ebenfalls richtig). Unter dem gewählten Ordner listet **Reihenfolge der Bilder** sie auf: Zieh ein Bild an eine andere
   Stelle, oder verschiebe es mit seinen Pfeilen. **Nach Namen sortieren** stellt die Reihenfolge der Namen wieder her.
+  Soll ein Bild nicht gezeigt werden, drück sein Minus: Es wandert nach **Nicht gezeigt**, wo es sein Plus am Ende wieder
+  aufnimmt. Die Datei bleibt im Ordner, und eine Bildserie behält mindestens zwei Bilder.
 
 Lädst du eine Datei hoch, die es im Ordner schon gibt, wirst du gefragt, ob sie ersetzt werden soll; jede Frage, die
 sie zeigt, zeigt dann die neue. Eine Datei, die eine Version des Spiels zeigt, lässt sich nicht umbenennen, verschieben

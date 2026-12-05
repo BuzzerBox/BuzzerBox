@@ -51,4 +51,36 @@ describe('SelectMediaComponent slide order', () => {
     component.sortSlidesByName();
     expect(emitted).toEqual([{path: 'trip', slides: ['trip/1.jpg', 'trip/2.jpg', 'trip/10.jpg']}]);
   });
+
+  it('sorts only the shown slides and leaves the others out', () => {
+    component.slides = ['trip/10.jpg', 'trip/1.jpg'];
+    expect(component.isCustomSlideOrder()).toBeTrue();
+    component.sortSlidesByName();
+    expect(emitted).toEqual([{path: 'trip', slides: ['trip/1.jpg', 'trip/10.jpg']}]);
+    component.slides = ['trip/1.jpg', 'trip/10.jpg'];
+    expect(component.isCustomSlideOrder()).toBeFalse();
+  });
+
+  it('leaves a slide out and lists it as not shown', () => {
+    component.slides = ['trip/10.jpg', 'trip/1.jpg', 'trip/2.jpg'];
+    component.removeSlide(1);
+    expect(emitted).toEqual([{path: 'trip', slides: ['trip/10.jpg', 'trip/2.jpg']}]);
+    component.slides = ['trip/10.jpg', 'trip/2.jpg'];
+    expect(component.getHiddenSlides()).toEqual(['trip/1.jpg']);
+    expect(component.getKindText(folder)).toContain('2');
+  });
+
+  it('keeps at least two slides', () => {
+    component.slides = ['trip/10.jpg', 'trip/2.jpg'];
+    expect(component.canRemoveSlide()).toBeFalse();
+    component.removeSlide(0);
+    expect(emitted).toEqual([]);
+  });
+
+  it('adds a left-out slide again at the end', () => {
+    component.slides = ['trip/10.jpg', 'trip/2.jpg'];
+    component.addSlide('trip/1.jpg');
+    component.addSlide('trip/2.jpg');
+    expect(emitted).toEqual([{path: 'trip', slides: ['trip/10.jpg', 'trip/2.jpg', 'trip/1.jpg']}]);
+  });
 });
