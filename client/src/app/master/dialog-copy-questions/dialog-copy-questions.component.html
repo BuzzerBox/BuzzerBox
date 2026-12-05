@@ -1,0 +1,56 @@
+<h1 mat-dialog-title>{{'copyQuestions.title' | transloco}}</h1>
+<div mat-dialog-content>
+  <p class="hint">{{'copyQuestions.hint' | transloco: {game: data.game.gameName} }}</p>
+  <app-storage-locations [initialId]="data.game.location.id" (selectedChange)="chooseLocation($event)"></app-storage-locations>
+  @if (games) {
+    @if (games.length === 0) {
+      <p class="hint">{{'copyQuestions.noGames' | transloco}}</p>
+    } @else {
+      <mat-form-field class="game">
+        <mat-label>{{'copyQuestions.game' | transloco}}</mat-label>
+        <mat-select [value]="gameName" (selectionChange)="chooseGame($event.value)">
+          @for (game of games; track game.name) {
+            <mat-option [value]="game.name">
+              {{game.name}}@if (isThisGame(game)) { <span class="this-game"> · {{'copyQuestions.thisGame' | transloco}}</span>}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  }
+  @if (loading) {
+    <mat-spinner diameter="24"></mat-spinner>
+  }
+  @if (questions) {
+    <div class="select-all">
+      <mat-checkbox [checked]="areAllSelected()" [indeterminate]="selected.size > 0 && !areAllSelected()" (change)="toggleAll()">
+        {{'copyQuestions.all' | transloco: {count: questions.length} }}
+      </mat-checkbox>
+    </div>
+    <ol class="questions">
+      @for (question of questions; track $index; let i = $index) {
+        <li>
+          <mat-checkbox [checked]="selected.has(i)" (change)="toggle(i)">
+            <span class="number">{{i + 1}}.</span>
+            <span class="text">{{question.text}}</span>
+            @if (getMediaIcon(question); as icon) {
+              <mat-icon class="media-icon">{{icon}}</mat-icon>
+            }
+          </mat-checkbox>
+        </li>
+      }
+    </ol>
+  }
+  @if (error) {
+    <p class="error">{{error}}</p>
+  }
+</div>
+<div mat-dialog-actions align="end">
+  @if (copying) {
+    <mat-spinner diameter="24"></mat-spinner>
+  }
+  <button mat-button mat-dialog-close>{{'common.cancel' | transloco}}</button>
+  <button mat-flat-button color="primary" [disabled]="selected.size === 0 || copying" (click)="copy()">
+    {{'copyQuestions.copy' | transloco: {count: selected.size} }}
+  </button>
+</div>

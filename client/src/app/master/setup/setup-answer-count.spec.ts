@@ -1,3 +1,4 @@
+import {MatDialog} from '@angular/material/dialog';
 import {Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {IQuestion} from '../../../../../shared/shared';
@@ -15,7 +16,7 @@ describe('SetupComponent answer count', () => {
 
   beforeEach(() => {
     const game = {useAsMaster: () => undefined} as unknown as GameService;
-    component = new SetupComponent(game, {} as StorageService, {} as MatSnackBar, {} as Router);
+    component = new SetupComponent(game, {} as StorageService, {} as MatSnackBar, {} as Router, {} as MatDialog);
     editor = component as unknown as typeof editor;
   });
 

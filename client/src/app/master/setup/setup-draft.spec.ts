@@ -1,3 +1,4 @@
+import {MatDialog} from '@angular/material/dialog';
 import {Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {IGameVersionInfo, IQuestion, IStorageLocation} from '../../../../../shared/shared';
@@ -17,7 +18,7 @@ describe('SetupComponent drafts', () => {
     const game = {useAsMaster: () => undefined} as unknown as GameService;
     storage = jasmine.createSpyObj<StorageService>('StorageService', ['saveVersion']);
     snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['open']);
-    component = new SetupComponent(game, storage, snackBar, {} as Router);
+    component = new SetupComponent(game, storage, snackBar, {} as Router, {} as MatDialog);
     (component as unknown as {initQuestionsFormControls: (questions: IQuestion[]) => void})
       .initQuestionsFormControls([{text: 'Frage', show: false, answers: []}]);
     component.ref = {location: {id: 'box'} as IStorageLocation, gameName: 'Quiz'};

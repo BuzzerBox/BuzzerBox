@@ -41,7 +41,7 @@ import {IStorageAccessPacket} from './interfaces/IStorageAccessPacket';
 import {IStorageLocation, TStorageLocationType} from './interfaces/IStorageLocation';
 import {IGameDefinition, IGameInstanceState, IGameBundle, CURRENT_GAME_FORMAT_VERSION} from './interfaces/IGameDefinition';
 import {IScoring, TDoubleAnswerScoring, TWrongAnswerScoring} from './interfaces/IScoring';
-import {IGameInfo, IGameVersionInfo, IGameStateInfo, IGameStorageRef, IGameImportResult, IGameCopyResult} from './interfaces/IGameInfo';
+import {IGameInfo, IGameVersionInfo, IGameStateInfo, IGameStorageRef, IGameImportResult, IGameCopyResult, IQuestionCopyResult} from './interfaces/IGameInfo';
 import {IAutosaveInfoPacket} from './interfaces/IAutosaveInfoPacket';
 import {IMasterTakenOverPacket} from './interfaces/IMasterTakenOverPacket';
 import {IAvailableBuzzersPacket} from './interfaces/IAvailableBuzzersPacket';
@@ -106,6 +106,7 @@ export {
 	IGameStateInfo,
 	IGameStorageRef,
 	IGameImportResult,
+	IQuestionCopyResult,
 	IAutosaveInfoPacket,
 	IMasterTakenOverPacket,
 	IAvailableBuzzersPacket,

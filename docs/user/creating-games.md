@@ -51,6 +51,12 @@ Each question has:
 **Add question** adds one at the end. Drag a question by its handle to move it, and delete it with the bin (*Undo*
 brings it back). A question marked *Not complete yet* still lacks its text, an answer or a correct answer, and the game can't be saved until it is complete.
 
+**Questions from another game** (*Fragen aus anderem Spiel*) adds questions you already made: choose where the other
+game is stored and the game, tick its questions (or *All*) and **Add** them (*übernehmen*). They come with their answers,
+points, notes and media, at the end of this game; a new game's empty first question makes way for them. Their media are
+copied into this game's media: a file that is already there with the same content is used as it is, and a different
+file with the same name gets a number, like `clip (2).mp4`. The other game stays as it is. Save to keep the questions.
+
 ![A question in the editor](images/editor-questions.png)
 
 ### 3. Save

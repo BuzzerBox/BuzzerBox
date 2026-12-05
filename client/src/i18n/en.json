@@ -890,6 +890,21 @@
     "copied": "“{{name}}” was copied.",
     "failed": "“{{name}}” couldn't be copied: {{error}}"
   },
+  "copyQuestions": {
+    "open": "Questions from another game",
+    "title": "Add questions from another game",
+    "hint": "Choose a game and its questions. They are added to {{game}}, and their media are copied into its media.",
+    "noGames": "There are no games with questions here.",
+    "game": "Game",
+    "thisGame": "this game",
+    "all": "All {{count}} questions",
+    "copy": "Add {{count}}",
+    "missingMedia": "Not found in the other game, so not copied: {{media}}",
+    "added": {
+      "one": "{{count}} question added. Save to keep it.",
+      "other": "{{count}} questions added. Save to keep them."
+    }
+  },
   "play": {
     "buzzed": "{{team}}!",
     "beginGameHint": "Show the first question and release the buzzers",

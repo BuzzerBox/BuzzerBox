@@ -209,6 +209,7 @@
             </div>
             <mat-action-row>
               <button mat-button type="button" color="primary" (click)="addQuestionToFormGroup()"><mat-icon>add</mat-icon> {{'setup.question.add' | transloco}}</button>
+              <button mat-button type="button" (click)="openCopyQuestionsDialog()" [disabled]="!ref"><mat-icon>library_add</mat-icon> {{'copyQuestions.open' | transloco}}</button>
             </mat-action-row>
           </mat-expansion-panel>
         }
