@@ -699,6 +699,8 @@
     },
     "deriveHint": "Öffnet den Editor mit den Fragen dieser Version; beim Speichern entsteht eine neue Version",
     "derive": "Neue Version daraus",
+    "editDraftHint": "Öffnet den Editor mit diesem Entwurf; beim Speichern wird er aktualisiert",
+    "editDraft": "Entwurf bearbeiten",
     "media": "Medien",
     "summary": {
       "unsaved": "Noch nicht gespeichert",

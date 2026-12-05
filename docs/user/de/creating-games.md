@@ -19,7 +19,8 @@ unberührt.
 ## Der Editor
 
 **Neues Spiel erstellen** öffnet den Editor. Um ein Spiel zu ändern, öffne es in *Spiele verwalten* und wähle bei einer
-Version **Neue Version daraus** (oder **Fragen erstellen**, wenn es noch keine hat).
+Version **Neue Version daraus**, bei einem Entwurf **Entwurf bearbeiten** (oder **Fragen erstellen**, wenn es noch keine
+hat).
 
 Der Editor hat drei Schritte:
 
@@ -114,8 +115,8 @@ dem Spiel immer auf der BuzzerBox aus**, auf dem Fernseher, auf dem es gezeigt w
 Öffne ein Spiel in *Spiele verwalten*, um zu sehen:
 
 - **Versionen**, die neueste zuerst. Die neueste ist als *Entwurf* markiert, solange kein Spiel mit ihr begonnen wurde.
-  *Neue Version daraus* öffnet den Editor mit ihren Fragen; eine Version ohne Spielstände lässt sich löschen. Eine
-  Version, deren Medien fehlen, ist markiert.
+  *Neue Version daraus* öffnet den Editor mit ihren Fragen, *Entwurf bearbeiten* den Entwurf selbst; eine Version ohne
+  Spielstände lässt sich löschen. Eine Version, deren Medien fehlen, ist markiert.
 - **Spielstände**: jedes Mal, wenn das Spiel gespielt wurde, und wie weit es kam. Sie lassen sich umbenennen oder
   löschen.
 - **Medien**: der Medienordner des Spiels.

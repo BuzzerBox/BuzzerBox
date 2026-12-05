@@ -18,7 +18,8 @@ of it is half played, and the savegame isn't affected.
 ## The editor
 
 **Create a new game** (*Neues Spiel erstellen*) opens the editor. To change a game, open it in *Manage games* and choose
-**New version from it** (*Neue Version daraus*) on a version (or **Create questions**, if it has none yet).
+**New version from it** (*Neue Version daraus*) on a version, or **Edit draft** (*Entwurf bearbeiten*) on a draft (or
+**Create questions**, if it has none yet).
 
 The editor has three steps:
 
@@ -112,9 +113,9 @@ BuzzerBox before the game**, on the TV it will be shown on.
 Open a game in *Manage games* to see:
 
 
-- **Versions**, the newest first. The latest is marked *draft* as long as no game was started with it. *New version
-  from it* opens the editor with its questions; a version without savegames can be deleted. A version whose media are
-  missing is marked.
+- **Versions**, the newest first. The latest is marked *draft* as long as no game was started with it. *New version from
+  it* opens the editor with its questions, *Edit draft* the draft itself; a version without savegames can be deleted. A
+  version whose media are missing is marked.
 - **Savegames**: each time the game was played, with how far it got. They can be renamed or deleted.
 - **Media**: the game's media folder.
 - **Manage** (*Verwalten*): rename the game, **move or copy** it with everything in it to another storage location (from

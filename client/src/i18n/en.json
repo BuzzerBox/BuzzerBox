@@ -699,6 +699,8 @@
     },
     "deriveHint": "Opens the editor with the questions of this version; saving makes a new version",
     "derive": "New version from it",
+    "editDraftHint": "Opens the editor with this draft; saving updates it",
+    "editDraft": "Edit draft",
     "media": "Media",
     "summary": {
       "unsaved": "Not saved yet",

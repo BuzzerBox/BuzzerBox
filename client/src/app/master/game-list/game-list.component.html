@@ -192,9 +192,10 @@
                       </span>
                       @if (location.writable) {
                         <span matListItemMeta class="item-actions">
+                          <!-- a draft is edited itself: saving from it overwrites it, see IGameVersionInfo.isDraft -->
                           <button mat-stroked-button (click)="deriveVersion(game, version)"
-                                  [title]="'games.deriveHint' | transloco">
-                            <mat-icon>edit_note</mat-icon> {{'games.derive' | transloco}}
+                                  [title]="(version.isDraft ? 'games.editDraftHint' : 'games.deriveHint') | transloco">
+                            <mat-icon>edit_note</mat-icon> {{(version.isDraft ? 'games.editDraft' : 'games.derive') | transloco}}
                           </button>
                           <!-- a disabled button gets no mouse events, so the span shows why -->
                           <span [matTooltip]="getDeleteVersionHint(version)">
