@@ -548,6 +548,19 @@
       "skipped": "{{file}} is skipped: only images, videos and audio files with a valid name can be uploaded.",
       "exists": "There already is a file with this name.",
       "notUploaded": "{{file}} wasn't uploaded: {{reason}}",
+      "slideOrder": "Order of the images",
+      "sortByName": "Sort by name",
+      "dragSlide": "Drag to move the image",
+      "slideUp": "Move up",
+      "slideDown": "Move down",
+      "slideUpLabel": "Move {{name}} up",
+      "slideDownLabel": "Move {{name}} down",
+      "removeSlide": "Leave out of the slideshow",
+      "removeSlideLabel": "Leave {{name}} out of the slideshow",
+      "keepTwoSlides": "A slideshow keeps at least two images",
+      "hiddenSlides": "Not shown ({{count}})",
+      "addSlide": "Add to the slideshow again",
+      "addSlideLabel": "Add {{name}} to the slideshow again",
       "kind": {
         "slideshow": "Slideshow · {{count}} images"
       }
