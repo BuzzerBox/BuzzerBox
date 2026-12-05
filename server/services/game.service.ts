@@ -377,7 +377,8 @@ export class GameService {
             .slice(0, GameService.MAX_PREVIEW_TEAMS)
             .map(team => ({
                 name: team.name.trim().slice(0, GameService.MAX_PREVIEW_NAME_LENGTH),
-                color: BuzzerHelper.normalizeColor(team.color)
+                color: BuzzerHelper.normalizeColor(team.color),
+                ...(team.editing === true ? {editing: true} : {})
             }));
         this.setPreviewTeams(teams);
     }

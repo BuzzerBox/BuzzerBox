@@ -46,4 +46,14 @@ describe('ConnectComponent', () => {
     fixture.detectChanges();
     expect(names()).toEqual([]);
   });
+
+  it('highlights the team that is being edited', () => {
+    const editing = () => [...fixture.nativeElement.querySelectorAll('.team.editing')].map((li: HTMLElement) => li.textContent.trim());
+    teams.next([{name: 'Blau', color: '#1e88e5'}, {name: 'Quizzers', editing: true}]);
+    fixture.detectChanges();
+    expect(editing()).toEqual(['Quizzers']);
+    teams.next([{name: 'Blau', color: '#1e88e5'}, {name: 'Quizzers'}]);
+    fixture.detectChanges();
+    expect(editing()).toEqual([]);
+  });
 });

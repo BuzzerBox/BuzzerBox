@@ -8,6 +8,8 @@ export interface IPreviewTeam {
     name: string;
     /** "#rrggbb", the color the team will have on the screens */
     color?: string;
+    /** whether the master is editing this team's name right now, which the screens highlight */
+    editing?: boolean;
 }
 
 /**

@@ -87,6 +87,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   private readonly previewChanged = new Subject<void>();
   private previewSubscription: Subscription;
   private formSubscription: Subscription;
+  // the team whose name field has the focus, which the screens highlight
+  private editingControlName: string | null = null;
 
   constructor(private game: GameService, private storage: StorageService, private router: Router, private dialog: MatDialog) {
     game.useAsMaster();
@@ -137,9 +139,24 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   private sendPreview(): void {
     const teams: IPreviewTeam[] = this.rows
       .filter(row => this.isActive(row))
-      .map(row => ({name: (this.teamsFormGroup.get(row.controlName).value ?? '').toString().trim(), color: this.getColor(row)}))
+      .map(row => ({
+        name: (this.teamsFormGroup.get(row.controlName).value ?? '').toString().trim(),
+        color: this.getColor(row),
+        ...(row.controlName === this.editingControlName ? {editing: true} : {})
+      }))
       .filter(team => team.name !== '');
     this.game.previewTeams(teams);
+  }
+
+  /**
+   * The team whose name is being edited (its field has the focus), or null; the screens highlight it
+   */
+  public setEditingRow(row: {controlName: string} | null): void {
+    const controlName = row?.controlName ?? null;
+    if (controlName !== this.editingControlName) {
+      this.editingControlName = controlName;
+      this.previewChanged.next();
+    }
   }
 
   private watchTeamsForm(): void {

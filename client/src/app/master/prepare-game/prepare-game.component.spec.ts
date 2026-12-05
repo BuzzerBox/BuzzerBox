@@ -73,6 +73,26 @@ describe('PrepareGameComponent', () => {
     expect(previewed.at(-1)).toEqual([]);
   }));
 
+  it('marks the team whose name is being edited', fakeAsync(() => {
+    buzzers = [box('b0'), box('b1')];
+    create();
+    tick(1000);
+    expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
+    component.setEditingRow(component.rows[1]);
+    tick(1000);
+    expect(previewed.at(-1).map(team => !!team.editing)).toEqual([false, true]);
+    // moving from one field to the next sends once
+    const count = previewed.length;
+    component.setEditingRow(null);
+    component.setEditingRow(component.rows[0]);
+    tick(1000);
+    expect(previewed.length).toBe(count + 1);
+    expect(previewed.at(-1).map(team => !!team.editing)).toEqual([true, false]);
+    component.setEditingRow(null);
+    tick(1000);
+    expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
+  }));
+
   it('offers no choice without wireless buzzers and shows those of the box', () => {
     buzzers = [box('b0'), box('b1'), box('b2')];
     create();

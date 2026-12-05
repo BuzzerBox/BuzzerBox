@@ -46,7 +46,7 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
    mit „Ein anderes Team hat schon diesen Namen“ markiert, und das Spiel lässt sich nicht starten. Ein Funkbuzzer, der
    ausgeschaltet ist oder schläft, ist als nicht verbunden markiert, einer mit fast leerem Akku mit einem Batteriesymbol.
    Die Anzeige zeigt die Teams, sobald du sie eintippst, in ihren Farben, so können die Spieler ihre Namen prüfen, bevor
-   das Spiel beginnt.
+   das Spiel beginnt. Das Team, dessen Namen du gerade bearbeitest, ist hervorgehoben.
 3. **Aussehen der Anzeige**:
    - **Studio**: dunkel wie im Fernsehstudio, mit Teamfarben, Effekten und einem Siegertreppchen am Ende.
    - **Tageslicht**: genauso, aber hell, für helle Räume und Beamer.

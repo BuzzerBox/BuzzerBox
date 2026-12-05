@@ -16,7 +16,7 @@
       <!-- the teams as the master enters them; each one pops in when it is added -->
       <ul class="teams" [attr.aria-label]="'teams.title' | transloco">
         @for (team of teams; track $index) {
-          <li class="team" [style.--team-color]="team.color" [style.--team-on-color]="getTextColor(team.color)">{{team.name}}</li>
+          <li class="team" [class.editing]="team.editing" [style.--team-color]="team.color" [style.--team-on-color]="getTextColor(team.color)">{{team.name}}</li>
         }
       </ul>
     } @else if (isWebsocketConnected && join) {
@@ -41,7 +41,7 @@
     @if (isWebsocketConnected && teams.length > 0) {
       <ul class="teams" [attr.aria-label]="'teams.title' | transloco">
         @for (team of teams; track $index) {
-          <li class="team">{{team.name}}</li>
+          <li class="team" [class.editing]="team.editing">{{team.name}}</li>
         }
       </ul>
     }
