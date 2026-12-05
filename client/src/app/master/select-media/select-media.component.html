@@ -8,6 +8,62 @@
     <button mat-stroked-button type="button" (click)="browsing = true">{{'common.change' | transloco}}</button>
     <button mat-button type="button" (click)="changeSelection(undefined)">{{'common.remove' | transloco}}</button>
   </div>
+  @if (activeNode.type === 'directory') {
+    <!-- the order of the slideshow's images, by drag & drop or with the arrows, and which of the folder's images it shows -->
+    <div class="slides">
+      <div class="slides-header">
+        <span class="hint">{{'media.select.slideOrder' | transloco}}</span>
+        @if (isCustomSlideOrder()) {
+          <button mat-button type="button" (click)="sortSlidesByName()">
+            <mat-icon>sort_by_alpha</mat-icon> {{'media.select.sortByName' | transloco}}
+          </button>
+        }
+      </div>
+      <ol class="slide-list" cdkDropList (cdkDropListDropped)="dropSlide($event)" [attr.aria-label]="'media.select.slideOrder' | transloco">
+        @for (slide of getOrderedSlides(); track slide; let index = $index, first = $first, last = $last) {
+          <li class="slide" cdkDrag cdkDragLockAxis="y">
+            <mat-icon class="drag-handle" cdkDragHandle [title]="'media.select.dragSlide' | transloco">drag_indicator</mat-icon>
+            <span class="slide-number">{{index + 1}}</span>
+            <img class="slide-thumbnail" [src]="getSlideUrl(slide)" alt="" loading="lazy">
+            <span class="slide-name">{{getSlideName(slide)}}</span>
+            <button mat-icon-button type="button" [disabled]="first" (click)="moveSlide(index, index - 1)"
+                    [title]="'media.select.slideUp' | transloco" [attr.aria-label]="'media.select.slideUpLabel' | transloco: {name: getSlideName(slide)}">
+              <mat-icon>arrow_upward</mat-icon>
+            </button>
+            <button mat-icon-button type="button" [disabled]="last" (click)="moveSlide(index, index + 1)"
+                    [title]="'media.select.slideDown' | transloco" [attr.aria-label]="'media.select.slideDownLabel' | transloco: {name: getSlideName(slide)}">
+              <mat-icon>arrow_downward</mat-icon>
+            </button>
+            <button mat-icon-button type="button" [disabled]="!canRemoveSlide()" (click)="removeSlide(index)"
+                    [title]="(canRemoveSlide() ? 'media.select.removeSlide' : 'media.select.keepTwoSlides') | transloco"
+                    [attr.aria-label]="'media.select.removeSlideLabel' | transloco: {name: getSlideName(slide)}">
+              <mat-icon>remove_circle_outline</mat-icon>
+            </button>
+          </li>
+        }
+      </ol>
+      @if (getHiddenSlides(); as hidden) {
+        @if (hidden.length) {
+          <!-- the folder's images the slideshow leaves out, to add them again -->
+          <div class="slides-header">
+            <span class="hint">{{'media.select.hiddenSlides' | transloco: {count: hidden.length} }}</span>
+          </div>
+          <ul class="slide-list hidden-slides" [attr.aria-label]="'media.select.hiddenSlides' | transloco: {count: hidden.length}">
+            @for (slide of hidden; track slide) {
+              <li class="slide">
+                <img class="slide-thumbnail" [src]="getSlideUrl(slide)" alt="" loading="lazy">
+                <span class="slide-name">{{getSlideName(slide)}}</span>
+                <button mat-icon-button type="button" (click)="addSlide(slide)"
+                        [title]="'media.select.addSlide' | transloco" [attr.aria-label]="'media.select.addSlideLabel' | transloco: {name: getSlideName(slide)}">
+                  <mat-icon>add_circle_outline</mat-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  }
 } @else if (activeNode === undefined && missingLocation && !browsing) {
   <div class="selection missing">
     <mat-icon class="selection-icon">error_outline</mat-icon>

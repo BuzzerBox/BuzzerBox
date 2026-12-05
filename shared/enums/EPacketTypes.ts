@@ -92,4 +92,9 @@ export enum EPacketTypes {
      * which follow it, see ISetActiveExtensionPacket
      */
     SET_ACTIVE_EXTENSION,
+    /**
+     * Sent from the master while it enters the teams before a game, and from the server to the screens, which show
+     * them while they wait for the game, see IPreviewTeamsPacket
+     */
+    PREVIEW_TEAMS,
 }

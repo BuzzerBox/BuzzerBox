@@ -13,6 +13,11 @@
 }
 
 /* a version (or a state of it) whose media are missing */
+.badge.draft {
+  background: #fff3e0;
+  color: #e65100;
+}
+
 .badge.broken {
   display: inline-flex;
   align-items: center;

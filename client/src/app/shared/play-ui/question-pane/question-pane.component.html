@@ -96,6 +96,10 @@
         </div>
       }
       <div class="top">
+        @if (getFoundAnswersText(); as foundAnswers) {
+          <!-- a question with several correct answers goes on until all are found -->
+          <div class="found-answers" role="status">{{foundAnswers}}</div>
+        }
         <!-- questions without answer options (unchecked in setup) may still hold placeholder answers from old games -->
         @if (question.show && isMaster) {
           <div class="control-box content" role="group" [attr.aria-label]="'common.answers' | transloco">

@@ -24,7 +24,16 @@ export interface IDialogGradeAnswerData {
   answersHiddenOnScreens: boolean;
   // what a double and a wrong answer are worth in this game
   scoring: IScoring;
+  // the question has several correct answer options, see GameStateHelper.isMultiAnswerQuestion
+  isMultiAnswer?: boolean;
+  // how many of its correct answers aren't revealed yet
+  correctAnswersLeft?: number;
 }
+
+/**
+ * What the hint below the answer options is about, see DialogGradeAnswerComponent.getHintState()
+ */
+export type TGradeHintState = 'none' | 'correct' | 'wrong';
 
 /**
  * The dialog's result for releasing the buzzers without grading the answer, e.g. when a team buzzed by mistake
@@ -73,6 +82,47 @@ export class DialogGradeAnswerComponent {
         this.dialogRef.close(RELEASE_WITHOUT_GRADE);
       }
     });
+  }
+
+  /**
+   * What the hint below the answer options is about: no answer picked, a correct or a wrong one
+   */
+  public getHintState(): TGradeHintState {
+    return this.selectedAnswer == null ? 'none' : this.selectedAnswer.isCorrect ? 'correct' : 'wrong';
+  }
+
+  /**
+   * The hints this dialog can show, given the answers that can still be picked; they all take the same place
+   */
+  public getHintStates(): TGradeHintState[] {
+    const pickable = this.data.answers.filter(option => !option.isRevealed).map(option => option.answer);
+    return [
+      'none',
+      ...(pickable.some(answer => answer.isCorrect) ? ['correct' as const] : []),
+      ...(pickable.some(answer => !answer.isCorrect) ? ['wrong' as const] : [])
+    ];
+  }
+
+  public getHintKey(state: TGradeHintState): string {
+    const hidden = this.data.answersHiddenOnScreens;
+    if (state === 'correct') {
+      return hidden ? 'play.grade.hint.hiddenGreen' : 'play.grade.hint.green';
+    }
+    if (state === 'wrong') {
+      return hidden ? 'play.grade.hint.hiddenRed' : 'play.grade.hint.red';
+    }
+    return this.data.isMultiAnswer ? 'play.grade.hint.noneMulti' : hidden ? 'play.grade.hint.hidden' : 'play.grade.hint.none';
+  }
+
+  /**
+   * For a question with several correct answers, after the picked correct one: the others are still to be found
+   */
+  public getGoesOnHint(state: TGradeHintState = this.getHintState()): string | null {
+    const left = (this.data.correctAnswersLeft ?? 0) - 1;
+    if (!this.data.isMultiAnswer || state !== 'correct' || left < 1) {
+      return null;
+    }
+    return tn('play.grade.hint.goesOn', left);
   }
 
   public formatPoints(points: number): string {

@@ -29,7 +29,8 @@ Es kann immer nur ein Gerät die Spielleitung sein; der Fernseher ist schon die 
 1. Wähle auf der Startseite **Neues Spiel** und dann ein Spiel. Noch kein Spiel da? Wähle **Spiele verwalten**, um eins
    zu erstellen oder hochzuladen, siehe [Spiele erstellen](creating-games.md).
 2. Wähle die **Buzzer** (die analogen Buzzer der Box oder die Funkbuzzer), hake für jedes Team einen Buzzer an und gib
-   den Namen des Teams ein. Es müssen mindestens zwei Teams spielen.
+   den Namen des Teams ein. Es müssen mindestens zwei Teams spielen. Die Anzeige zeigt die Teams, während du sie
+   eintippst.
 3. Wähle das **Aussehen der Anzeige** und tippe auf **Spiel starten**.
 4. Die Anzeige zeigt eine Begrüßung. Tippe noch einmal auf **Spiel starten**, um die erste Frage zu zeigen und die
    Buzzer freizugeben.

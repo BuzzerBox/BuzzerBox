@@ -23,6 +23,11 @@ export interface IGameState {
     loggedAnswers: IAnswer[];
     // the answers of the current question that were revealed; missing in savegames from before it was tracked
     activatedAnswers?: IAnswer[];
+    /**
+     * The marked team whose answer was graded correct (or double): it keeps its points and the buzzers stay locked, so
+     * there is nothing left to grade. Gone once the team is no longer marked. Missing in states from before it existed.
+     */
+    gradedTeamId?: string;
     setBuzzerLock: boolean;
     mediaQuestionState: IMediaQuestionState;
     mediaVolume: IMediaVolume;

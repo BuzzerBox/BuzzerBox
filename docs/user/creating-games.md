@@ -10,13 +10,16 @@ At the top of *Manage games*, choose the **storage location**: the **BuzzerBox**
 it. A game keeps everything in one folder there: its questions, its savegames and its media. That is how a whole game
 can be moved or copied in one go.
 
-A game has **versions**. Saving it in the editor makes a new version, and a savegame always keeps playing the version
-it was started with. So you can change a game while a savegame of it is half played, and the savegame isn't affected.
+A game has **versions**. The latest version is a **draft** (*draft*) until a game is started with it: saving it in the
+editor again updates the draft. Once a game was started with it, it never changes, and saving makes a new version (a
+draft again). A savegame always keeps playing the version it was started with. So you can change a game while a savegame
+of it is half played, and the savegame isn't affected.
 
 ## The editor
 
 **Create a new game** (*Neues Spiel erstellen*) opens the editor. To change a game, open it in *Manage games* and choose
-**New version from it** (*Neue Version daraus*) on a version (or **Create questions**, if it has none yet).
+**New version from it** (*Neue Version daraus*) on a version, or **Edit draft** (*Entwurf bearbeiten*) on a draft (or
+**Create questions**, if it has none yet).
 
 The editor has three steps:
 
@@ -40,7 +43,7 @@ Each question has:
 |---|---|
 | **Question text** | What the screen shows. |
 | **Points** | What a correct answer is worth, a whole number from 1. |
-| **Show answer options** | With options, you fill in all four answers and tick the correct ones (at least one); the screen shows them, marked A to D in the Studio and Daylight looks. Without, the teams answer freely and you grade what they say. |
+| **Show answer options** | With options, a question has two to four answers: fill them in and tick the correct ones (at least one). A new question starts with four; **Add answer** (*Antwort hinzufügen*) and the × next to an answer change how many there are. The screen shows them, marked A, B, C, D in the Studio and Daylight looks. Without, the teams answer freely and you grade what they say. |
 | **Media** | An image, video or audio file, or a folder of images as a slideshow, see below. |
 | **Sequence** | Whether the question and its answers are shown at the start, hidden, or only after the media. By default the game's setting; *Adjust for this question* gives the question its own. |
 | **Notes for the game master** | Only you see them on the play page, like presenter notes: the source, a hint, the full answer. |
@@ -58,8 +61,9 @@ file with the same name gets a number, like `clip (2).mp4`. The other game stays
 
 ### 3. Save
 
-**Save game** (*Spiel speichern*) saves a new version. If nothing changed, the game stays at its version. **Play
-version …** then starts it right away.
+**Save game** (*Spiel speichern*) updates the draft you are editing, or saves a new version if a game was already
+started with the version (the editor says which, below the game's name). If nothing changed, the game stays at its
+version. **Play version …** then starts it right away; from then on it is no draft.
 
 ## Media
 
@@ -74,11 +78,15 @@ games*:
   box. That is much faster for large files: put them on a stick on your computer, plug it into the box, and copy them
   into the game.
 - **New folder** keeps the media of a game tidy. A folder of images can be shown as a **slideshow**: choose the folder
-  instead of a file, and its images (at least two) are shown one after the other, in the order of their names: number
-  them like `01.jpg`, `02.jpg`, or `1.jpg` … `10.jpg`, which also sorts right.
+  instead of a file, and its images (at least two) are shown one after the other. They start in the order of their
+  names (number them like `01.jpg`, `02.jpg`, or `1.jpg` … `10.jpg`, which also sorts right). Below the chosen folder,
+  **Order of the images** (*Reihenfolge der Bilder*) lists them: drag an image to another place, or move it with its
+  arrows. **Sort by name** (*Nach Namen sortieren*) puts them back in the order of their names. To leave an image out,
+  press its minus button: it moves to **Not shown** (*Nicht gezeigt*), where its plus button adds it again at the end. The
+  file stays in the folder, and a slideshow keeps at least two images.
 
 Uploading a file that the folder already has asks whether to replace it; every question that shows it shows the new one
-then. A file that a version of the game shows can't be renamed, moved or deleted, since versions never change.
+then. A file that a version of the game shows can't be renamed, moved or deleted, since the version relies on it.
 
 ### Which files work
 
@@ -111,8 +119,9 @@ BuzzerBox before the game**, on the TV it will be shown on.
 Open a game in *Manage games* to see:
 
 
-- **Versions**, the newest first. *New version from it* opens the editor with its questions; a version without
-  savegames can be deleted. A version whose media are missing is marked.
+- **Versions**, the newest first. The latest is marked *draft* as long as no game was started with it. *New version from
+  it* opens the editor with its questions, *Edit draft* the draft itself; a version without savegames can be deleted. A
+  version whose media are missing is marked.
 - **Savegames**: each time the game was played, with how far it got. They can be renamed or deleted.
 - **Media**: the game's media folder.
 - **Manage** (*Verwalten*): rename the game, **move or copy** it with everything in it to another storage location (from

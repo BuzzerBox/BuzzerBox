@@ -20,7 +20,7 @@ URLs don't allow them (`StorageApiHelper.isValidName`).
 
 | Part | What it is |
 |---|---|
-| `versions/<n>.json` | One version of the questions (`IGameDefinition`). Saving in the editor adds a new version if anything changed, and **a version is never changed afterwards**. A version that a state plays can't be deleted. |
+| `versions/<n>.json` | One version of the questions (`IGameDefinition`). The latest version is a **draft** until a game is started with it: saving in the editor from it overwrites it (`baseVersion` in the save request). `AutosaveService.begin` then sets `playedAt`, and from then on **the version is never changed**; saving adds a new version if anything changed. A version from before drafts counts as played if a state plays it. A version that a state plays can't be deleted. |
 | `versions/numbering.json` | `{"highestVersion": n}`: the highest number ever given, so a deleted version's number isn't given again to other questions. |
 | `states/<state>.json` | One time the game is played (`IGameInstanceState`): teams, points and progress, pinned to the version it was started with. The server writes it while the game runs (see autosave in the [architecture](architecture.md#games-and-storage)). |
 | `media/` | The game's images, videos and audio. Questions refer to them by paths **relative to this folder**, with `/` between folders, so the whole folder can be copied between the box and a stick. Media that a version shows can't be deleted, renamed or moved. |
@@ -59,12 +59,13 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 |---|---|
 | `version` | Its number, set by the server when it stores it. |
 | `savedAt` | ISO date, from the server's `ClockService` (the master's clock, since the box has none). |
-| `questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. |
+| `playedAt` | Optional ISO date: when a game was first started with the version. Without it, the latest version is a draft that saving from it in the editor overwrites. |
+| `questions[].text`, `answers[]` | The question and its answers; any number of answers may be correct. The editor writes 2 to 4 answers (older games always have 4); a game with more is cut to 4 when it is edited. |
 | `questions[].points` | What a correct answer is worth. Missing means 1. |
 | `questions[].notes` | Notes for the host, like presenter notes. They are never sent to the screens. |
 | `questions[].show` | Kept for old files; the client sets it. |
 | `questions[].mediaDetails.fileSrc` | The medium, relative to `media/`. For a slideshow, the folder its images come from. |
-| `questions[].mediaDetails.slides` | Only for a slideshow: its images, in order. |
+| `questions[].mediaDetails.slides` | Only for a slideshow: its images, in the order they are shown. The editor starts with all of the folder's images sorted by name; there, the order can be changed and images can be left out (at least two stay). |
 | `questions[].initialConfig` | How this question starts (`IMediaQuestionState`, see below), overriding `mediaDefaults`. |
 | `mediaDefaults` | How media questions start, by media kind: `image`, `playable` (video and audio) or `slideshow`. |
 | `scoring.doubleAnswer` | `none` (no "double" grade), `plusOne` (points + 1) or `double` (twice the points). |
@@ -118,7 +119,7 @@ missing setting means the scoring from before it could be chosen: `double` and `
 - `teams[].color` is the case color of the team's wireless buzzer, if it has one.
 - `gameState` is `IGameState` (`shared/interfaces/IGameState.ts`), the same object the server sends to screens. Fields
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old
-  scoring, `welcome` no welcome screen.
+  scoring, `welcome` no welcome screen, `gradedTeamId` that the marked team's answer isn't graded yet.
 
 ## Files on a device
 

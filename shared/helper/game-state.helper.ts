@@ -1,4 +1,5 @@
-import {IAnswer, IAnswerSetStatePacket, IGameState, IMarkTeamPacket, IQuestion, ISetupPacket} from "../interfaces";
+import {IAnswer, IAnswerSetStatePacket, IGameState, IGradeAnswerPacket, IMarkTeamPacket, IQuestion, ISetupPacket} from "../interfaces";
+import {EGradeResults} from "../enums/EGradeResults";
 import {EAnswerStates} from "../enums/EAnswerStates";
 import {ScoringHelper} from "./scoring.helper";
 
@@ -37,7 +38,11 @@ export class GameStateHelper {
         }
     }
 
+    /**
+     * Marking or unmarking a team ends the graded answer, see IGameState.gradedTeamId
+     */
     public static applyMarkTeam(gameState: IGameState, packet: IMarkTeamPacket): void {
+        delete gameState.gradedTeamId;
         const marked = (gameState.markedTeamIds ?? []).filter(id => id !== packet.teamId);
         if (packet.unmarkAll) {
             gameState.markedTeamIds = [];
@@ -58,12 +63,51 @@ export class GameStateHelper {
     }
 
     /**
+     * A correct or double answer of a marked team is graded; a wrong one unmarks the team anyway
+     */
+    public static applyGrade(gameState: IGameState, packet: IGradeAnswerPacket): void {
+        if (packet.result !== EGradeResults.WRONG && (gameState.markedTeamIds ?? []).includes(packet.teamId)) {
+            gameState.gradedTeamId = packet.teamId;
+        } else {
+            delete gameState.gradedTeamId;
+        }
+    }
+
+    public static isAnswerGraded(gameState: IGameState | null | undefined, teamId: string): boolean {
+        return gameState?.gradedTeamId != null && gameState.gradedTeamId === teamId;
+    }
+
+    /**
      * Forgets the progress within the question, e.g. when switching to another one
      */
     public static resetQuestionProgress(gameState: IGameState): void {
         gameState.markedTeamIds = [];
         gameState.loggedAnswers = [];
         gameState.activatedAnswers = [];
+        delete gameState.gradedTeamId;
+    }
+
+    /**
+     * The correct answer options of a question that shows them; one without answer options has none
+     */
+    public static getCorrectAnswers(question: IQuestion | null | undefined): IAnswer[] {
+        return question?.show ? (question.answers ?? []).filter(a => a.isCorrect) : [];
+    }
+
+    /**
+     * A question with several correct answer options goes on after a correct answer whose option the master picked,
+     * until all of them are found
+     */
+    public static isMultiAnswerQuestion(question: IQuestion | null | undefined): boolean {
+        return this.getCorrectAnswers(question).length > 1;
+    }
+
+    /**
+     * How many of the question's correct answers were revealed
+     */
+    public static countFoundCorrectAnswers(gameState: IGameState, question: IQuestion | null | undefined): number {
+        return this.getCorrectAnswers(question)
+            .filter(c => (gameState?.activatedAnswers ?? []).some(a => this.isSameAnswer(a, c))).length;
     }
 
     public static areAllCorrectAnswersActivated(gameState: IGameState, question: IQuestion): boolean {

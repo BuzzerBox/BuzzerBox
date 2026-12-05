@@ -43,7 +43,9 @@ After choosing a game, you prepare it:
    wireless buzzer with a case color is named after it, like "Blue". At least two teams have to play, and each needs a
    name of its own: while two have the same one, both are marked with "Another team already has this name" (*Ein
    anderes Team hat schon diesen Namen*) and the game can't start. A wireless buzzer that is switched off or asleep is
-   marked as not connected, and one with an almost empty battery with a battery icon.
+   marked as not connected, and one with an almost empty battery with a battery icon. The screen shows the teams as
+   soon as you type them, in their colors, so the players can check their names before the game starts. In the show
+   themes, the team whose name you are editing is highlighted.
 3. **Look of the screen** (*Aussehen der Anzeige*):
    - **Studio**: dark like a TV studio, with team colors, effects and a podium at the end.
    - **Daylight** (*Tageslicht*): the same, but light, for bright rooms and projectors.
@@ -85,12 +87,23 @@ middle for the buzzers.
 
 ![Grading the answer: the team's answer is chosen, and "Correct" awards the point](images/grade-dialog.png)
 
+**Questions with several correct answers** (more than one answer option ticked as correct) go on after a correct
+answer, until all correct answers are found:
+
+- Tap the answer the team gave, then **Correct**: the team gets its points, only that answer lights up, and the
+  buzzers are released for all teams, also for the team that just answered. The screen says *There are more correct answers
+  to find*, without how many; you see how many have been found, for example *2 of 4 answers found*. Once the last one is found, the buzzers stay locked as after any correct answer.
+- **Correct** without tapping an answer: the team gets its points and the screen shows that the answer was correct,
+  but none of the answers lights up. The buzzers stay locked and the question ends.
+
 After **Correct**, the screen shows the correct answer and the new score:
 
 ![The screen after a correct answer](images/screen-correct.jpg)
 
-The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) at any time, without grading. On a box
-with wired buzzers, its release button does the same.
+The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) at any time, without grading. Before
+the answer is graded, it asks first, since the team's answer would go without points. After **Correct** it says that
+the team's answer counted, and releases without asking: the team keeps its points, and all teams may buzz again. On a
+box with wired buzzers, its release button does the same.
 
 **Points by hand.** Each team has buttons to add or deduct a point, and to award the points of the current question,
 for example for a question answered without buzzers.

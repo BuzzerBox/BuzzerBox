@@ -73,6 +73,10 @@
         <span [innerHTML]="(loadedVersion !== null ? 'setup.editingVersion' : 'setup.editing') | transloco: {game: ref.gameName, location: getLocationText(ref.location), version: loadedVersion}"></span>
         @if (loadedVersion !== null && loadedVersion !== latestVersion) {
           {{'setup.notLatest' | transloco: {version: latestVersion} }}
+        } @else if (loadedVersion !== null && loadedIsDraft) {
+          {{'setup.draft' | transloco: {version: loadedVersion} }}
+        } @else if (loadedVersion !== null) {
+          {{'setup.played' | transloco: {version: loadedVersion} }}
         }
       </p>
       <ng-container *ngTemplateOutlet="gameSettingsSection"></ng-container>
@@ -143,16 +147,28 @@
                 </div>
                 @if (getQuestionFormGroup(questionFormGroupName).get('answersVisible').value) {
                   <div class="answers" formGroupName="answers">
-                    @for (answerIndex of answerIndexes; track answerIndex) {
+                    @for (answerIndex of getAnswerIndexes(questionFormGroupName); track answerIndex) {
                       <mat-form-field [formGroupName]="ANSWER_FORM_GROUP_BASE_NAME + answerIndex"
                                       [class.correct-answer]="isCorrectAnswer(questionFormGroupName, answerIndex)">
                         <mat-label>{{'setup.question.answer' | transloco: {number: answerIndex + 1} }}</mat-label>
                         <input matInput formControlName="text">
                         <mat-checkbox matSuffix formControlName="isCorrect" class="correct-checkbox" [title]="'setup.question.correctAnswer' | transloco"
                                       [attr.aria-label]="'setup.question.answerIsCorrect' | transloco: {number: answerIndex + 1}"></mat-checkbox>
+                        @if (canRemoveAnswer(questionFormGroupName)) {
+                          <button mat-icon-button matSuffix type="button" class="remove-answer" (click)="removeAnswer(questionFormGroupName, answerIndex)"
+                                  [title]="'setup.question.removeAnswer' | transloco"
+                                  [attr.aria-label]="'setup.question.removeAnswerLabel' | transloco: {number: answerIndex + 1}">
+                            <mat-icon>close</mat-icon>
+                          </button>
+                        }
                       </mat-form-field>
                     }
                   </div>
+                  @if (canAddAnswer(questionFormGroupName)) {
+                    <button mat-button type="button" class="add-answer" (click)="addAnswer(questionFormGroupName)">
+                      <mat-icon>add</mat-icon> {{'setup.question.addAnswer' | transloco}}
+                    </button>
+                  }
                   @if (getAnswerFromGroup(questionFormGroupName).hasError('error')) {
                     <p class="hint">{{'setup.question.needsCorrect' | transloco}}</p>
                   }
@@ -163,7 +179,7 @@
 
               <section class="question-section">
                 <h4 class="section-title">{{'setup.question.media' | transloco}}</h4>
-                <app-select-media [game]="ref" [fileLocation]="getQuestionFormGroup(questionFormGroupName).get('mediaSrc').value.toString()" (locationChange)="changeMediaSelection({selection: $event, question: i}); onQuestionsChanged()"></app-select-media>
+                <app-select-media [game]="ref" [fileLocation]="getQuestionFormGroup(questionFormGroupName).get('mediaSrc').value.toString()" [slides]="getQuestionFormGroup(questionFormGroupName).get('slides').value" (locationChange)="changeMediaSelection({selection: $event, question: i}); onQuestionsChanged()"></app-select-media>
                 @if (getMediaKind(questionFormGroupName); as kind) {
                   <div class="media-config">
                     @if (questionInitialConfig[i]) {
