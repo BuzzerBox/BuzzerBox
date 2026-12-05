@@ -568,6 +568,7 @@ export class GameService {
             this.setKeypressLocked(false);
             this.releaseHardwareBuzzerLock(true);
         }
+        GameStateHelper.applyGrade(this.currentGameState, packet);
         // the screens and the master flash the answers for a wrong one
         this.sendToMaster<IGradeAnswerPacket>(packet);
         this.sendToAllScreens<IGradeAnswerPacket>(packet);
