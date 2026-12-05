@@ -45,6 +45,9 @@
                           @if (version.version === game.latestVersion) {
                             <span class="badge">aktuell</span>
                           }
+                          @if (version.isDraft) {
+                            <span class="badge draft" matTooltip="Noch nicht gespielt: Speichern im Editor aktualisiert sie. Sobald ein Spiel mit ihr begonnen wird, ändert sie sich nicht mehr.">Entwurf</span>
+                          }
                           @if (isBroken(version)) {
                             <span class="badge broken">Medien fehlen</span>
                           }
@@ -178,6 +181,9 @@
                         @if (version.version === game.latestVersion) {
                           <span class="badge">aktuell</span>
                         }
+                        @if (version.isDraft) {
+                          <span class="badge draft" matTooltip="Noch nicht gespielt: Speichern im Editor aktualisiert sie. Sobald ein Spiel mit ihr begonnen wird, ändert sie sich nicht mehr.">Entwurf</span>
+                        }
                         @if (isBroken(version)) {
                           <span class="badge broken" [matTooltip]="getBrokenHint(version)"><mat-icon inline>broken_image</mat-icon> Medien fehlen</span>
                         }
@@ -188,9 +194,10 @@
                       </span>
                       @if (location.writable) {
                         <span matListItemMeta class="item-actions">
+                          <!-- a draft is edited itself: saving from it overwrites it, see IGameVersionInfo.isDraft -->
                           <button mat-stroked-button (click)="deriveVersion(game, version)"
-                                  title="Öffnet den Editor mit den Fragen dieser Version; beim Speichern entsteht eine neue Version">
-                            <mat-icon>edit_note</mat-icon> Neue Version daraus
+                                  [title]="version.isDraft ? 'Öffnet den Editor mit diesem Entwurf; beim Speichern wird er aktualisiert' : 'Öffnet den Editor mit den Fragen dieser Version; beim Speichern entsteht eine neue Version'">
+                            <mat-icon>edit_note</mat-icon> {{version.isDraft ? 'Entwurf bearbeiten' : 'Neue Version daraus'}}
                           </button>
                           <!-- a disabled button gets no mouse events, so the span shows why -->
                           <span [matTooltip]="getDeleteVersionHint(version)">

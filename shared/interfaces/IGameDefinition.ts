@@ -7,8 +7,9 @@ import {IGameState, IMediaQuestionDefaults, IQuestion, IScoring, ITeam} from '..
 export const CURRENT_GAME_FORMAT_VERSION = 4;
 
 /**
- * One version of a game: its questions. Versions are never changed, saving a game in the editor adds a new one, so a
- * state always plays the questions it was started with.
+ * One version of a game: its questions. The latest version is a draft until a game is started with it (playedAt):
+ * saving it in the editor again overwrites it. After that it never changes, and saving adds a new version, so a state
+ * always plays the questions it was started with.
  */
 export interface IGameDefinition {
     formatVersion: number;
@@ -21,6 +22,11 @@ export interface IGameDefinition {
      * When it was saved, as an ISO date
      */
     savedAt: string;
+    /**
+     * When a game was first started with it, as an ISO date; from then on it is no draft and never changes. Missing in
+     * versions that were never played, and in those from before drafts, which count as played if a state plays them.
+     */
+    playedAt?: string;
     /**
      * The media of the questions (mediaDetails.fileSrc and slides) are paths relative to the game's media folder, with
      * "/" between folders

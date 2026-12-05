@@ -35,6 +35,8 @@ export class SetupComponent implements OnInit {
   public loadedVersion: number = null;
   // to tell when an older version is the base
   public latestVersion: number = null;
+  // whether the version being edited is a draft, which saving overwrites, see IGameDefinition.playedAt
+  public loadedIsDraft = false;
   public loading = false;
   public loadError: string = null;
   // for a new game
@@ -110,6 +112,7 @@ export class SetupComponent implements OnInit {
         const definition = await this.storage.getVersion(ref, baseVersion);
         this.loadedVersion = definition.version;
         this.latestVersion = info.latestVersion;
+        this.loadedIsDraft = !!info.versions.find(version => version.version === definition.version)?.isDraft;
         this.initMediaDefaults(definition.questions, definition.mediaDefaults);
         this.scoring = ScoringHelper.complete(definition.scoring);
         this.versionScoring = definition.scoring;
@@ -443,7 +446,7 @@ export class SetupComponent implements OnInit {
   }
 
   /**
-   * Saves the questions as a new version of the game, if they changed
+   * Saves the questions, if they changed: over the version being edited while it is a draft, else as a new version
    */
   public async saveGame(): Promise<void> {
     if (this.ref == null || this.saving) {
@@ -452,11 +455,15 @@ export class SetupComponent implements OnInit {
     this.saving = true;
     this.saveError = null;
     try {
-      const result = await this.storage.saveVersion(this.ref, this.buildSetupQuestionsObject(), this.mediaDefaults, this.getScoringToSave());
+      const result = await this.storage.saveVersion(this.ref, this.buildSetupQuestionsObject(), this.mediaDefaults, this.getScoringToSave(),
+        this.loadedVersion);
       this.savedVersion = result.version;
       this.loadedVersion = result.version;
-      this.snackBar.open(result.unchanged ? `Nichts geändert, es bleibt bei Version ${result.version}.` : `Version ${result.version} wurde gespeichert.`,
-        'OK', {duration: 4000});
+      this.latestVersion = result.version;
+      this.loadedIsDraft = result.isDraft;
+      const message = result.unchanged ? `Nichts geändert, es bleibt bei Version ${result.version}.`
+        : result.overwritten ? `Der Entwurf, Version ${result.version}, wurde gespeichert.` : `Version ${result.version} wurde gespeichert.`;
+      this.snackBar.open(message, 'OK', {duration: 4000});
     } catch (e) {
       this.saveError = StorageService.getErrorMessage(e);
     } finally {

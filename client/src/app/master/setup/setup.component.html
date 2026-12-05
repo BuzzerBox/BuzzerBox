@@ -73,6 +73,10 @@
         Du bearbeitest <b>{{ref.gameName}}</b> auf {{getLocationText(ref.location)}}{{loadedVersion !== null ? ', ausgehend von Version ' + loadedVersion : ''}}.
         @if (loadedVersion !== null && loadedVersion !== latestVersion) {
           Die neueste ist Version {{latestVersion}}; beim Speichern entsteht eine neue Version mit diesen Fragen.
+        } @else if (loadedVersion !== null && loadedIsDraft) {
+          Sie ist ein Entwurf: Speichern aktualisiert sie, bis ein Spiel mit ihr begonnen wird.
+        } @else if (loadedVersion !== null) {
+          Mit ihr wurde schon gespielt, daher entsteht beim Speichern eine neue Version.
         }
       </p>
       <ng-container *ngTemplateOutlet="gameSettingsSection"></ng-container>
@@ -220,8 +224,9 @@
 </mat-step>
 <mat-step>
   <ng-template matStepLabel>Speichern</ng-template>
-  <p>Das Spiel hat <b>{{getNumberOfQuestions()}} Frage(n)</b>. Beim Speichern entsteht eine neue Version; Spielstände
-    spielen weiter die Version, mit der sie begonnen wurden.</p>
+  <p>Das Spiel hat <b>{{getNumberOfQuestions()}} Frage(n)</b>. Speichern aktualisiert den Entwurf, bis ein Spiel
+    mit ihm begonnen wird; danach entsteht beim Speichern eine neue Version, und Spielstände spielen weiter die Version,
+    mit der sie begonnen wurden.</p>
   @if (saveError) {
     <p class="error"><mat-icon>error</mat-icon>{{saveError}}</p>
   }

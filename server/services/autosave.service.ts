@@ -68,6 +68,8 @@ export class AutosaveService {
         this.takeSnapshot = takeSnapshot;
         this.createdAt = ClockService.get().nowAsIsoString();
         StorageService.get().setActiveGame(this.ref);
+        // the version is no draft from now on, see IGameDefinition.playedAt
+        StorageService.get().markVersionPlayed(ref).catch(e => LoggerService.warn(`Could not mark version ${ref.gameVersion} of ${ref.gameName} as played`, e));
         const current = this.ref;
         this.ready = (async () => {
             if (isNewState) {
