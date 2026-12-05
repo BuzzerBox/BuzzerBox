@@ -43,7 +43,9 @@ After choosing a game, you prepare it:
    wireless buzzer with a case color is named after it, like "Blue". At least two teams have to play, and each needs a
    name of its own: while two have the same one, both are marked with "Another team already has this name" (*Ein
    anderes Team hat schon diesen Namen*) and the game can't start. A wireless buzzer that is switched off or asleep is
-   marked as not connected, and one with an almost empty battery with a battery icon.
+   marked as not connected, and one with an almost empty battery with a battery icon. The screen shows the teams as
+   soon as you type them, in their colors, so the players can check their names before the game starts. In the show
+   themes, the team whose name you are editing is highlighted.
 3. **Look of the screen** (*Aussehen der Anzeige*):
    - **Studio**: dark like a TV studio, with team colors, effects and a podium at the end.
    - **Daylight** (*Tageslicht*): the same, but light, for bright rooms and projectors.

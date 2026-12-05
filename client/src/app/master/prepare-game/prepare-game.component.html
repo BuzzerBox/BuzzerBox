@@ -54,7 +54,8 @@
           </mat-checkbox>
           <mat-form-field class="team-name">
             <mat-label>{{'common.teamName' | transloco}}</mat-label>
-            <input matInput [formControlName]="row.controlName" [errorStateMatcher]="nameErrorStateMatcher">
+            <input matInput [formControlName]="row.controlName" [errorStateMatcher]="nameErrorStateMatcher"
+                   (focus)="setEditingRow(row)" (blur)="setEditingRow(null)">
             @if (hasDuplicateName(row)) {
               <mat-error>{{'teams.duplicateName' | transloco}}</mat-error>
             }
