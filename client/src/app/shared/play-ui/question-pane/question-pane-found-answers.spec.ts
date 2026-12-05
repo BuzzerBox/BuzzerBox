@@ -22,17 +22,27 @@ describe('QuestionPaneComponent found answers', () => {
     component.isMaster = false;
   });
 
-  it('counts the found answers while some are left', () => {
+  it('says on the screens only that more answers are left to find, while some are', () => {
     const q = question([true, true, true, false]);
     open(q);
     expect(component.getFoundAnswersText()).toBeNull();
     component.activateAnswer(q.answers[0], false);
-    expect(component.getFoundAnswersText()).toBe('1 von 3 Antworten gefunden');
+    expect(component.getFoundAnswersText()).toBe('Es gibt noch weitere richtige Antworten');
     component.activateAnswer(q.answers[3], false);
     component.activateAnswer(q.answers[1], false);
-    expect(component.getFoundAnswersText()).toBe('2 von 3 Antworten gefunden');
+    expect(component.getFoundAnswersText()).toBe('Es gibt noch weitere richtige Antworten');
     component.activateAnswer(q.answers[2], false);
     expect(component.getFoundAnswersText()).toBeNull();
+  });
+
+  it('counts the found answers on the master', () => {
+    component.isMaster = true;
+    const q = question([true, true, true, false]);
+    open(q);
+    component.activateAnswer(q.answers[0], false);
+    expect(component.getFoundAnswersText()).toBe('1 von 3 Antworten gefunden');
+    component.activateAnswer(q.answers[1], false);
+    expect(component.getFoundAnswersText()).toBe('2 von 3 Antworten gefunden');
   });
 
   it('counts nothing for a question with one correct answer or without answer options', () => {

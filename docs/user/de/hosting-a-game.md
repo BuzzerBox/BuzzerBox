@@ -93,7 +93,8 @@ richtigen Antwort weiter, bis alle richtigen Antworten gefunden sind:
 
 - Tippe die Antwort an, die das Team gegeben hat, dann **Richtig**: Das Team bekommt seine Punkte, nur diese Antwort
   leuchtet auf, und die Buzzer werden für alle Teams freigegeben, auch für das Team, das gerade geantwortet hat. Die
-  Anzeige zeigt, wie viele schon gefunden sind, zum Beispiel *2 von 4 Antworten gefunden*. Ist die letzte gefunden,
+  Anzeige sagt *Es gibt noch weitere richtige Antworten*, ohne wie viele; du siehst, wie viele schon gefunden sind, zum
+  Beispiel *2 von 4 Antworten gefunden*. Ist die letzte gefunden,
   bleiben die Buzzer gesperrt wie nach jeder richtigen Antwort.
 - **Richtig**, ohne eine Antwort anzutippen: Das Team bekommt seine Punkte, und die Anzeige zeigt, dass die Antwort
   richtig war, aber keine der Antworten leuchtet auf. Die Buzzer bleiben gesperrt, und die Frage ist zu Ende.

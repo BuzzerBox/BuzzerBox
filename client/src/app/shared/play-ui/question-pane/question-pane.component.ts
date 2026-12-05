@@ -356,8 +356,9 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   /**
-   * While a question with several correct answers goes on, e.g. "2 von 4 Antworten gefunden", so the teams know that
-   * there is more to find; nothing before the first one is found and once all are
+   * While a question with several correct answers goes on: on the screens only that there is more to find, so the
+   * teams know it goes on without learning how many; on the master how many, e.g. "2 von 4 Antworten gefunden".
+   * Nothing before the first one is found and once all are.
    */
   public getFoundAnswersText(): string | null {
     const correct = GameStateHelper.getCorrectAnswers(this.question);
@@ -365,7 +366,10 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
       return null;
     }
     const found = correct.filter(answer => this.activatedAnswers.includes(answer)).length;
-    return found > 0 && found < correct.length ? tn('play.foundAnswers', correct.length, {found}) : null;
+    if (found === 0 || found === correct.length) {
+      return null;
+    }
+    return this.isMaster ? tn('play.foundAnswers', correct.length, {found}) : t('play.moreAnswersToFind');
   }
 
   public getAnswers(): IAnswer[] {

@@ -91,8 +91,8 @@ middle for the buzzers.
 answer, until all correct answers are found:
 
 - Tap the answer the team gave, then **Correct**: the team gets its points, only that answer lights up, and the
-  buzzers are released for all teams, also for the team that just answered. The screen shows how many have been found,
-  for example *2 of 4 answers found*. Once the last one is found, the buzzers stay locked as after any correct answer.
+  buzzers are released for all teams, also for the team that just answered. The screen says *There are more correct answers
+  to find*, without how many; you see how many have been found, for example *2 of 4 answers found*. Once the last one is found, the buzzers stay locked as after any correct answer.
 - **Correct** without tapping an answer: the team gets its points and the screen shows that the answer was correct,
   but none of the answers lights up. The buzzers stay locked and the question ends.
 

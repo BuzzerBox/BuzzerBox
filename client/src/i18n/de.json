@@ -1038,6 +1038,7 @@
       "no": "Nein, doch nicht",
       "yes": "Ja, ich will"
     },
+    "moreAnswersToFind": "Es gibt noch weitere richtige Antworten",
     "foundAnswers": {
       "one": "{{found}} von {{count}} Antwort gefunden",
       "other": "{{found}} von {{count}} Antworten gefunden"

@@ -1038,6 +1038,7 @@
       "no": "No, not yet",
       "yes": "Yes, end it"
     },
+    "moreAnswersToFind": "There are more correct answers to find",
     "foundAnswers": {
       "one": "{{found}} of {{count}} answer found",
       "other": "{{found}} of {{count}} answers found"

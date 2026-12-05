@@ -118,8 +118,8 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
    A question with several correct answer options (`GameStateHelper.isMultiAnswerQuestion`) goes on instead: a
    correct answer whose option the master picked reveals only that option, unmarks the team and releases the lock for
    all teams, until all correct answers are revealed; a correct answer without a picked option reveals none of them and
-   keeps the lock. Screens and master show "2 of 4 answers found" while some are left
-   (`QuestionPaneComponent.getFoundAnswersText`).
+   keeps the lock. While some are left, the screens say that there are more to find and the master shows how many
+   were found, e.g. "2 of 4 answers found" (`QuestionPaneComponent.getFoundAnswersText`).
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
 
