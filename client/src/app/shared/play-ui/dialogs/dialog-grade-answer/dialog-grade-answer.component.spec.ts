@@ -50,6 +50,8 @@ describe('DialogGradeAnswerComponent', () => {
     return {closed, element: document.querySelector('app-dialog-grade-answer') as HTMLElement, close: result => dialogRef.close(result)};
   }
 
+  // the hint that shows; the others take the same place, invisible
+  const shownHint = (element: HTMLElement): string => element.querySelector('.hint-state:not(.inactive)').textContent;
   const confirmation = (): HTMLElement => document.querySelector('app-dialog-confirm');
 
   function findButton(element: HTMLElement, text: string): HTMLButtonElement {
@@ -225,7 +227,7 @@ describe('DialogGradeAnswerComponent', () => {
       const {element} = await open();
       (element.querySelectorAll('button.answer-option')[0] as HTMLButtonElement).click();
       await settle();
-      expect(element.querySelector('.goes-on').textContent).toContain('Noch 2 richtige Antworten sind zu finden.');
+      expect(shownHint(element)).toContain('Noch 2 richtige Antworten sind zu finden.');
     });
 
     it('says nothing more for the last one', async () => {
@@ -233,7 +235,20 @@ describe('DialogGradeAnswerComponent', () => {
       const {element} = await open();
       (element.querySelectorAll('button.answer-option')[2] as HTMLButtonElement).click();
       await settle();
-      expect(element.querySelector('.goes-on')).toBeNull();
+      expect(shownHint(element)).not.toContain('zu finden');
+    });
+
+    it('keeps its size when an answer is picked', async () => {
+      multi = {isMultiAnswer: true, correctAnswersLeft: 3};
+      const {element} = await open();
+      const height = () => element.getBoundingClientRect().height;
+      const before = height();
+      (element.querySelectorAll('button.answer-option')[0] as HTMLButtonElement).click();
+      await settle();
+      expect(height()).toBe(before);
+      (element.querySelectorAll('button.answer-option')[3] as HTMLButtonElement).click();
+      await settle();
+      expect(height()).toBe(before);
     });
   });
 });

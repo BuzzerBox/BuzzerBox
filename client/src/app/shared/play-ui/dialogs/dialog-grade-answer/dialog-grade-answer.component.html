@@ -29,22 +29,18 @@
         </button>
       }
     </div>
-    <p class="hint">
-      @if (selectedAnswer && data.answersHiddenOnScreens) {
-        {{(selectedAnswer.isCorrect ? 'play.grade.hint.hiddenGreen' : 'play.grade.hint.hiddenRed') | transloco}}
-      } @else if (selectedAnswer) {
-        {{(selectedAnswer.isCorrect ? 'play.grade.hint.green' : 'play.grade.hint.red') | transloco}}
-      } @else if (data.isMultiAnswer) {
-        {{'play.grade.hint.noneMulti' | transloco}}
-      } @else if (data.answersHiddenOnScreens) {
-        {{'play.grade.hint.hidden' | transloco}}
-      } @else {
-        {{'play.grade.hint.none' | transloco}}
+    <!-- every hint this dialog can show takes the same place, the others invisible, so picking an answer doesn't
+         change the dialog's size -->
+    <div class="hints">
+      @for (state of getHintStates(); track state) {
+        <div class="hint-state" [class.inactive]="state !== getHintState()" [attr.aria-hidden]="state !== getHintState()">
+          <p class="hint">{{getHintKey(state) | transloco}}</p>
+          @if (getGoesOnHint(state); as goesOn) {
+            <p class="hint goes-on">{{goesOn}}</p>
+          }
+        </div>
       }
-    </p>
-    @if (getGoesOnHint(); as goesOn) {
-      <p class="hint goes-on">{{goesOn}}</p>
-    }
+    </div>
   }
   <p>{{'play.grade.how' | transloco}}</p>
 </div>
