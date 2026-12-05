@@ -23,6 +23,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatListModule} from '@angular/material/list';
 import {MatExpansionModule} from '@angular/material/expansion';
 import {SelectMediaComponent} from './select-media/select-media.component';
+import {DialogCopyQuestionsComponent} from './dialog-copy-questions/dialog-copy-questions.component';
 import {FileUploadFormComponent} from './file-upload-form/file-upload-form.component';
 import {MatTreeModule} from '@angular/material/tree';
 import {DragDropModule} from '@angular/cdk/drag-drop';
@@ -75,6 +76,7 @@ import {MediaBrowserComponent} from './media-browser/media-browser.component';
     GameImportComponent,
     PrepareGameComponent,
     DialogCopyMediaComponent,
+    DialogCopyQuestionsComponent,
     DialogEditGameComponent,
     DialogEditStateComponent,
     DialogEditMediaComponent,

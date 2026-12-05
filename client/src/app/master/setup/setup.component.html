@@ -209,6 +209,7 @@
             </div>
             <mat-action-row>
               <button mat-button type="button" color="primary" (click)="addQuestionToFormGroup()"><mat-icon>add</mat-icon> Frage hinzufügen</button>
+              <button mat-button type="button" (click)="openCopyQuestionsDialog()" [disabled]="!ref"><mat-icon>library_add</mat-icon> Fragen aus anderem Spiel</button>
             </mat-action-row>
           </mat-expansion-panel>
         }

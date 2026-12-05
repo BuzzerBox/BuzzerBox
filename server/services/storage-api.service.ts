@@ -75,6 +75,9 @@ export class StorageApiService {
         router.post(game + '/versions', jsonBody, this.handle(async (req, res) => {
             res.status(201).json(await this.storage.saveVersion(req.params.location, req.params.game, req.body));
         }));
+        router.post(game + '/copy-questions', jsonBody, this.handle(async (req, res) => {
+            res.json(await this.storage.copyQuestions(req.params.location, req.params.game, req.body));
+        }));
         router.delete(game + '/versions/:version', this.handle(async (req, res) => {
             await this.storage.deleteVersion(req.params.location, req.params.game, req.params.version);
             res.status(204).end();

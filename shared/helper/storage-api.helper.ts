@@ -28,6 +28,12 @@
  *                                                                      is a draft and baseVersion, the version the
  *                                                                      questions were edited from; else it adds one
  * - DELETE {BASE_PATH}/locations/:id/games/:game/versions/:version   only versions without states
+ * - POST   {BASE_PATH}/locations/:id/games/:game/copy-questions      ← {fromLocation, fromGame, fromVersion, indexes};
+ *                                                                      copies the media of these questions of another
+ *                                                                      game (or this one) into this game's media;
+ *                                                                      → IQuestionCopyResult. Media that are there
+ *                                                                      already with the same content are reused, a
+ *                                                                      different file with the same name gets a number
  * - GET    {BASE_PATH}/locations/:id/games/:game/states/:state       → IGameInstanceState
  * - POST   {BASE_PATH}/locations/:id/games/:game/states/:state/rename ← {name}
  * - DELETE {BASE_PATH}/locations/:id/games/:game/states/:state

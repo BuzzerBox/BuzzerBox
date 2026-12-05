@@ -19,6 +19,7 @@ import {
     IGameStateInfo,
     IGameStorageRef,
     IGameVersionInfo,
+    IQuestionCopyResult,
     IMediaQuestionDefaults,
     IScoring,
     IQuestion,
@@ -1144,6 +1145,175 @@ export class StorageService {
         } catch (e) {
             await fs.unlink(temporaryFile).catch(() => undefined);
             throw e;
+        }
+    }
+
+    // ---- questions of another game ----
+
+    /**
+     * Copies questions of a version of another game (or of this one) with their media into this game's media, for the
+     * editor to add them. A file keeps its path, unless this game has a different file there: then it gets a number.
+     * One with the same content is reused. A slideshow keeps its folder in the same way.
+     */
+    public async copyQuestions(locationId: string, gameName: string,
+                               body: {fromLocation?: unknown, fromGame?: unknown, fromVersion?: unknown, indexes?: unknown}): Promise<IQuestionCopyResult> {
+        const {fromLocation, fromGame, fromVersion, indexes} = body ?? {};
+        if (typeof fromLocation !== 'string' || typeof fromGame !== 'string' || !Array.isArray(indexes)
+            || indexes.some(index => !Number.isInteger(index))) {
+            throw new StorageError(400, 'Which questions to copy is missing');
+        }
+        const version = fromVersion == null ? StorageService.LATEST : String(fromVersion);
+        const definition = await this.getVersion(fromLocation, fromGame, version);
+        const source = await this.getExistingGame(fromLocation, fromGame);
+        const {dirs} = await this.getGameMediaRoot(locationId, gameName, true);
+        const questions: IQuestion[] = [];
+        const missingMedia: string[] = [];
+        // the same file may be shown by several questions, but is only copied once
+        const copies = new Map<string, string>();
+        for (const index of indexes as number[]) {
+            const question = definition.questions?.[index];
+            if (question == null) {
+                throw new StorageError(404, `${fromGame} has no question ${index + 1}`);
+            }
+            questions.push(await this.copyQuestionMedia(question, source.dirs.media, dirs.media, missingMedia, copies));
+        }
+        LoggerService.log(`Copied ${questions.length} questions of ${fromGame} into ${gameName}, missing media: ${missingMedia.length}`);
+        return {questions, missingMedia};
+    }
+
+    private async copyQuestionMedia(question: IQuestion, sourceMedia: string, targetMedia: string, missingMedia: string[],
+                                    copies: Map<string, string>): Promise<IQuestion> {
+        const details = question.mediaDetails;
+        if (!details?.fileSrc) {
+            return question;
+        }
+        if (details.slides?.length) {
+            const folder = await this.findFolderForSlides(details.fileSrc, details.slides, sourceMedia, targetMedia, copies);
+            const slides: string[] = [];
+            for (const slide of details.slides) {
+                const name = path.posix.basename(slide);
+                const targetPath = StorageApiHelper.joinPath(folder, name);
+                if (!await this.copyMediaFile(slide, targetPath, sourceMedia, targetMedia)) {
+                    missingMedia.push(slide);
+                }
+                slides.push(targetPath);
+            }
+            return {...question, mediaDetails: {...details, fileSrc: folder, slides}};
+        }
+        let targetPath = copies.get(details.fileSrc);
+        if (targetPath == null) {
+            targetPath = await this.findPathForCopy(details.fileSrc, sourceMedia, targetMedia);
+            if (!await this.copyMediaFile(details.fileSrc, targetPath, sourceMedia, targetMedia)) {
+                missingMedia.push(details.fileSrc);
+            }
+            copies.set(details.fileSrc, targetPath);
+        }
+        return {...question, mediaDetails: {...details, fileSrc: targetPath}};
+    }
+
+    /**
+     * The path a file gets in this game: its own, unless a different file is there already. Then the first numbered
+     * name ("b (2).mp4") that is free or has the same file, e.g. from copying the question before.
+     */
+    private async findPathForCopy(relativePath: string, sourceMedia: string, targetMedia: string): Promise<string> {
+        const source = this.resolvePath(sourceMedia, relativePath);
+        // a missing source is reported, and the question keeps its path
+        if (!await this.isFile(source)) {
+            return relativePath;
+        }
+        return this.findFittingName(relativePath, targetMedia, async target => !await this.exists(target) || await this.isSameFile(source, target));
+    }
+
+    /**
+     * The folder a slideshow gets in this game: its own, unless it holds a different file with the name of a slide. Then
+     * the first numbered folder that fits.
+     */
+    private async findFolderForSlides(folder: string, slides: string[], sourceMedia: string, targetMedia: string,
+                                      copies: Map<string, string>): Promise<string> {
+        const known = copies.get(folder + '/');
+        if (known != null) {
+            return known;
+        }
+        const result = await this.findFittingName(folder, targetMedia, async target => {
+            if (!await this.exists(target)) {
+                return true;
+            }
+            if (!await this.isDirectory(target)) {
+                return false;
+            }
+            for (const slide of slides) {
+                const existing = path.join(target, path.posix.basename(slide));
+                if (await this.exists(existing) && !await this.isSameFile(this.resolvePath(sourceMedia, slide), existing)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+        copies.set(folder + '/', result);
+        return result;
+    }
+
+    /**
+     * The path itself, or else "name (2).ext", "name (3).ext", …, whichever fits first
+     */
+    private async findFittingName(relativePath: string, root: string, fits: (target: string) => Promise<boolean>): Promise<string> {
+        const parent = path.posix.dirname(relativePath) === '.' ? '' : path.posix.dirname(relativePath);
+        const extension = path.posix.extname(relativePath);
+        const base = path.posix.basename(relativePath, extension);
+        for (let i = 1; ; i++) {
+            const candidate = StorageApiHelper.joinPath(parent, (i === 1 ? base : `${base} (${i})`) + extension);
+            if (await fits(this.resolvePath(root, candidate))) {
+                return candidate;
+            }
+        }
+    }
+
+    /**
+     * @return false if the source isn't there; a target that is there already is the same file, see findPathForCopy()
+     */
+    private async copyMediaFile(sourcePath: string, targetPath: string, sourceMedia: string, targetMedia: string): Promise<boolean> {
+        const source = this.resolvePath(sourceMedia, sourcePath);
+        if (!await this.isFile(source)) {
+            return false;
+        }
+        const target = this.resolvePath(targetMedia, targetPath);
+        if (await this.exists(target)) {
+            return true;
+        }
+        try {
+            await fs.mkdir(path.dirname(target), {recursive: true});
+            await this.copyFileSynced(source, target);
+        } catch (e) {
+            throw this.toWriteError(e);
+        }
+        return true;
+    }
+
+    /**
+     * Whether two files have the same content; the same file (copying within a game) is too
+     */
+    private async isSameFile(a: string, b: string): Promise<boolean> {
+        const [statsA, statsB] = await Promise.all([fs.stat(a).catch(() => null), fs.stat(b).catch(() => null)]);
+        if (statsA == null || statsB == null || !statsA.isFile() || !statsB.isFile() || statsA.size !== statsB.size) {
+            return false;
+        }
+        if (statsA.dev === statsB.dev && statsA.ino === statsB.ino) {
+            return true;
+        }
+        const [handleA, handleB] = await Promise.all([fs.open(a, 'r'), fs.open(b, 'r')]);
+        try {
+            const size = 64 * 1024;
+            const bufferA = Buffer.alloc(size);
+            const bufferB = Buffer.alloc(size);
+            for (let position = 0; position < statsA.size; position += size) {
+                const [readA, readB] = await Promise.all([handleA.read(bufferA, 0, size, position), handleB.read(bufferB, 0, size, position)]);
+                if (readA.bytesRead !== readB.bytesRead || !bufferA.subarray(0, readA.bytesRead).equals(bufferB.subarray(0, readB.bytesRead))) {
+                    return false;
+                }
+            }
+            return true;
+        } finally {
+            await Promise.all([handleA.close(), handleB.close()]);
         }
     }
 
