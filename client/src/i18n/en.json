@@ -1016,7 +1016,12 @@
         "green": "This answer lights up green on the screen.",
         "red": "This answer lights up red on the screen.",
         "hidden": "The answers are still hidden on the screen.",
-        "none": "Without a choice, “Correct” lights up all correct answers."
+        "none": "Without a choice, “Correct” lights up all correct answers.",
+        "noneMulti": "This question has several correct answers. Pick the one the team gave: it lights up, and all teams may buzz again until all are found. Without a choice, “Correct” reveals none of them and ends the question.",
+        "goesOn": {
+          "one": "Then all teams may buzz again: {{count}} more correct answer to find.",
+          "other": "Then all teams may buzz again: {{count}} more correct answers to find."
+        }
       },
       "how": "How was the answer?",
       "correct": "Correct",
@@ -1032,6 +1037,11 @@
       "message": "Do you really want to end the game?",
       "no": "No, not yet",
       "yes": "Yes, end it"
+    },
+    "moreAnswersToFind": "There are more correct answers to find",
+    "foundAnswers": {
+      "one": "{{found}} of {{count}} answer found",
+      "other": "{{found}} of {{count}} answers found"
     }
   }
 }

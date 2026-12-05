@@ -115,6 +115,11 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
    remembers that the marked team's answer is graded (`GameStateHelper.applyGrade`, on the server and the clients), so
    the master doesn't offer to grade it again and releases without asking. Marking or unmarking a team, and a new
    question, clear it. A wrong one unmarks the team and releases the lock for the others.
+   A question with several correct answer options (`GameStateHelper.isMultiAnswerQuestion`) goes on instead: a
+   correct answer whose option the master picked reveals only that option, unmarks the team and releases the lock for
+   all teams, until all correct answers are revealed; a correct answer without a picked option reveals none of them and
+   keeps the lock. While some are left, the screens say that there are more to find and the master shows how many
+   were found, e.g. "2 of 4 answers found" (`QuestionPaneComponent.getFoundAnswersText`).
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
 

@@ -1,4 +1,4 @@
-import {t} from '../../../i18n/i18n';
+import {t, tn} from '../../../i18n/i18n';
 import {Component, HostBinding, Input, OnChanges, OnDestroy, OnInit, SimpleChanges} from '@angular/core';
 import {GameService} from '../../../services/game.service';
 import {
@@ -355,6 +355,23 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  /**
+   * While a question with several correct answers goes on: on the screens only that there is more to find, so the
+   * teams know it goes on without learning how many; on the master how many, e.g. "2 von 4 Antworten gefunden".
+   * Nothing before the first one is found and once all are.
+   */
+  public getFoundAnswersText(): string | null {
+    const correct = GameStateHelper.getCorrectAnswers(this.question);
+    if (correct.length < 2) {
+      return null;
+    }
+    const found = correct.filter(answer => this.activatedAnswers.includes(answer)).length;
+    if (found === 0 || found === correct.length) {
+      return null;
+    }
+    return this.isMaster ? tn('play.foundAnswers', correct.length, {found}) : t('play.moreAnswersToFind');
+  }
+
   public getAnswers(): IAnswer[] {
     return this.question?.answers;
   }
@@ -527,7 +544,9 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
         points: GameService.getQuestionPoints(this.question),
         answers: this.getGradeAnswerOptions(),
         answersHiddenOnScreens: !this.showAnswers,
-        scoring: this.game.getScoring()
+        scoring: this.game.getScoring(),
+        isMultiAnswer: GameStateHelper.isMultiAnswerQuestion(this.question),
+        correctAnswersLeft: this.correctAnswersThatAreLeft
       }
     });
     this.gradeDialogRef = dialogRef;
