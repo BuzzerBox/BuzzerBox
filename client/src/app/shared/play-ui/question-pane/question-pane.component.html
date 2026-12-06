@@ -11,6 +11,10 @@
     @if (isMaster) {
       <p class="welcome-hint">Die Anzeige zeigt diese Begrüßung, die Buzzer sind gesperrt. „Spiel starten“ zeigt die erste Frage und gibt die Buzzer frei.</p>
     }
+    @if (isMaster) {
+      <!-- what comes next, read-only and only here: the screens never see it -->
+      <app-next-question-preview></app-next-question-preview>
+    }
   </mat-card-content>
 } @else if (isQuestionExisting()) {
   <mat-card-header>
@@ -109,6 +113,10 @@
         <span class="control-box-tab"><mat-icon>sticky_note_2</mat-icon> Notizen</span>
         <div class="notes-text">{{question.notes}}</div>
       </div>
+    }
+    @if (isMaster) {
+      <!-- what comes next, read-only and only here: the screens never see it -->
+      <app-next-question-preview></app-next-question-preview>
     }
   </mat-card-content>
 }
