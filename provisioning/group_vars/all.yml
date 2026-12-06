@@ -46,6 +46,9 @@ server_hostnames:
 touch_display: none
 touch_display_rotation: 270
 touch_display_scale: auto
+# the PIN a device needs to become the game master, 4 to 8 digits (MASTER_PIN in buzzerbox.txt), or none: any device
+# on the box's WiFi may. The box's touch display needs none.
+master_pin: none
 # whether the master may change these settings (EDIT_IN_MASTER in buzzerbox.txt); otherwise it only shows them
 box_settings_edit_in_master: false
 

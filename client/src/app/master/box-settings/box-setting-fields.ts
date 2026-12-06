@@ -15,6 +15,10 @@ export interface IBoxSettingField {
   needsTouchDisplay?: boolean;
   // the box reads its value in any case, so the file's is lower-cased to match the options
   isLowerCase?: boolean;
+  // the file's value for nothing (e.g. "none" for MASTER_PIN), which the field shows as the text emptyLabel and edits
+  // as an empty field
+  emptyValue?: string;
+  emptyLabel?: string;
 }
 
 export interface IBoxSettingOption {

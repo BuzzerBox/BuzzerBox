@@ -76,8 +76,8 @@
             <div class="row">
               <span class="label">{{getLabel(field)}}</span>
               <span class="value">
-                <span [class.secret]="field.isSecret && !isSecretShown">{{getDisplayValue(field)}}</span>
-                @if (field.isSecret) {
+                <span [class.secret]="field.isSecret && !isSecretShown && !isEmptyValue(field)">{{getDisplayValue(field)}}</span>
+                @if (field.isSecret && !isEmptyValue(field)) {
                   <button mat-icon-button class="reveal" (click)="isSecretShown = !isSecretShown"
                           [title]="(isSecretShown ? 'boxSettings.hidePassword' : 'boxSettings.showPassword') | transloco">
                     <mat-icon>{{isSecretShown ? 'visibility_off' : 'visibility'}}</mat-icon>

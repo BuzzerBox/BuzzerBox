@@ -18,6 +18,14 @@ erfährt, dass es die Box nicht mehr steuert. So gibst du an eine zweite Spielle
 Gerät weiter, wenn deins keinen Akku mehr hat. Hat dein eigenes Gerät nur kurz das WLAN verloren oder neu geladen,
 macht es nach ein paar Sekunden von selbst weiter; die Steuerung musst du dann nicht übernehmen.
 
+**Master-PIN.** Auf einer Party könnte so jeder im WLAN der Box die Steuerung übernehmen. Damit das nicht geht, gib der
+Box eine Master-PIN aus 4 bis 8 Ziffern ([*Master-PIN* in den Einstellungen der Box](box-settings-and-updates.md#die-einstellungen-der-box),
+`MASTER_PIN` in `buzzerbox.txt`). Ein Gerät muss sie dann eingeben, bevor es die Spielleitung wird oder die Steuerung
+übernimmt: Es zeigt **Master-PIN eingeben**. Jedes Gerät gibt sie nur einmal ein: Nach einem kurzen WLAN-Verlust oder
+Neuladen kommt es von selbst wieder hinein, bis ein anderes Gerät die Steuerung übernimmt oder die Box neu startet. Das
+Touch-Display der Box braucht sie nie. Nach 5 falschen PINs muss das Gerät mindestens eine Minute warten, bevor es es noch einmal
+versuchen kann. Anzeigen brauchen keine PIN.
+
 **Abmelden** (in der Werkzeugleiste auf jeder Seite außer der Spielseite) gibt die Spielleitung auf diesem Gerät ab.
 
 ## Ein Spiel starten

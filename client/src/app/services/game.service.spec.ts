@@ -101,7 +101,7 @@ describe('GameService', () => {
     refuse(true);
     expect(service.getGameState()).toBe(EGameStatesMaster.REJECTED);
     expect(service.getMasterRejection()).toEqual({isGameRunning: true, takenOver: false});
-    expect(router.navigate).toHaveBeenCalledWith([pathsMaster.masterAlreadyRegistered]);
+    expect(router.navigate).toHaveBeenCalledWith([baseUrlMaster + pathsMaster.masterAlreadyRegistered]);
   });
 
   it('lets a refused master try again by itself after the server closed its connection', fakeAsync(() => {
@@ -129,6 +129,58 @@ describe('GameService', () => {
     receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
     service.registerAgainAsMaster();
     expect(registrations().length).toBe(3);
+  });
+
+  describe('the master PIN', () => {
+    const refuseForPin = (pinRefusal: string, retryAfterSeconds?: number) => receive({
+      ...PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, false),
+      isGameRunning: false,
+      pinRefusal,
+      retryAfterSeconds
+    } as IGamePacket);
+
+    afterEach(() => localStorage.removeItem('buzzerbox-master-token'));
+
+    it('asks for the PIN instead of trying again by itself', fakeAsync(() => {
+      service.useAsMaster();
+      refuseForPin('required');
+      expect(service.getGameState()).toBe(EGameStatesMaster.REJECTED);
+      expect(service.getMasterRejection().pinRefusal).toBe('required');
+      reconnects.next();
+      tick(20000);
+      expect(registrations().length).toBe(1);
+    }));
+
+    it('sends the PIN once, and takes over if that was what it was asked for', () => {
+      service.useAsMaster();
+      refuse(true);
+      service.registerAgainAsMaster(true);
+      refuseForPin('required');
+      expect(service.getMasterRejection().wantsTakeOver).toBeTrue();
+      service.registerWithPin('2468');
+      expect(registrations()[2].pin).toBe('2468');
+      expect(registrations()[2].takeOver).toBeTrue();
+      refuseForPin('tooManyAttempts', 60);
+      expect(service.getMasterRejection().retryAfterSeconds).toBe(60);
+      service.registerWithPin('1357');
+      receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
+      // a reconnect after that doesn't send it again
+      reconnects.next();
+      expect(registrations()[4].pin).toBeUndefined();
+    });
+
+    it('keeps the master token and sends it when it registers again, until the server no longer knows it', () => {
+      service.useAsMaster();
+      receive({packetType: EPacketTypes.MASTER_ACCESS, token: 'abc'} as IGamePacket);
+      expect(service.getMasterToken()).toBe('abc');
+      expect(localStorage.getItem('buzzerbox-master-token')).toBe('abc');
+      receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
+      reconnects.next();
+      expect(registrations()[1].masterToken).toBe('abc');
+      refuseForPin('required');
+      expect(service.getMasterToken()).toBeNull();
+      expect(localStorage.getItem('buzzerbox-master-token')).toBeNull();
+    });
   });
 
   it('sends the same device ID with every registration', () => {

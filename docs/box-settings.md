@@ -22,6 +22,7 @@ without quotes. For hosts, the [user guide](user/box-settings-and-updates.md) ex
 | `TOUCH_DISPLAY` | `none` | `none`, `5inch`, `7inch`, `10inch` | A Raspberry Pi Touch Display 2 on `DISP1`, which then shows the master (the 10" one needs the connector's four lanes). The master's settings page only offers `10inch` and `none`. |
 | `TOUCH_DISPLAY_ROTATION` | `270` | `0`, `90`, `180`, `270` | How far the touch display's picture is turned clockwise; the display is portrait by itself. |
 | `TOUCH_DISPLAY_SCALE` | `auto` | `auto`, or 1 to 3 with up to two decimals | How large the master is drawn on the touch display. `auto` aims at about 150 pixels per inch (1.5 on the 5" and 10" display, 1.25 on the 7" one). |
+| `MASTER_PIN` | `none` | 4 to 8 digits, or `none` | The PIN a device needs to become the game master or take over from it; `none` lets any device on the box's WiFi. The box's touch display needs none. Only the game server reads it, from `buzzerbox.txt` when it starts, so a box updated from an older image has it too. See [architecture](architecture.md#the-master-pin). |
 | `EDIT_IN_MASTER` | `false` | `true`, `false` | `true` lets the master change these settings and the SSH keys, see [below](#in-the-master). Only the file can change it. |
 
 Extensions add settings of their own, e.g. karaoke's `KARAOKE_MAX_PLAYERS`, which they declare in

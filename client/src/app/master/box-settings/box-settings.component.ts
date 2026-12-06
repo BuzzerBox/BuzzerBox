@@ -3,7 +3,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {Observable, Subscription} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {DialogConfirmComponent, IDialogConfirmData} from '../../shared/dialog-confirm/dialog-confirm.component';
-import {BoxSettingsHelper, IBoxSetting, IBoxSettingsPacket, IBoxSshKey, IResponsePacket, EPacketTypes, ModesHelper} from '../../../../../shared/shared';
+import {BoxSettingsHelper, IBoxSetting, IBoxSettingsPacket, IBoxSshKey, IResponsePacket, EPacketTypes, MasterAccessHelper, ModesHelper} from '../../../../../shared/shared';
 import {GameService} from '../../services/game.service';
 import {t, tn} from '../../i18n/i18n';
 import {FormatHelper} from '../../helper/format.helper';
@@ -81,6 +81,12 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
           ]
         }
       ]
+    },
+    {
+      // who may be the master, see MasterAccessHelper
+      title: 'boxSettings.groups.master', icon: 'lock', fields: [
+        {key: MasterAccessHelper.SETTING_KEY, isSecret: true, emptyValue: MasterAccessHelper.NO_PIN, emptyLabel: 'boxSettings.options.noMasterPin'}
+      ]
     }
   ]);
   // the values that are offered as buttons and that the box reads in any case
@@ -137,11 +143,21 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
 
   public getDisplayValue(field: IBoxSettingField): string {
     const value = this.getSetting(field.key)?.value ?? '';
+    if (this.isEmptyValue(field)) {
+      return t(field.emptyLabel);
+    }
     if (field.isSecret && !this.isSecretShown) {
       return '•'.repeat(Math.max(value.length, 8));
     }
     const option = field.options?.find(o => o.value === value.toLowerCase());
     return option ? this.getOptionLabel(option) : value;
+  }
+
+  /**
+   * Whether the setting's value is the one for nothing, see IBoxSettingField.emptyValue
+   */
+  public isEmptyValue(field: IBoxSettingField): boolean {
+    return field.emptyValue != null && (this.getSetting(field.key)?.value ?? '').toLowerCase() === field.emptyValue;
   }
 
   public getOptionLabel(option: IBoxSettingOption): string {
@@ -216,7 +232,9 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   public startEditing(): void {
     this.draft = {};
     for (const setting of this.info.settings) {
-      this.draft[setting.key] = this.isLowerCase(setting.key) ? setting.value.toLowerCase() : setting.value;
+      const emptyValue = this.getField(setting.key)?.emptyValue;
+      this.draft[setting.key] = emptyValue != null && setting.value.toLowerCase() === emptyValue ? ''
+        : this.isLowerCase(setting.key) ? setting.value.toLowerCase() : setting.value;
     }
     this.initialDraft = {...this.draft};
     this.error = null;
@@ -262,7 +280,19 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   }
 
   public isValid(key: string): boolean {
-    return BoxSettingsHelper.isValid(key, this.draft[key]);
+    return BoxSettingsHelper.isValid(key, this.getDraftValue(key));
+  }
+
+  /**
+   * The value of the draft as the file has it: an empty field is the value for nothing, see IBoxSettingField.emptyValue
+   */
+  private getDraftValue(key: string): string {
+    const emptyValue = this.getField(key)?.emptyValue;
+    return emptyValue != null && (this.draft[key] ?? '').trim() === '' ? emptyValue : this.draft[key];
+  }
+
+  private getField(key: string): IBoxSettingField | undefined {
+    return this.groups.flatMap(group => group.fields).find(field => field.key === key);
   }
 
   public isEthernetInWifiNetwork(): boolean {
@@ -273,7 +303,7 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
   public getChanges(): Record<string, string> {
     const changes: Record<string, string> = {};
     for (const setting of this.info?.settings ?? []) {
-      const value = this.draft[setting.key];
+      const value = this.getDraftValue(setting.key);
       // a default stands in for a missing or invalid value, so saving it writes it into the file
       if (value !== setting.value || setting.invalidValue != null) {
         changes[setting.key] = value;

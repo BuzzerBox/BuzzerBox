@@ -1,4 +1,5 @@
 import {ModesHelper} from './modes.helper';
+import {MasterAccessHelper} from './master-access.helper';
 
 /**
  * A setting an extension adds to the box's settings (see docs/extensions.md): its key, its default and the values it
@@ -41,7 +42,8 @@ export class BoxSettingsHelper {
         'SCREEN_MODE',
         'TOUCH_DISPLAY',
         'TOUCH_DISPLAY_ROTATION',
-        'TOUCH_DISPLAY_SCALE'
+        'TOUCH_DISPLAY_SCALE',
+        'MASTER_PIN'
     ];
 
     /**
@@ -63,6 +65,7 @@ export class BoxSettingsHelper {
         TOUCH_DISPLAY: 'none',
         TOUCH_DISPLAY_ROTATION: '270',
         TOUCH_DISPLAY_SCALE: 'auto',
+        MASTER_PIN: 'none',
         EDIT_IN_MASTER: 'false'
     };
 
@@ -160,6 +163,9 @@ export class BoxSettingsHelper {
             case 'TOUCH_DISPLAY_SCALE':
                 // 1 to 3 with up to two decimals, or by the display's pixel density
                 return /^auto$/i.test(value) || /^(1(\.[0-9]{1,2})?|2(\.[0-9]{1,2})?|3(\.0{1,2})?)$/.test(value);
+            case 'MASTER_PIN':
+                // 4 to 8 digits, or none
+                return MasterAccessHelper.isValidSetting(value);
             default:
                 return BoxSettingsHelper.registered.get(key)?.isValid(value) ?? false;
         }

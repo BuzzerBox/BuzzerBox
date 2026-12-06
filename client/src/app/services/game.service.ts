@@ -34,6 +34,8 @@ import {
   ISetupPacket,
   IStartGamePacket,
   IStorageAccessPacket,
+  IMasterAccessPacket,
+  TMasterPinRefusal,
   ITeam,
   ITeamSetPointsPacket,
   IUpdateInfoPacket,
@@ -82,6 +84,12 @@ export interface IMasterRejection {
   isGameRunning: boolean;
   // the other device took over from this one, which then doesn't try to get back in by itself
   takenOver: boolean;
+  // the box wants the master PIN, see MasterAccessHelper; this device then waits for it instead of trying again
+  pinRefusal?: TMasterPinRefusal;
+  // with 'tooManyAttempts': how long until the next PIN may be tried
+  retryAfterSeconds?: number;
+  // whether the PIN was asked for taking over, which entering it then does
+  wantsTakeOver?: boolean;
 }
 
 // how long a refused master waits before it tries again, which lets it in once the other master is gone; the wait
@@ -90,6 +98,8 @@ const MASTER_RETRY_DELAY_MS = 3000;
 const MASTER_RETRY_MAX_DELAY_MS = 15000;
 // where the browser keeps the ID that tells the server it is the same device, see IRegisterMasterPacket.masterId
 const MASTER_ID_STORAGE_KEY = 'buzzerbox-master-id';
+// where the browser keeps the master token, which lets it back in without the PIN, see IMasterAccessPacket
+const MASTER_TOKEN_STORAGE_KEY = 'buzzerbox-master-token';
 
 @Injectable({
   providedIn: 'root'
@@ -141,6 +151,10 @@ export class GameService implements OnDestroy {
   private readonly masterId = GameService.loadMasterId();
   // registering again after a reconnect has to take over as well, see registerMaster()
   private takeOverRequested = false;
+  // the master token of this device, see IMasterAccessPacket
+  private masterTokenSubject = new BehaviorSubject<string | null>(GameService.loadMasterToken());
+  // the master PIN the user entered, sent with the next registration only
+  private pendingPin: string | undefined;
   // the extension whose mode is on, as the server says, or null for the quiz; see IClientExtensionMode
   private activeExtensionSubject = new BehaviorSubject<string | null>(null);
   // the modes the box runs as the server says (ISetActiveExtensionPacket.modes), or null for every mode of the build
@@ -219,7 +233,9 @@ export class GameService implements OnDestroy {
       packetType: EPacketTypes.REGISTER_MASTER,
       clientTime: Date.now(),
       masterId: this.masterId,
-      takeOver: this.takeOverRequested || undefined
+      takeOver: this.takeOverRequested || undefined,
+      masterToken: this.masterTokenSubject.value ?? undefined,
+      pin: this.pendingPin
     });
     // the screens follow the master's language; a refused master's packet is ignored
     this.sendLanguage();
@@ -340,6 +356,48 @@ export class GameService implements OnDestroy {
     }
   }
 
+  private static loadMasterToken(): string | null {
+    try {
+      return localStorage.getItem(MASTER_TOKEN_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private setMasterToken(token: string | null): void {
+    this.masterTokenSubject.next(token);
+    try {
+      if (token != null) {
+        localStorage.setItem(MASTER_TOKEN_STORAGE_KEY, token);
+      } else {
+        localStorage.removeItem(MASTER_TOKEN_STORAGE_KEY);
+      }
+    } catch {
+      // without storage, a reload needs the PIN again
+    }
+  }
+
+  /**
+   * The master token of this device, or null until the server accepted it as the master. Extension pages send it to
+   * their own server, which checks it with the game server, see MasterAccessHelper.
+   */
+  public getMasterToken(): string | null {
+    return this.masterTokenSubject.value;
+  }
+
+  public observeMasterToken(): Observable<string | null> {
+    return this.masterTokenSubject.asObservable();
+  }
+
+  /**
+   * For a master the box refused for the master PIN: tries again with the PIN the user entered, and takes over if that
+   * is what the PIN was asked for
+   */
+  public registerWithPin(pin: string): void {
+    this.pendingPin = pin;
+    this.registerAgainAsMaster(!!this.masterRejection?.wantsTakeOver);
+  }
+
   /**
    * For a refused master: tries to become the master again, or takes over from the master that is connected
    */
@@ -373,7 +431,8 @@ export class GameService implements OnDestroy {
 
   private scheduleMasterRetry(): void {
     this.clearMasterRetry();
-    if (this.currentGameStateInAutomaton !== EGameStatesMaster.REJECTED || this.masterRejection?.takenOver || this.masterRetryPaused) {
+    if (this.currentGameStateInAutomaton !== EGameStatesMaster.REJECTED || this.masterRejection?.takenOver || this.masterRejection?.pinRefusal
+      || this.masterRetryPaused) {
       return;
     }
     const delay = Math.min(MASTER_RETRY_DELAY_MS * 2 ** this.masterRetryCount, MASTER_RETRY_MAX_DELAY_MS);
@@ -447,6 +506,11 @@ export class GameService implements OnDestroy {
         break;
       case EPacketTypes.UPDATE_INFO:
         this.updateInfoSubject.next(message as IUpdateInfoPacket);
+        break;
+      case EPacketTypes.MASTER_ACCESS:
+        if (this.initedAsMaster) {
+          this.setMasterToken((message as IMasterAccessPacket).token);
+        }
         break;
       case EPacketTypes.STORAGE_ACCESS:
         this.storageTokenSubject.next((message as IStorageAccessPacket).token);
@@ -535,7 +599,9 @@ export class GameService implements OnDestroy {
   }
 
   private handleMasterRegistrationResponse(packet: IResponsePacket): void {
+    const wantsTakeOver = this.takeOverRequested;
     this.takeOverRequested = false;
+    this.pendingPin = undefined;
     if (packet.wasSuccessful) {
       this.masterRejection = null;
       this.masterRetryCount = 0;
@@ -544,6 +610,11 @@ export class GameService implements OnDestroy {
       }
     } else {
       this.masterRejection = {isGameRunning: !!packet.isGameRunning, takenOver: false};
+      if (packet.pinRefusal != null) {
+        this.masterRejection = {...this.masterRejection, pinRefusal: packet.pinRefusal, retryAfterSeconds: packet.retryAfterSeconds, wantsTakeOver};
+        // the server no longer knows the token (another device became the master, or the server restarted)
+        this.setMasterToken(null);
+      }
       this.setNewGameState(EGameStatesMaster.REJECTED);
       this.redirect(baseUrlMaster + pathsMaster.masterAlreadyRegistered);
     }
@@ -554,7 +625,8 @@ export class GameService implements OnDestroy {
       return;
     }
     this.masterRejection = {isGameRunning: this.isInGame(), takenOver: true};
-    // the server revoked the token, and no longer saves for this device; the game data stays until the page is left
+    // the server revoked the token, and no longer saves for this device; the game data stays until the page is left.
+    // The master token stays: the server has ended it if another device took over, and then asks for the PIN.
     this.storageTokenSubject.next(null);
     this.autosaveInfoSubject.next({packetType: EPacketTypes.AUTOSAVE_INFO, storage: null});
     this.setNewGameState(EGameStatesMaster.REJECTED);
@@ -639,6 +711,7 @@ export class GameService implements OnDestroy {
     if (this.currentGameStateInAutomaton === EGameStatesMaster.STARTING) {
       // the server answers a takeover of a running game with this packet instead of a response
       this.takeOverRequested = false;
+      this.pendingPin = undefined;
       this.masterRejection = null;
       this.masterRetryCount = 0;
       if (packet.availableBuzzers) {

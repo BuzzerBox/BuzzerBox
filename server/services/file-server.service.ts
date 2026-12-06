@@ -3,7 +3,8 @@ import express, {NextFunction, Request, Response} from "express";
 import path from "path";
 import dirTree from "directory-tree";
 import {IDirectoryTree} from "../../shared/shared";
-import {FileExtensionsService, StorageApiHelper} from "../../shared/shared";
+import {FileExtensionsService, MasterAccessHelper, StorageApiHelper} from "../../shared/shared";
+import {MasterAccessService} from "./master-access.service";
 import {StorageApiService} from "./storage-api.service";
 import {StorageService} from "./storage.service";
 
@@ -29,6 +30,7 @@ export class FileServerService {
         if (!this.isStarted) {
             const main = MainExpressService.get().getMain();
             main.use(StorageApiHelper.BASE_PATH, StorageApiService.get().makeRouter());
+            main.get(MasterAccessHelper.VERIFY_PATH, this.verifyMasterToken);
             // the box's games are a folder next to the USB sticks
             main.use(serverPath + '/' + StorageApiHelper.BOX_MEDIA_FOLDER, this.onlyMedia, express.static(StorageService.get().getBoxGamesPath()));
             main.use(serverPath, this.onlyMedia, express.static(localPath)).listen(port, () => {
@@ -42,6 +44,18 @@ export class FileServerService {
                 return res.json(this.cleanPath(tree, localPath));
             })
             this.isStarted = true;
+        }
+    }
+
+    /**
+     * For extensions' servers on the box: whether the token in MasterAccessHelper.TOKEN_HEADER is the master's. Only
+     * the box itself may ask, so that nobody on the WiFi can try tokens.
+     */
+    private verifyMasterToken(req: Request, res: Response): void {
+        if (!MasterAccessService.isFromBoxItself(req)) {
+            res.status(403).end();
+        } else {
+            res.status(MasterAccessService.get().isMasterToken(req.get(MasterAccessHelper.TOKEN_HEADER)) ? 204 : 403).end();
         }
     }
 

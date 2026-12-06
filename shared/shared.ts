@@ -12,6 +12,7 @@ export {BuzzerHelper} from './helper/buzzer.helper';
 export {ScoringHelper} from './helper/scoring.helper';
 export {BoxSettingsHelper, IBoxSettingDefinition} from './helper/box-settings.helper';
 export {ModesHelper} from './helper/modes.helper';
+export {MasterAccessHelper} from './helper/master-access.helper';
 export {PacketTypeHelper} from './helper/packet-type.helper';
 export {LanguageHelper, TLanguage} from './helper/language.helper';
 

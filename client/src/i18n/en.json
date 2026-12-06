@@ -248,7 +248,8 @@
       "buzzers": "Buzzers",
       "network": "Network",
       "displays": "Displays",
-      "hardware": "Hardware"
+      "hardware": "Hardware",
+      "master": "Game master"
     },
     "fields": {
       "MODES": {
@@ -306,6 +307,10 @@
       "TOUCH_DISPLAY_SCALE": {
         "label": "Size on the touch display",
         "hint": "How large the game master's controls appear on the touch display."
+      },
+      "MASTER_PIN": {
+        "label": "Master PIN",
+        "hint": "4 to 8 digits that a device needs to control the box, or empty for none. The touch display needs none."
       }
     },
     "options": {
@@ -319,7 +324,8 @@
       "scale": "{{factor}}×",
       "quiz": "Quiz",
       "modesOnly": "Only {{first}}",
-      "modesAll": "All, starting with {{first}}"
+      "modesAll": "All, starting with {{first}}",
+      "noMasterPin": "None"
     },
     "hardware": {
       "model": "Model",
@@ -377,6 +383,16 @@
       "gameRunning": "The other device can no longer control the game then. The running game carries on here with the current scores.",
       "noGame": "The other device can no longer control the BuzzerBox then. What was entered there but not saved yet is lost.",
       "confirm": "Take control"
+    },
+    "pin": {
+      "title": "Enter the master PIN",
+      "intro": "Only someone who knows the master PIN can control this BuzzerBox.",
+      "takesOver": "Entering it takes control from the other device.",
+      "label": "Master PIN",
+      "submit": "Continue",
+      "wrong": "That PIN is wrong.",
+      "tooManyAttempts": "Too many wrong PINs. Try again in {{seconds}} seconds.",
+      "whereToFind": "The host set it in the box's settings. You only enter it once on this device."
     }
   },
   "loadGame": {

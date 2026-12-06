@@ -27,6 +27,8 @@ export class BoxSettingsService {
     private readonly config = ConfigService.get().boxSettings;
     // what the box applied at its start, see the class comment
     private readonly appliedSettings: Map<string, string>;
+    // buzzerbox.txt as it was when the server started, see getStartupSetting()
+    private readonly startupSettings: Map<string, string>;
 
     private constructor() {
         const file = ConfigService.get().boxSettingsFile;
@@ -37,6 +39,22 @@ export class BoxSettingsService {
             LoggerService.log(`No box settings in ${file}, using the defaults`);
         }
         this.appliedSettings = BoxSettingsService.parse(content);
+        let settingsContent = '';
+        try {
+            settingsContent = this.config.enabled ? fsSync.readFileSync(this.config.file, 'utf8') : '';
+        } catch (e) {
+            LoggerService.log(`No box settings in ${this.config.file}`);
+        }
+        this.startupSettings = BoxSettingsService.parse(settingsContent);
+    }
+
+    /**
+     * The value of a setting in buzzerbox.txt when the server started, or undefined; for the settings only the server
+     * uses (MASTER_PIN), which therefore don't need buzzerbox-apply-settings, so that a box updated from an older image
+     * has them too. A change counts after the next restart, like the others.
+     */
+    public getStartupSetting(key: string): string | undefined {
+        return this.startupSettings.get(key);
     }
 
     /**

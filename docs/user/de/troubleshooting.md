@@ -31,6 +31,9 @@
 - *Ein anderes Gerät steuert gerade die BuzzerBox*: Es kann nur ein Gerät die Spielleitung sein. War das dein eigenes
   Gerät und hat es nur das WLAN verloren oder neu geladen, macht es nach ein paar Sekunden von selbst weiter. Sonst
   tippe auf **Steuerung übernehmen**; ein laufendes Spiel geht auf deinem Gerät weiter.
+- *Master-PIN eingeben*: Die Box hat eine [Master-PIN](hosting-a-game.md#spielleitung-und-anzeigen). Frag, wer die Box
+  betreut, oder schau in `buzzerbox.txt` auf der Speicherkarte nach (`MASTER_PIN`). *Zu viele falsche PINs* heißt: so
+  lange warten, wie dort steht. Das Touch-Display der Box braucht die PIN nie, und seine Einstellungsseite zeigt sie.
 - Alles scheint zu hängen: **Server zurücksetzen** auf der Startseite lässt alle Geräte von vorne anfangen. Deine Spiele
   und Spielstände bleiben erhalten. Als letzter Ausweg: Schalte die Box aus und wieder ein; **Spiel fortsetzen** spielt
   dann ein Spiel weiter, das lief.
