@@ -15,7 +15,7 @@ describe('MasterAlreadyRegisteredComponent', () => {
 
   beforeEach(async () => {
     rejection = {isGameRunning: true, takenOver: false};
-    game = jasmine.createSpyObj<GameService>('GameService', ['getMasterRejection', 'registerAgainAsMaster', 'pauseMasterRetry']);
+    game = jasmine.createSpyObj<GameService>('GameService', ['getMasterRejection', 'registerAgainAsMaster', 'pauseMasterRetry', 'registerWithPin']);
     game.getMasterRejection.and.callFake(() => rejection);
     await TestBed.configureTestingModule({
       declarations: [ MasterAlreadyRegisteredComponent ],
@@ -60,5 +60,28 @@ describe('MasterAlreadyRegisteredComponent', () => {
     expect(game.registerAgainAsMaster).toHaveBeenCalledWith(true);
     // the retry is paused while the dialog is open, and resumed after either answer
     expect(game.pauseMasterRetry.calls.allArgs()).toEqual([[true], [false], [true], [false]]);
+  });
+
+  it('asks for the master PIN, and sends only a valid one', () => {
+    rejection = {isGameRunning: false, takenOver: false, pinRefusal: 'wrong', wantsTakeOver: true};
+    create();
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('Master-PIN eingeben');
+    expect(text).toContain('Die PIN stimmt nicht.');
+    expect(text).toContain('übernimmst du die Steuerung');
+    expect(text).not.toContain('Versucht es laufend erneut');
+    component.pin = '12';
+    component.submitPin();
+    expect(game.registerWithPin).not.toHaveBeenCalled();
+    component.pin = '2468';
+    component.submitPin();
+    expect(game.registerWithPin).toHaveBeenCalledWith('2468');
+    expect(component.pin).toBe('');
+  });
+
+  it('says how long to wait after too many wrong PINs', () => {
+    rejection = {isGameRunning: false, takenOver: false, pinRefusal: 'tooManyAttempts', retryAfterSeconds: 120};
+    create();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('in 120 Sekunden');
   });
 });

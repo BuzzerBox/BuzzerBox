@@ -3,7 +3,7 @@
 ## The box's settings
 
 Each BuzzerBox has a few settings of its own: the name and password of its WiFi, its address, whether it has wired
-buzzers, and the TV's resolution. They are in the file **`buzzerbox.txt`** on the box's memory card, which any computer
+buzzers, the TV's resolution, and the master PIN. They are in the file **`buzzerbox.txt`** on the box's memory card, which any computer
 can read.
 
 **Give your box its own WiFi password.** Every box starts with the same one, which is public.
@@ -53,6 +53,7 @@ Without `EDIT_IN_MASTER=true`, or to change that line itself:
    | `ANALOG_BUZZERS` | `no` for a box without ports for wired buzzers | `yes` or `no` |
    | `SERVER_HOSTNAMES` | The names devices can open the box under | names separated by spaces |
    | `SCREEN_MODE` | The TV's resolution, e.g. `1920x1080@60`; `auto` lets the TV choose | see the reference |
+   | `MASTER_PIN` | The PIN a device needs to become the game master, see [Master PIN](hosting-a-game.md#game-master-and-screens); `none` for no PIN | 4 to 8 digits, or `none` |
    | `EDIT_IN_MASTER` | `true` lets the game master change the settings | `true` or `false` |
 
    Keep the format `NAME=value`, without spaces around `=` and without quotes. The other lines are for technicians, see

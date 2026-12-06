@@ -5,9 +5,11 @@ import {DialogConfirmComponent, IDialogConfirmData} from '../../shared/dialog-co
 import {baseUrlScreen} from '../../screen/paths-screen';
 import {KioskHelper} from '../../helper/kiosk.helper';
 import {t} from '../../i18n/i18n';
+import {MasterAccessHelper} from '../../../../../shared/shared';
 
 /**
- * Shown when another device is the master: explains why, keeps trying to get in and lets this device take over
+ * Shown when another device is the master: explains why, keeps trying to get in and lets this device take over. If the
+ * box wants the master PIN for that (MasterAccessHelper), it asks for it instead.
  */
 @Component({
     selector: 'app-master-already-registered',
@@ -18,11 +20,24 @@ import {t} from '../../i18n/i18n';
 export class MasterAlreadyRegisteredComponent {
   // the box's touch display stays the master, it can only take the control back
   public readonly canUseAsScreen = !KioskHelper.isActive();
+  public readonly maxPinLength = MasterAccessHelper.MAX_PIN_LENGTH;
+  public pin = '';
 
   constructor(private game: GameService, private dialog: MatDialog) { }
 
   public getRejection(): IMasterRejection {
     return this.game.getMasterRejection() ?? {isGameRunning: false, takenOver: false};
+  }
+
+  public isPinValid(): boolean {
+    return MasterAccessHelper.isValidPin(this.pin);
+  }
+
+  public submitPin(): void {
+    if (this.isPinValid()) {
+      this.game.registerWithPin(this.pin);
+      this.pin = '';
+    }
   }
 
   public retry(): void {

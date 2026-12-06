@@ -32,3 +32,16 @@ p {
   gap: 8px;
   padding: 16px;
 }
+
+.pin {
+  width: 100%;
+  max-width: 240px;
+}
+
+.error {
+  color: #c62828;
+}
+
+.hint {
+  opacity: 0.7;
+}

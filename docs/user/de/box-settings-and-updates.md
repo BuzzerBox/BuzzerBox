@@ -3,7 +3,7 @@
 ## Die Einstellungen der Box
 
 Jede BuzzerBox hat ein paar eigene Einstellungen: Name und Passwort ihres WLANs, ihre Adresse, ob sie kabelgebundene
-Buzzer hat, und die Auflösung des Fernsehers. Sie stehen in der Datei **`buzzerbox.txt`** auf der Speicherkarte der
+Buzzer hat, die Auflösung des Fernsehers und die Master-PIN. Sie stehen in der Datei **`buzzerbox.txt`** auf der Speicherkarte der
 Box, die jeder Computer lesen kann.
 
 **Gib deiner Box ein eigenes WLAN-Passwort.** Jede Box startet mit demselben, und das ist öffentlich.
@@ -54,6 +54,7 @@ Ohne `EDIT_IN_MASTER=true`, oder um genau diese Zeile zu ändern:
    | `ANALOG_BUZZERS` | `no` für eine Box ohne Buchsen für kabelgebundene Buzzer | `yes` oder `no` |
    | `SERVER_HOSTNAMES` | Die Namen, unter denen Geräte die Box öffnen können | Namen, durch Leerzeichen getrennt |
    | `SCREEN_MODE` | Die Auflösung des Fernsehers, z. B. `1920x1080@60`; `auto` lässt den Fernseher wählen | siehe die Referenz |
+   | `MASTER_PIN` | Die PIN, die ein Gerät braucht, um die Spielleitung zu werden, siehe [Master-PIN](hosting-a-game.md#spielleitung-und-anzeigen); `none` für keine PIN | 4 bis 8 Ziffern, oder `none` |
    | `EDIT_IN_MASTER` | `true` lässt die Spielleitung die Einstellungen ändern | `true` oder `false` |
 
    Behalte das Format `NAME=wert` bei, ohne Leerzeichen um das `=` und ohne Anführungszeichen. Die übrigen Zeilen sind

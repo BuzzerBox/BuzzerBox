@@ -92,4 +92,12 @@ export interface IExtensionHost {
      * quiz with its buzzers, or an extension's ID. True for every mode on a box that doesn't say.
      */
     isModeEnabled(mode: string): boolean;
+
+    /**
+     * Whether the token is the master's (IMasterAccessPacket, see MasterAccessHelper), e.g. for packets or requests that
+     * only the master may send. The master's client hands it to the extensions' pages (GameService.getMasterToken()).
+     * It stays valid while the master's connection is lost, until another device becomes the master or the server
+     * restarts.
+     */
+    isMasterToken(token: string): boolean;
 }

@@ -97,4 +97,9 @@ export enum EPacketTypes {
      * them while they wait for the game, see IPreviewTeamsPacket
      */
     PREVIEW_TEAMS,
+    /**
+     * Sent from the server to a device when it becomes the master: the token that lets it back in without the PIN, see
+     * IMasterAccessPacket
+     */
+    MASTER_ACCESS,
 }

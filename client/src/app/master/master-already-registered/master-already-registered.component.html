@@ -1,51 +1,95 @@
-<div class="page">
-  <mat-card class="card">
-    <mat-card-header>
-      <mat-icon mat-card-avatar class="icon">devices</mat-icon>
-      <mat-card-title>
-        {{(getRejection().takenOver ? 'otherMaster.titleTakenOver' : 'otherMaster.titleRefused') | transloco}}
-      </mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      @if (getRejection().takenOver) {
-        <p>
-          {{'otherMaster.noLongerInControl' | transloco}}
-          @if (getRejection().isGameRunning) {
-            {{'otherMaster.gameGoesOnThere' | transloco}}
+@if (getRejection().pinRefusal; as refusal) {
+  <div class="page">
+    <mat-card class="card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="icon">lock</mat-icon>
+        <mat-card-title>{{'otherMaster.pin.title' | transloco}}</mat-card-title>
+      </mat-card-header>
+      <form (ngSubmit)="submitPin()">
+        <mat-card-content>
+          <p>
+            {{'otherMaster.pin.intro' | transloco}}
+            @if (getRejection().wantsTakeOver) {
+              {{'otherMaster.pin.takesOver' | transloco}}
+            }
+          </p>
+          <mat-form-field class="pin">
+            <mat-label>{{'otherMaster.pin.label' | transloco}}</mat-label>
+            <input matInput name="pin" type="password" inputmode="numeric" autocomplete="off" [maxlength]="maxPinLength"
+                   [(ngModel)]="pin">
+          </mat-form-field>
+          @if (refusal === 'wrong') {
+            <p class="error">{{'otherMaster.pin.wrong' | transloco}}</p>
+          } @else if (refusal === 'tooManyAttempts') {
+            <p class="error">{{'otherMaster.pin.tooManyAttempts' | transloco: {seconds: getRejection().retryAfterSeconds ?? 60} }}</p>
           }
-          {{'otherMaster.canTakeBack' | transloco}}
-        </p>
-      } @else {
-        <p>
-          {{'otherMaster.onlyOne' | transloco}}
-          @if (getRejection().isGameRunning) {
-            {{'otherMaster.gameRunningThere' | transloco}}
+          <p class="hint">{{'otherMaster.pin.whereToFind' | transloco}}</p>
+        </mat-card-content>
+        <mat-card-actions class="actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="!isPinValid()">
+            <mat-icon>lock_open</mat-icon>
+            {{'otherMaster.pin.submit' | transloco}}
+          </button>
+          @if (canUseAsScreen) {
+            <button mat-button type="button" (click)="useAsScreen()">
+              <mat-icon>tv</mat-icon>
+              {{'otherMaster.useAsScreen' | transloco}}
+            </button>
           }
-        </p>
-        <p>
-          {{'otherMaster.wasItYou' | transloco}}
-        </p>
-        <div class="retrying">
-          <mat-spinner diameter="20"></mat-spinner>
-          <span>{{'otherMaster.retrying' | transloco}}</span>
-        </div>
-      }
-    </mat-card-content>
-    <mat-card-actions class="actions">
-      <button mat-flat-button color="primary" (click)="takeOver()">
-        <mat-icon>swap_horiz</mat-icon>
-        {{(getRejection().takenOver ? 'otherMaster.takeBack' : 'otherMaster.takeOver') | transloco}}
-      </button>
-      <button mat-stroked-button (click)="retry()">
-        <mat-icon>refresh</mat-icon>
-        {{'common.retry' | transloco}}
-      </button>
-      @if (canUseAsScreen) {
-        <button mat-button (click)="useAsScreen()">
-          <mat-icon>tv</mat-icon>
-          {{'otherMaster.useAsScreen' | transloco}}
+        </mat-card-actions>
+      </form>
+    </mat-card>
+  </div>
+} @else {
+  <div class="page">
+    <mat-card class="card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="icon">devices</mat-icon>
+        <mat-card-title>
+          {{(getRejection().takenOver ? 'otherMaster.titleTakenOver' : 'otherMaster.titleRefused') | transloco}}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (getRejection().takenOver) {
+          <p>
+            {{'otherMaster.noLongerInControl' | transloco}}
+            @if (getRejection().isGameRunning) {
+              {{'otherMaster.gameGoesOnThere' | transloco}}
+            }
+            {{'otherMaster.canTakeBack' | transloco}}
+          </p>
+        } @else {
+          <p>
+            {{'otherMaster.onlyOne' | transloco}}
+            @if (getRejection().isGameRunning) {
+              {{'otherMaster.gameRunningThere' | transloco}}
+            }
+          </p>
+          <p>
+            {{'otherMaster.wasItYou' | transloco}}
+          </p>
+          <div class="retrying">
+            <mat-spinner diameter="20"></mat-spinner>
+            <span>{{'otherMaster.retrying' | transloco}}</span>
+          </div>
+        }
+      </mat-card-content>
+      <mat-card-actions class="actions">
+        <button mat-flat-button color="primary" (click)="takeOver()">
+          <mat-icon>swap_horiz</mat-icon>
+          {{(getRejection().takenOver ? 'otherMaster.takeBack' : 'otherMaster.takeOver') | transloco}}
         </button>
-      }
-    </mat-card-actions>
-  </mat-card>
-</div>
+        <button mat-stroked-button (click)="retry()">
+          <mat-icon>refresh</mat-icon>
+          {{'common.retry' | transloco}}
+        </button>
+        @if (canUseAsScreen) {
+          <button mat-button (click)="useAsScreen()">
+            <mat-icon>tv</mat-icon>
+            {{'otherMaster.useAsScreen' | transloco}}
+          </button>
+        }
+      </mat-card-actions>
+    </mat-card>
+  </div>
+}

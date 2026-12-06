@@ -18,4 +18,13 @@ export interface IRegisterMasterPacket extends IGamePacket {
      * with a MASTER_TAKEN_OVER packet and closes its connection; a running game goes on with the new master.
      */
     takeOver?: boolean;
+    /**
+     * The master PIN the user entered, if the box has one (MASTER_PIN, see MasterAccessHelper). Only needed when the
+     * device has no valid masterToken and doesn't run on the box itself.
+     */
+    pin?: string;
+    /**
+     * The token of an earlier IMasterAccessPacket, which stands in for the PIN
+     */
+    masterToken?: string;
 }

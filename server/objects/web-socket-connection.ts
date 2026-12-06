@@ -13,8 +13,13 @@ export class WebSocketConnection {
     private uuid: string;
     private onMessageSubject: Subject<IGamePacket>;
     private onCloseCallbacks: onDestroyCallback[];
+    // see isFromBoxItself()
+    private readonly fromBoxItself: boolean;
+    private readonly remoteAddress: string;
 
-    constructor(ws: WebSocket) {
+    constructor(ws: WebSocket, remoteAddress = '', isFromBoxItself = false) {
+        this.remoteAddress = remoteAddress;
+        this.fromBoxItself = isFromBoxItself;
         this.webSocketConnection = ws;
         this.wss = WebSocketService.get();
         this.onMessageSubject = new Subject<IGamePacket>();
@@ -45,6 +50,20 @@ export class WebSocketConnection {
 
     public onMessage(): Observable<IGamePacket> {
         return this.onMessageSubject.asObservable();
+    }
+
+    /**
+     * Whether the device runs on the box itself (its touch display), see WebSocketService.isFromBoxItself()
+     */
+    public isFromBoxItself(): boolean {
+        return this.fromBoxItself;
+    }
+
+    /**
+     * The device's address, e.g. to limit its attempts at the master PIN
+     */
+    public getRemoteAddress(): string {
+        return this.remoteAddress;
     }
 
     public getUuid(): string {

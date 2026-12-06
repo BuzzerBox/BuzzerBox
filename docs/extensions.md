@@ -30,6 +30,8 @@ An extension only talks to the game through the `IExtensionHost` it gets in `sta
 | `sendToMaster(packet)`, `sendToAllScreens(packet)` | Sends packets |
 | `isGameRunning()` | A game is set up and not over yet |
 | `getActiveExtension()` | The extension whose [mode](#modes) is on, or `null` for the quiz |
+| `isModeEnabled(mode)` | Whether the box runs that mode, see [Modes of the box](#modes-of-the-box) |
+| `isMasterToken(token)` | Whether the token is the master's, see [The master](#the-master) |
 
 `serial-buzzers` (`server/extensions/serial-buzzers/`) shows how they fit together: on a box with analog buzzers
 (`ANALOG_BUZZERS` isn't `no`), it enables the box's buzzers and opens the serial port. A buzzer's byte from the
@@ -48,6 +50,28 @@ packets, it only takes them from the master, unless the handler was registered w
 screens that registered. A connection that registered as neither, e.g. a device on the box's WiFi that only opened the
 WebSocket, is never heard. A packet of
 a type that no extension registered is ignored. The client sends and receives them like any other packet.
+
+## The master
+
+Only the master may control the game, and with `MASTER_PIN` only a device that knows the PIN can become the master
+(see [architecture](architecture.md#the-master-pin)). An extension that accepts commands from pages or a server of its
+own can check the same thing: every master gets a **master token** (`MASTER_ACCESS`), valid until another device
+becomes the master or the server restarts, also while the master's connection is lost.
+
+- **On the client,** `GameService.getMasterToken()` (or `observeMasterToken()`) gives it to the extension's pages,
+  which send it along to their server, like the storage token. It is `null` on screens and on a device that isn't
+  the master.
+- **In the game server,** an extension checks it with `IExtensionHost.isMasterToken(token)`. Its packets don't need
+  that: the server only takes them from the master anyway (see [Packets](#packets)).
+- **From a server of its own on the box** (e.g. behind the box's nginx), it asks the game server on the file server's
+  port (4202): `GET /master/verify` with the token in the header `X-BuzzerBox-Master-Token` answers `204` if it is the
+  master's and `403` if not. It only answers the box itself (127.0.0.1 or ::1), and only requests that no proxy passed
+  on (`X-Forwarded-For`, `X-Real-IP` or `Forwarded`), so that nobody on the WiFi can try tokens. `MasterAccessHelper`
+  (`shared/`) has the path and the header.
+
+```sh
+curl -s -o /dev/null -w '%{http_code}' -H "X-BuzzerBox-Master-Token: $TOKEN" http://127.0.0.1:4202/master/verify
+```
 
 ## Data in games
 

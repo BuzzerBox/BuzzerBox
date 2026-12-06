@@ -36,6 +36,7 @@ import {
     IStartGamePacket,
     IStorageAccessPacket,
     IMasterTakenOverPacket,
+    IMasterAccessPacket,
     IAutosaveInfoPacket,
     IAvailableBuzzersPacket,
     IUsbBuzzersPacket,
@@ -71,6 +72,7 @@ import {UpdateService} from './update.service';
 import {StorageService} from './storage.service';
 import {AutosaveService} from './autosave.service';
 import {ClockService} from './clock.service';
+import {MasterAccessService} from './master-access.service';
 import {IExtensionHost, IServerExtension, TExtensionPacketHandler} from '../extensions/server-extension';
 
 export class GameService {
@@ -241,7 +243,8 @@ export class GameService {
             sendToAllScreens: packet => this.sendToAllScreens(packet),
             isGameRunning: () => this.isGameRunning(),
             getActiveExtension: () => this.activeExtensionId,
-            isModeEnabled: mode => this.isModeEnabled(mode)
+            isModeEnabled: mode => this.isModeEnabled(mode),
+            isMasterToken: token => MasterAccessService.get().isMasterToken(token)
         };
     }
 
@@ -574,6 +577,22 @@ export class GameService {
             }
             return;
         }
+        const wouldBecomeMaster = (this.webSocketConnectionMaster == null || !!packet.takeOver) && this.mayBecomeMaster(packet);
+        if (wouldBecomeMaster) {
+            // only one with the master PIN may, see MasterAccessHelper; the master stays until then
+            const access = MasterAccessService.get().check(con.getRemoteAddress(), con.isFromBoxItself(), packet.pin, packet.masterToken);
+            if (!access.isAllowed) {
+                con.send<IResponsePacket>({
+                    ...PacketHelper.makeResponsePacket(packet.packetType, false, 'The master PIN is needed'),
+                    isGameRunning: this.isGameRunning(),
+                    pinRefusal: access.refusal,
+                    retryAfterSeconds: access.retryAfterSeconds
+                });
+                con.close();
+                sub.unsubscribe();
+                return;
+            }
+        }
         if (this.webSocketConnectionMaster != null && packet.takeOver) {
             this.dropMaster();
         }
@@ -581,6 +600,11 @@ export class GameService {
             this.webSocketConnectionMaster = con;
             this.lastMasterId = packet.masterId;
             ClockService.get().setClientTime(packet.clientTime);
+            // before anything else, so that it can get back in after a lost connection
+            this.sendToMaster<IMasterAccessPacket>({
+                packetType: EPacketTypes.MASTER_ACCESS,
+                token: MasterAccessService.get().issueToken(packet.masterToken)
+            });
             // before anything that takes the master to pages that use the storage
             this.sendToMaster<IStorageAccessPacket>({
                 packetType: EPacketTypes.STORAGE_ACCESS,

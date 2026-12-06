@@ -18,6 +18,13 @@ is told it no longer controls the box. This is how you hand over to a second hos
 when yours ran out of battery. If your own device only lost the WiFi or was reloaded, it carries on by itself after a
 few seconds; you don't need to take control.
 
+**Master PIN.** At a party, anyone on the box's WiFi could take control like that. To prevent it, give the box a
+master PIN of 4 to 8 digits ([*Master PIN* in the box's settings](box-settings-and-updates.md#the-boxs-settings),
+`MASTER_PIN` in `buzzerbox.txt`). A device then has to enter it before it becomes the game master or takes control: it
+shows **Enter the master PIN** (*Master-PIN eingeben*). Each device only enters it once: it gets back in by itself after
+losing the WiFi or reloading, until another device takes control or the box restarts. The box's own touch display
+never needs it. After 5 wrong PINs, that device has to wait at least a minute before it can try again. Screens need no PIN.
+
 **Log out** (*Abmelden*, in the toolbar on every page but the play page) gives up being the game master on this device.
 
 ## Starting a game

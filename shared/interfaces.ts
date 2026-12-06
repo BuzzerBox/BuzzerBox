@@ -1,5 +1,5 @@
 import {IGamePacket} from './interfaces/IGamePacket';
-import {IResponsePacket} from './interfaces/IResponsePacket';
+import {IResponsePacket, TMasterPinRefusal} from './interfaces/IResponsePacket';
 import {IWebSocketMessage} from './interfaces/IWebSocketMessage';
 import {IPresetupAvailableInfoPacket} from './interfaces/IPresetupAvailableInfoPacket';
 import {ITeam} from './interfaces/ITeam';
@@ -44,6 +44,7 @@ import {IScoring, TDoubleAnswerScoring, TWrongAnswerScoring} from './interfaces/
 import {IGameInfo, IGameVersionInfo, IGameStateInfo, IGameStorageRef, IGameImportResult, IGameCopyResult, IQuestionCopyResult} from './interfaces/IGameInfo';
 import {IAutosaveInfoPacket} from './interfaces/IAutosaveInfoPacket';
 import {IMasterTakenOverPacket} from './interfaces/IMasterTakenOverPacket';
+import {IMasterAccessPacket} from './interfaces/IMasterAccessPacket';
 import {IAvailableBuzzersPacket} from './interfaces/IAvailableBuzzersPacket';
 import {IUsbBuzzer, TUsbBuzzerState, TUsbBuzzerError} from './interfaces/IUsbBuzzer';
 import {IUsbBuzzersPacket} from './interfaces/IUsbBuzzersPacket';
@@ -55,6 +56,7 @@ export {
 	IDirectoryTree,
 	IGamePacket,
 	IResponsePacket,
+	TMasterPinRefusal,
 	IWebSocketMessage,
 	IPresetupAvailableInfoPacket,
 	ITeam,
@@ -109,6 +111,7 @@ export {
 	IQuestionCopyResult,
 	IAutosaveInfoPacket,
 	IMasterTakenOverPacket,
+	IMasterAccessPacket,
 	IAvailableBuzzersPacket,
 	IUsbBuzzer,
 	TUsbBuzzerState,

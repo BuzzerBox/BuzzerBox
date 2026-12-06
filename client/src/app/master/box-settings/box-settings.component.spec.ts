@@ -138,6 +138,23 @@ describe('BoxSettingsComponent', () => {
     expect(buttons().some(b => b.includes('Jetzt neu starten'))).toBeTrue();
   });
 
+  it('shows no master PIN as "Keine" and edits it as an empty field', () => {
+    fixture.detectChanges();
+    settings.next(makeInfo(true));
+    fixture.detectChanges();
+    expect(text()).toContain('Master-PIN');
+    expect(text()).toContain('Keine');
+    const component = fixture.componentInstance;
+    component.startEditing();
+    expect(component.draft['MASTER_PIN']).toBe('');
+    expect(component.isValid('MASTER_PIN')).toBeTrue();
+    expect(component.getChanges()).toEqual({WIFI_CHANNEL: '8'});
+    component.draft['MASTER_PIN'] = '12a4';
+    expect(component.isValid('MASTER_PIN')).toBeFalse();
+    component.draft['MASTER_PIN'] = '2468';
+    expect(component.getChanges()).toEqual({WIFI_CHANNEL: '8', MASTER_PIN: '2468'});
+  });
+
   it('offers the resolution and scale as a choice, keeping a value set by hand', () => {
     fixture.detectChanges();
     const info = makeInfo(true);

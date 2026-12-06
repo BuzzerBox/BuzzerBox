@@ -28,6 +28,9 @@
 - *Another device is controlling the BuzzerBox right now*: only one device can be the game master. If that was your own
   device and it only lost the WiFi or reloaded, it carries on by itself after a few seconds. Otherwise tap **Take
   control** (*Steuerung übernehmen*); a running game carries on on your device.
+- *Enter the master PIN*: the box has a [master PIN](hosting-a-game.md#game-master-and-screens). Ask whoever looks
+  after the box for it, or find it in `buzzerbox.txt` on the memory card (`MASTER_PIN`). *Too many wrong PINs* means
+  waiting as long as it says. The box's touch display never needs the PIN, and its settings page shows it.
 - Everything seems stuck: **Reset server** (*Server zurücksetzen*) on the home page makes all devices start over. Your
   games and savegames are kept. As the last resort, switch the box off and on again; **Continue game** then carries on
   with a game that was running.

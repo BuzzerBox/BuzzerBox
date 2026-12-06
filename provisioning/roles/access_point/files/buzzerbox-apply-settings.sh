@@ -137,6 +137,8 @@ isValid() {
     TOUCH_DISPLAY_ROTATION) [[ "${value}" =~ ^(0|90|180|270)$ ]] ;;
     SCREEN_MODE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^[1-9][0-9]{2,3}x[1-9][0-9]{2,3}(@[1-9][0-9]{1,2}(\.[0-9]{1,3})?)?$ ]] ;;
     TOUCH_DISPLAY_SCALE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^(1(\.[0-9]{1,2})?|2(\.[0-9]{1,2})?|3(\.0{1,2})?)$ ]] ;;
+    # only read by the game server (MasterAccessHelper): 4 to 8 digits, or none
+    MASTER_PIN) [[ "${value,,}" == none ]] || [[ "${value}" =~ ^[0-9]{4,8}$ ]] ;;
     # only read by the server, which lets the master change the settings (buzzerbox-settings)
     EDIT_IN_MASTER) [[ "${value,,}" =~ ^(true|false)$ ]] ;;
     # an extension's setting (readExtensionSettings)

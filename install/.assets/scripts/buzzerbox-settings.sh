@@ -23,7 +23,7 @@ SSH_KEYS_FILE="${BUZZERBOX_SSH_KEYS_FILE:-/boot/firmware/buzzerbox-ssh-keys.txt}
 # the same as in buzzerbox-apply-ssh-keys: plain public keys only
 SSH_KEY_PATTERN='^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+={0,3}( [^[:cntrl:]]*)?$'
 KEYS=(MODES WIFI_SSID WIFI_PASSPHRASE WIFI_COUNTRY_CODE WIFI_CHANNEL WIFI_ANTENNA ANALOG_BUZZERS SERVER_IP_ADDRESS ETHERNET_IP_ADDRESS
-  SERVER_HOSTNAMES SCREEN_MODE TOUCH_DISPLAY TOUCH_DISPLAY_ROTATION TOUCH_DISPLAY_SCALE)
+  SERVER_HOSTNAMES SCREEN_MODE TOUCH_DISPLAY TOUCH_DISPLAY_ROTATION TOUCH_DISPLAY_SCALE MASTER_PIN)
 DHCP_FIRST=50
 DHCP_LAST=150
 # the settings that extensions declare, one file per extension, as buzzerbox-apply-settings reads them
@@ -106,6 +106,8 @@ isValid() {
     TOUCH_DISPLAY_ROTATION) [[ "${value}" =~ ^(0|90|180|270)$ ]] ;;
     SCREEN_MODE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^[1-9][0-9]{2,3}x[1-9][0-9]{2,3}(@[1-9][0-9]{1,2}(\.[0-9]{1,3})?)?$ ]] ;;
     TOUCH_DISPLAY_SCALE) [[ "${value,,}" == auto ]] || [[ "${value}" =~ ^(1(\.[0-9]{1,2})?|2(\.[0-9]{1,2})?|3(\.0{1,2})?)$ ]] ;;
+    # only read by the game server (MasterAccessHelper): 4 to 8 digits, or none
+    MASTER_PIN) [[ "${value,,}" == none ]] || [[ "${value}" =~ ^[0-9]{4,8}$ ]] ;;
     # an extension's setting (readExtensionSettings)
     *) [ -n "${extensionPatterns[${key}]+set}" ] && [[ "${value}" =~ ${extensionPatterns[${key}]} ]] ;;
   esac

@@ -53,6 +53,31 @@ connection is lost and queues what is sent meanwhile. The server forgets a clien
 reconnect `GameService.onReconnected()` registers again: screens reload, a master in the setup registers again
 (keeping its form), and a master in a game reloads and rejoins it.
 
+## The master PIN
+
+Without a PIN, any device on the box's WiFi can become the master, or take over from it. `MASTER_PIN` in
+`buzzerbox.txt` (4 to 8 digits; `none`, the default, turns it off, see [box settings](box-settings.md)) stops that.
+`MasterAccessService` reads it from the file once, when the server starts (`BoxSettingsService.getStartupSetting()`), so
+it doesn't depend on `buzzerbox-apply-settings` and also works on a box updated from an older image.
+
+- A device that would become the master (no master connected, or `takeOver`) needs one of: the PIN in
+  `IRegisterMasterPacket.pin`, a valid `masterToken`, or a connection from the box itself (127.0.0.1 or ::1, without
+  `X-Forwarded-For`, `X-Real-IP` or `Forwarded`: the touch display). Otherwise the server answers with
+  `RESPONSE_PACKET` `wasSuccessful: false` and `pinRefusal` (`required`, `wrong`, `tooManyAttempts` with
+  `retryAfterSeconds`), closes the connection, and the current master stays. A device that is refused because another
+  master is connected (no `takeOver`) gets the usual refusal, without `pinRefusal`.
+- Wrong PINs are counted per address: after 5 the address waits a minute, twice as long after each further lock, up
+  to 30 minutes. A right PIN forgets them.
+- Every master gets **`MASTER_ACCESS`** (`IMasterAccessPacket`) with a token, also without a PIN. The client keeps it
+  in `localStorage` (`buzzerbox-master-token`) and sends it with every `REGISTER_MASTER`, so a reconnect, a reload or a
+  rejoin after `LOST_MASTER` doesn't ask again. A device that registers with the valid token keeps it; any other new
+  master gets a new one, which ends the old one. The server keeps it in memory, so a restart asks for the PIN again.
+- The client shows the PIN form on the refused master's page (`master-already-registered`) and doesn't retry by itself
+  while it waits for it; `GameService.registerWithPin()` sends it once, with `takeOver` if the PIN was asked for a
+  takeover.
+- Extensions check the token with `IExtensionHost.isMasterToken()` or `GET /master/verify`, see
+  [extensions](extensions.md#the-master).
+
 ## Game states
 
 `GameService` on the server moves through `EGameStates`:
@@ -94,6 +119,8 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   `NEW_MASTER_ACCEPTED` with the teams, questions and `IGameState`, and the game goes on. Another device can only
   join as master with `takeOver`; the server then sends the old master `MASTER_TAKEN_OVER` and closes its connection.
   This also works while the old master is still connected. Without `takeOver`, a second master is refused.
+- **The master PIN.** With `MASTER_PIN` in `buzzerbox.txt` (see [master PIN](#the-master-pin) below), becoming the
+  master and taking over need the PIN, so that a guest on the box's WiFi can't.
 - **Ending.** `END_GAME` shows the end screen. `RESET_SERVER` (pause, discard, or *Reset server* on the home page)
   goes back to `WAITING_FOR_SETUP`; with `discardState`, the autosave deletes the state instead of keeping it.
 - `WAITING_FOR_ACTION` is in the enum but not used.

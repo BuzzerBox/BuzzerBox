@@ -1,10 +1,12 @@
 import * as WebSocket from "ws";
+import {IncomingMessage} from "http";
 import {HttpServerService} from "./http-server.service";
 import {Observable, Subject} from "rxjs";
 import {WebSocketConnection} from "../objects/web-socket-connection";
 import {EPacketTypes, IGamePacket, IWebSocketMessage} from '../../shared/shared';
 import {AbstractLoggerService} from "../../shared/services/abstract-logger.service";
 import {LoggerService} from './logger.service';
+import {MasterAccessService} from './master-access.service';
 
 export class WebSocketService {
     private static instance: WebSocketService;
@@ -53,8 +55,9 @@ export class WebSocketService {
     public start(): Observable<WebSocketConnection> {
         console.log('Starting WebSocketServer!')
         if (this.isStarted) {
-            this.webSocketServer.on('connection', (ws: WebSocket) => {
-                const wsc: WebSocketConnection = new WebSocketConnection(ws);
+            this.webSocketServer.on('connection', (ws: WebSocket, request: IncomingMessage) => {
+                const wsc: WebSocketConnection = new WebSocketConnection(ws, request.socket.remoteAddress ?? '',
+                    MasterAccessService.isFromBoxItself(request));
                 // send some arbitrary message such that the connecting device knows that the connection was successful
                 wsc.send<IGamePacket>({packetType: EPacketTypes.WEBSOCKET_CONNECTION_SUCCESSFUL})
                 this.newConnectionEstablishedSubject.next(wsc);
