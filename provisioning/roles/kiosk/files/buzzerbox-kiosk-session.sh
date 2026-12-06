@@ -195,10 +195,14 @@ runBrowser() {
     swaymsg "workspace ${name}" > /dev/null
     # the cache is in /tmp (a tmpfs), so it doesn't wear the eMMC and starts empty after every boot. 64 MB, as videos
     # are cached too.
+    # WebRtcPipeWireCamera is off: Chromium would look for cameras through the xdg desktop portal, which the kiosk
+    # doesn't run, and that search never ends, so navigator.mediaDevices.enumerateDevices() would never resolve. Without
+    # it, Chromium scans the V4L2 devices directly.
     /usr/bin/chromium \
       --ozone-platform=wayland \
       --noerrdialogs --disable-infobars --no-first-run --password-store=basic --disable-restore-session-state \
       --disk-cache-dir="/tmp/buzzerbox-${name}-cache" --disk-cache-size=67108864 \
+      --disable-features=WebRtcPipeWireCamera \
       "$@" &
     pid=$!
     swaymsg "assign [pid=${pid}] workspace ${name}" > /dev/null
