@@ -299,10 +299,6 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     return MediaKindHelper.getName(this.question?.mediaDetails);
   }
 
-  public getMediaIcon(): string {
-    return MediaKindHelper.getIcon(this.question?.mediaDetails);
-  }
-
   /**
    * Audio has nothing to hide, its note is always shown (see MediaQuestionComponent); video and audio are played in the
    * media controls
@@ -424,6 +420,13 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
   /**
    * A, B, C, … as on a quiz show, so players can call out their answer
    */
+  /**
+   * The title of the master's box with the question, and its answers if it has answer options
+   */
+  public getQuestionBoxTitle(): string {
+    return t(this.question?.show ? 'play.questionAndAnswers' : 'common.question');
+  }
+
   public getAnswerLetter(index: number): string {
     return String.fromCharCode('A'.charCodeAt(0) + index);
   }

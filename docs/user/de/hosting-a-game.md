@@ -123,13 +123,19 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 - Die Frage und ihre Antworten lassen sich auf der Anzeige zeigen oder verbergen. Tippe sie an, um sie zu zeigen. Je
   nachdem, wie das Spiel erstellt wurde, beginnt eine Frage mit verborgenen Antworten oder zeigt sie erst nach ihrem
   Video, Audio oder ihrer Bildserie.
+- Die Frage und ihre Antworten stehen in einem Kasten, **Frage & Antworten**.
 - **Notizen**, falls die Frage welche hat, sind nur für dich; die Anzeige zeigt sie nie.
+- **Nächste Frage 4/12**, der letzte Kasten nach den Notizen, zeigt eine Vorschau der nächsten Frage. Sie beginnt
+  eingeklappt als eine Zeile mit dem Text der Frage; tippe sie an, um sie aufzuklappen, mit den Antworten (einem Haken
+  an den richtigen) und einem kleinen Bild ihres Mediums. Nur du siehst sie, und sie merkt sich auf diesem Gerät, ob
+  sie aufgeklappt ist. Auf der Begrüßung zeigt sie die erste Frage, nach der letzten Frage verschwindet sie.
 
 ![Eine Frage mit ihren Antworten auf der Anzeige](../images/screen-question2.jpg)
 
 ### Medien
 
-Eine Frage mit Bild, Video, Audio oder Bildserie hat bei der Spielleitung ihre Mediensteuerung:
+Eine Frage mit Bild, Video, Audio oder Bildserie hat bei der Spielleitung ihre Mediensteuerung, in einer zweiten Zeile
+des Kastens **Steuerung**, unter den Knöpfen, die Frage, Antworten und Medium auf der Anzeige zeigen oder verbergen:
 
 - **Abspielen** und **Pausieren**, und **Von vorne** für Video und Audio. Die Medien laufen auf allen Anzeigen
   gleichzeitig.

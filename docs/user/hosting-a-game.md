@@ -119,13 +119,20 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
   **End game** (*Spiel beenden*) takes its place.
 - The question and its answers can be shown or hidden on the screen. Tap them to show them. A question may start with
   them hidden, or show them only after its video, audio or slideshow, depending on how the game was made.
+- The question and its answers are in one box, **Question & answers** (*Frage & Antworten*).
 - **Notes**, if the question has any, are only for you; the screen never shows them.
+- **Next question 4/12** (*Nächste Frage 4/12*), the last box after the notes, previews the next question. It starts
+  folded into one line with the question's text; tap it to open it, with the answers (the correct ones ticked) and a
+  small picture of its media. Only you see it, and it remembers on this device whether it is open. On the welcome
+  screen it shows the first question, and after the last question it is gone.
 
 ![A question with its answers on the screen](images/screen-question2.jpg)
 
 ### Media
 
-A question with an image, video, audio or slideshow has its media controls on the game master:
+A question with an image, video, audio or slideshow has its media controls on the game master, in a second row of the
+**Controls** box (*Steuerung*), below the buttons that show or hide the question, the answers and the media on the
+screen:
 
 - **Play** and **Pause**, and **Restart** (*Von vorne*) for video and audio. The media play on every screen at the
   same time.

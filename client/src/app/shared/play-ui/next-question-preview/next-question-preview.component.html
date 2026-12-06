@@ -1,0 +1,58 @@
+@if (getNextQuestion(); as next) {
+  <!-- a box like the question's, with its title on a tab at the top right; the whole box folds and unfolds it -->
+  <div class="control-box" role="group" [attr.aria-label]="'play.upNext.title' | transloco">
+    <span class="control-box-tab">
+      <mat-icon>skip_next</mat-icon>
+      {{'play.upNext.label' | transloco: {current: getNextNumber(), total: getTotal()} }}
+      @if (getPointsLabel(next); as points) {
+        <span class="preview-points">{{points}}</span>
+      }
+    </span>
+    <button type="button" class="preview-toggle" (click)="toggle()" [attr.aria-expanded]="expanded"
+            [title]="(expanded ? 'play.upNext.collapseHint' : 'play.upNext.expandHint') | transloco">
+      @if (!expanded) {
+        @if (next.mediaDetails) {
+          <mat-icon class="preview-media-icon">{{getMediaIcon(next)}}</mat-icon>
+        }
+        <span class="preview-text-line">{{next.text}}</span>
+      } @else {
+        <span class="preview-body">
+          @if (next.mediaDetails) {
+            <span class="preview-media" [title]="getMediaName(next)">
+              @if (getThumbnail(next); as thumb) {
+                @if (thumb.kind === 'video') {
+                  <video [src]="thumb.src" preload="metadata" muted playsinline disablepictureinpicture tabindex="-1"></video>
+                } @else {
+                  <img [src]="thumb.src" [alt]="getMediaName(next)" loading="lazy">
+                }
+              }
+              <span class="preview-media-badge">
+                <mat-icon>{{getMediaIcon(next)}}</mat-icon>
+                @if (getSlideCount(next) > 1) {
+                  <span>{{getSlideCount(next)}}</span>
+                }
+              </span>
+            </span>
+          }
+          <span class="preview-content">
+            <span class="preview-text">{{next.text}}</span>
+            @if (next.show && next.answers?.length) {
+              <span class="preview-answers" role="list">
+                @for (answer of next.answers; track $index; let i = $index) {
+                  <span role="listitem" class="preview-answer" [class.correct]="answer.isCorrect">
+                    <span class="letter">{{getAnswerLetter(i)}}</span>
+                    <span class="answer-text">{{answer.text}}</span>
+                    @if (answer.isCorrect) {
+                      <mat-icon class="correct-icon" [title]="'play.correctAnswer' | transloco">check</mat-icon>
+                    }
+                  </span>
+                }
+              </span>
+            }
+          </span>
+        </span>
+      }
+      <mat-icon class="preview-chevron">{{expanded ? 'expand_less' : 'expand_more'}}</mat-icon>
+    </button>
+  </div>
+}
