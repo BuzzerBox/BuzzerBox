@@ -985,8 +985,16 @@
       },
       "masterHint": "The screen shows this welcome, and the buzzers are locked. “Start game” shows the first question and releases the buzzers."
     },
+    "questionAndAnswers": "Question & answers",
+    "controls": "Controls",
     "onScreen": "On the screen",
     "notes": "Notes",
+    "upNext": {
+      "title": "Next question",
+      "label": "Next question {{current}}/{{total}}",
+      "expandHint": "Show the next question with its answers (only here, not on the screen)",
+      "collapseHint": "Fold the preview of the next question"
+    },
     "correctAnswer": "Correct answer",
     "revealQuestionHint": "Tap to show the question on the screen",
     "revealAnswersHint": "Tap to show the answers on the screen",

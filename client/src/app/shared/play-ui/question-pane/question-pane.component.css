@@ -232,15 +232,15 @@ mat-card-content {
   padding: 16px;
   border: 1px solid #c4c4c4;
   /* the tab's corner */
-  border-radius: 8px 0 8px 8px;
+  border-radius: 0 8px 8px 8px;
   background-color: #f5f5f5;
 }
 
-/* a tab on the box's top right corner, so the controls have the whole row and go below each other when it's too narrow */
+/* a tab on the box's top left corner, so the controls have the whole row and go below each other when it's too narrow */
 .control-box-tab {
   position: absolute;
   bottom: 100%;
-  right: -1px;
+  left: -1px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -259,14 +259,47 @@ mat-card-content {
   display: block;
 }
 
-.control-box.visibility {
-  justify-content: center;
+/*
+ * The master's question and its answers share one box. The answers fill the box's width, so the question starts at
+ * the left edge of the first answer, and they keep enough distance for the dashed outline of hidden answers (4px
+ * outside them) to stay clear of the question.
+ */
+.control-box.question-box .answer-grid {
+  gap: 8px;
+  margin-top: 20px;
 }
 
-/* the master has no media in the answers' place, so they just follow the question */
-:host(:not(.screen)) .videooptions {
-  display: block;
-  flex: none;
+.control-box.question-box .answer-cell button {
+  width: 100%;
+  height: 100% !important;
+}
+
+.question-box .answer-cell:last-child:nth-child(odd):not(:first-child) button {
+  width: calc(50% - 4px);
+}
+
+.question-box .found-answers {
+  margin-top: 8px;
+}
+
+/* the master's controls: a row for what the screens show, and a second one for the media if the question has any */
+.control-box.controls {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.controls-row.media {
+  padding-top: 12px;
+  border-top: 1px solid #dcdcdc;
 }
 
 /* as high as the answers need, with text of a fixed size, rather than the screens' 2:1 tiles that scale their text */

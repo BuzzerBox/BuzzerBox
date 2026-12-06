@@ -11,6 +11,10 @@
     @if (isMaster) {
       <p class="welcome-hint">{{'play.welcome.masterHint' | transloco}}</p>
     }
+    @if (isMaster) {
+      <!-- what comes next, read-only and only here: the screens never see it -->
+      <app-next-question-preview></app-next-question-preview>
+    }
   </mat-card-content>
 } @else if (isQuestionExisting()) {
   <!-- the master has the question's number and points in its toolbar, which leaves more room for the question -->
@@ -32,48 +36,50 @@
   }
   <mat-card-content>
     @if (isMaster) {
-      <!-- what the screens show of the question, in one place; clicking a part shows or hides it -->
-      <div class="control-box visibility" role="group" [attr.aria-label]="'play.onScreen' | transloco">
-        <span class="control-box-tab"><mat-icon>tv</mat-icon> {{'play.onScreen' | transloco}}</span>
-        <button type="button" class="screen-visibility" [class.hidden-on-screen]="!showQuestion"
-          [disabled]="!canToggleQuestion()" (click)="toggleQuestionVisibility()"
-          [title]="canToggleQuestion() ? getQuestionVisibilityTitle() : ''">
-          <mat-icon>{{ showQuestion ? 'visibility' : 'visibility_off' }}</mat-icon>
-          <span>{{'common.question' | transloco}}{{getQuestionVisibilityNote()}}</span>
-          @if (canToggleQuestion()) {
-            <span class="visibility-action">{{ (showQuestion ? 'common.hide' : 'common.show') | transloco }}</span>
-          }
-        </button>
-        @if (question.show) {
-          <button type="button" class="screen-visibility" [class.hidden-on-screen]="!showAnswers"
-            [disabled]="!canToggleAnswers()" (click)="toggleAnswersVisibility()"
-            [title]="canToggleAnswers() ? getAnswersVisibilityTitle() : ''">
-            <mat-icon>{{ showAnswers ? 'visibility' : 'visibility_off' }}</mat-icon>
-            <span>{{'common.answers' | transloco}}{{getAnswersVisibilityNote()}}</span>
-            @if (canToggleAnswers()) {
-              <span class="visibility-action">{{ (showAnswers ? 'common.hide' : 'common.show') | transloco }}</span>
+      <!-- one box for the controls: what the screens show (a click shows or hides a part), and below it the media's -->
+      <div class="control-box controls" role="group" [attr.aria-label]="'play.controls' | transloco">
+        <span class="control-box-tab"><mat-icon>tune</mat-icon> {{'play.controls' | transloco}}</span>
+        <div class="controls-row visibility" role="group" [attr.aria-label]="'play.onScreen' | transloco">
+          <button type="button" class="screen-visibility" [class.hidden-on-screen]="!showQuestion"
+            [disabled]="!canToggleQuestion()" (click)="toggleQuestionVisibility()"
+            [title]="canToggleQuestion() ? getQuestionVisibilityTitle() : ''">
+            <mat-icon>{{ showQuestion ? 'visibility' : 'visibility_off' }}</mat-icon>
+            <span>{{'common.question' | transloco}}{{getQuestionVisibilityNote()}}</span>
+            @if (canToggleQuestion()) {
+              <span class="visibility-action">{{ (showQuestion ? 'common.hide' : 'common.show') | transloco }}</span>
             }
           </button>
-        }
-        @if (hasMediaVisibility()) {
-          <button type="button" class="screen-visibility" [class.hidden-on-screen]="!isMediaShown()"
-            (click)="toggleMedia()" [title]="getMediaToggleTitle()">
-            <mat-icon>{{ isMediaShown() ? 'visibility' : 'visibility_off' }}</mat-icon>
-            <span>{{getMediaName()}}</span>
-            <span class="visibility-action">{{getMediaToggleAction()}}</span>
-          </button>
+          @if (question.show) {
+            <button type="button" class="screen-visibility" [class.hidden-on-screen]="!showAnswers"
+              [disabled]="!canToggleAnswers()" (click)="toggleAnswersVisibility()"
+              [title]="canToggleAnswers() ? getAnswersVisibilityTitle() : ''">
+              <mat-icon>{{ showAnswers ? 'visibility' : 'visibility_off' }}</mat-icon>
+              <span>{{'common.answers' | transloco}}{{getAnswersVisibilityNote()}}</span>
+              @if (canToggleAnswers()) {
+                <span class="visibility-action">{{ (showAnswers ? 'common.hide' : 'common.show') | transloco }}</span>
+              }
+            </button>
+          }
+          @if (hasMediaVisibility()) {
+            <button type="button" class="screen-visibility" [class.hidden-on-screen]="!isMediaShown()"
+              (click)="toggleMedia()" [title]="getMediaToggleTitle()">
+              <mat-icon>{{ isMediaShown() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              <span>{{getMediaName()}}</span>
+              <span class="visibility-action">{{getMediaToggleAction()}}</span>
+            </button>
+          }
+        </div>
+        @if (question.mediaDetails) {
+          <div class="controls-row media" role="group" [attr.aria-label]="'play.media.controls' | transloco">
+            <app-media-remote [question]="question"></app-media-remote>
+          </div>
         }
       </div>
-      @if (question.mediaDetails) {
-        <div class="control-box media" role="group" [attr.aria-label]="'play.media.controls' | transloco">
-          <span class="control-box-tab"><mat-icon>{{getMediaIcon()}}</mat-icon> {{'play.media.controls' | transloco}}</span>
-          <app-media-remote [question]="question"></app-media-remote>
-        </div>
-      }
     }
     @if (isMaster) {
-      <div class="control-box content" role="group" [attr.aria-label]="'common.question' | transloco">
-        <span class="control-box-tab"><mat-icon>help_outline</mat-icon> {{'common.question' | transloco}}</span>
+      <!-- the question and its answers in one box, which saves the height of a second box -->
+      <div class="control-box content question-box" role="group" [attr.aria-label]="getQuestionBoxTitle()">
+        <span class="control-box-tab"><mat-icon>help_outline</mat-icon> {{getQuestionBoxTitle()}}</span>
         @if (!showQuestion && canToggleQuestion()) {
           <!-- hidden on the screens: a tap asks to reveal it -->
           <div class="question-text hidden-on-screen-content can-reveal" role="button" tabindex="0"
@@ -82,43 +88,51 @@
         } @else {
           <div class="question-text" [class.hidden-on-screen-content]="!showQuestion">{{getQuestionText()}}</div>
         }
+        @if (getFoundAnswersText(); as foundAnswers) {
+          <div class="found-answers" role="status">{{foundAnswers}}</div>
+        }
+        <!-- questions without answer options (unchecked in setup) may still hold placeholder answers from old games -->
+        @if (question.show) {
+          <ng-container [ngTemplateOutlet]="answerGrid"></ng-container>
+        }
       </div>
     } @else if (showQuestion) {
       <div class="question-text" [class.without-answers]="!question.show" [appFitText]="true">{{getQuestionText()}}</div>
     } @else {
       <div class="question-text">???</div>
     }
-    <!-- with media, the screens keep the answers in a band at the bottom, also while the media is hidden -->
-    <div class="videooptions" [class.below-media]="!!question.mediaDetails">
-      @if (question.mediaDetails && !isMaster) {
-        <div class="bottom">
-          <app-media-question [media]="question.mediaDetails"></app-media-question>
-        </div>
-      }
-      <div class="top">
-        @if (getFoundAnswersText(); as foundAnswers) {
-          <!-- a question with several correct answers goes on until all are found -->
-          <div class="found-answers" role="status">{{foundAnswers}}</div>
-        }
-        <!-- questions without answer options (unchecked in setup) may still hold placeholder answers from old games -->
-        @if (question.show && isMaster) {
-          <div class="control-box content" role="group" [attr.aria-label]="'common.answers' | transloco">
-            <span class="control-box-tab"><mat-icon>format_list_bulleted</mat-icon> {{'common.answers' | transloco}}</span>
-            <ng-container [ngTemplateOutlet]="answerGrid"></ng-container>
+    @if (!isMaster) {
+      <!-- with media, the screens keep the answers in a band at the bottom, also while the media is hidden -->
+      <div class="videooptions" [class.below-media]="!!question.mediaDetails">
+        @if (question.mediaDetails) {
+          <div class="bottom">
+            <app-media-question [media]="question.mediaDetails"></app-media-question>
           </div>
-        } @else if (question.show && showAnswers) {
-          <ng-container [ngTemplateOutlet]="answerGrid"></ng-container>
-        } @else if (question.show) {
-          <!-- the screens keep the answers' space while they are hidden, so nothing moves when they appear -->
-          <div class="answer-grid" aria-hidden="true"></div>
         }
+        <div class="top">
+          @if (getFoundAnswersText(); as foundAnswers) {
+            <!-- a question with several correct answers goes on until all are found -->
+            <div class="found-answers" role="status">{{foundAnswers}}</div>
+          }
+          <!-- questions without answer options (unchecked in setup) may still hold placeholder answers from old games -->
+          @if (question.show && showAnswers) {
+            <ng-container [ngTemplateOutlet]="answerGrid"></ng-container>
+          } @else if (question.show) {
+            <!-- the screens keep the answers' space while they are hidden, so nothing moves when they appear -->
+            <div class="answer-grid" aria-hidden="true"></div>
+          }
+        </div>
       </div>
-    </div>
+    }
     @if (isMaster && question.notes) {
       <div class="control-box content" role="group" [attr.aria-label]="'play.notes' | transloco">
         <span class="control-box-tab"><mat-icon>sticky_note_2</mat-icon> {{'play.notes' | transloco}}</span>
         <div class="notes-text">{{question.notes}}</div>
       </div>
+    }
+    @if (isMaster) {
+      <!-- what comes next, read-only and only here: the screens never see it -->
+      <app-next-question-preview></app-next-question-preview>
     }
   </mat-card-content>
 }

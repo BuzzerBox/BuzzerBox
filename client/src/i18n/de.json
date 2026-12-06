@@ -985,8 +985,16 @@
       },
       "masterHint": "Die Anzeige zeigt diese Begrüßung, die Buzzer sind gesperrt. „Spiel starten“ zeigt die erste Frage und gibt die Buzzer frei."
     },
+    "questionAndAnswers": "Frage & Antworten",
+    "controls": "Steuerung",
     "onScreen": "Auf der Anzeige",
     "notes": "Notizen",
+    "upNext": {
+      "title": "Nächste Frage",
+      "label": "Nächste Frage {{current}}/{{total}}",
+      "expandHint": "Die nächste Frage mit ihren Antworten zeigen (nur hier, nicht auf der Anzeige)",
+      "collapseHint": "Die Vorschau der nächsten Frage einklappen"
+    },
     "correctAnswer": "Richtige Antwort",
     "revealQuestionHint": "Antippen, um die Frage auf der Anzeige zu zeigen",
     "revealAnswersHint": "Antippen, um die Antworten auf der Anzeige zu zeigen",
