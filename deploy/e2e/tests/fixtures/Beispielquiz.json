@@ -1,0 +1,39 @@
+{
+  "formatVersion": 4,
+  "kind": "bundle",
+  "gameName": "Playwright Beispielquiz",
+  "game": {
+    "formatVersion": 4,
+    "kind": "game",
+    "version": 1,
+    "savedAt": "2026-10-16T00:00:00.000Z",
+    "scoring": {
+      "doubleAnswer": "none",
+      "wrongAnswer": "none"
+    },
+    "questions": [
+      {
+        "text": "Wie heißt die Hauptstadt von Australien?",
+        "answers": [
+          { "text": "Sydney", "isCorrect": false },
+          { "text": "Melbourne", "isCorrect": false },
+          { "text": "Canberra", "isCorrect": true },
+          { "text": "Perth", "isCorrect": false }
+        ],
+        "show": true,
+        "points": 1
+      },
+      {
+        "text": "Welches dieser Tiere ist ein weiblicher Löwe?",
+        "answers": [
+          { "text": "Tiger", "isCorrect": false },
+          { "text": "Löwin", "isCorrect": true },
+          { "text": "Gepard", "isCorrect": false },
+          { "text": "Puma", "isCorrect": false }
+        ],
+        "show": true,
+        "points": 2
+      }
+    ]
+  }
+}
