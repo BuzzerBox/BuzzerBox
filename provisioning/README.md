@@ -123,7 +123,11 @@ choice. That is often 4K, which a Raspberry Pi 4 doesn't draw smoothly. Without 
 (TVs often list 120 Hz first). The kiosk only sets modes that the TV offers: sway would take any mode, and a TV that
 can't show it drops the input, which leaves the screen black. Otherwise it takes the TV's own choice and says so in
 `journalctl -b | grep buzzerbox-kiosk`. The setting is read when the kiosk starts, so a change counts after the next
-restart of the box. It doesn't affect the touch display, which always runs at its own resolution.
+restart of the box. It doesn't affect the touch display, which always runs at its own resolution. A mode of an
+extension may ask for another resolution while it is on (`IServerExtension.screenMode`, see
+[extensions](../docs/extensions.md#modes)): the game server writes it to `/run/buzzerbox-server/screen-mode`, which the
+kiosk reads every two seconds, and the kiosk sets it on the TV the same way, and `SCREEN_MODE` again once the file is
+empty or gone (the quiz, or the server stopped). The TV is black for a moment while it switches.
 
 `TOUCH_DISPLAY` (`5inch`, `7inch` or `10inch`) is for a Raspberry Pi Touch Display 2 on the DSI connector `DISP1`; the
 10" one needs that connector's four lanes. The box then shows the master on the display and the screen on HDMI. Another

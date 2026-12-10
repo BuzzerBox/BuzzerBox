@@ -61,6 +61,7 @@ and `/srv/storage`.
 | `softReleaseKey` | `KeyQ` | The key that stands for the box's release button. |
 | `softReleaseByte` | `71` | The byte of the box's release button, written like `buzzers[].byte`. |
 | `enableBrowserKeypressEvents` | `false` | Whether screens send key presses as buzzers and the server takes them. For development and the test environment. |
+| `screenModeFile` | `/run/buzzerbox-server/screen-mode` | Where the server writes the TV's resolution that the mode which is on asks for (`IServerExtension.screenMode`, see [extensions](extensions.md#modes)), which the box's kiosk follows; empty for `SCREEN_MODE`. Nothing is written if its folder doesn't exist (in development). |
 | `boxSettingsFile` | `/etc/buzzerbox/box.conf` | The settings of this box that `buzzerbox-apply-settings` writes, read once when the server starts. Today it holds `ANALOG_BUZZERS`; with `no`, the server offers none of `buzzers[]` and leaves the serial port alone. A missing file means the defaults. |
 
 ### `serial`: the box's microcontroller
