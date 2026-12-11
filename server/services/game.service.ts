@@ -73,6 +73,7 @@ import {StorageService} from './storage.service';
 import {AutosaveService} from './autosave.service';
 import {ClockService} from './clock.service';
 import {MasterAccessService} from './master-access.service';
+import {ScreenModeService} from './screen-mode.service';
 import {IExtensionHost, IServerExtension, TExtensionPacketHandler} from '../extensions/server-extension';
 
 export class GameService {
@@ -113,6 +114,8 @@ export class GameService {
     private previewTeams: IPreviewTeam[] = [];
     // the extensions that started, see startExtensions()
     private readonly startedExtensionIds = new Set<string>();
+    // the extensions that started, by ID, for the TV's resolution of their mode (applyScreenMode)
+    private readonly startedExtensions = new Map<string, IServerExtension>();
     // the extension whose mode is on, which the master and the screens follow, or null for the quiz
     private activeExtensionId: string | null = null;
     // the modes startServer() resolved from MODES of buzzerbox.txt, which isModeEnabled() tells the extensions while they
@@ -191,6 +194,7 @@ export class GameService {
             try {
                 extension.start(this.makeExtensionHost());
                 this.startedExtensionIds.add(extension.id);
+                this.startedExtensions.set(extension.id, extension);
                 if (extension.hasMode) {
                     modeIds.push(extension.id);
                 }
@@ -208,6 +212,21 @@ export class GameService {
             this.activeExtensionId = this.modes[0];
         }
         LoggerService.log(`The box runs ${this.modes.join(', ')} and starts in ${this.modes[0]}`);
+        this.applyScreenMode();
+    }
+
+    /**
+     * Asks the kiosk for the TV's resolution of the mode that is on (IServerExtension.screenMode), or for SCREEN_MODE
+     */
+    private applyScreenMode(): void {
+        const extension = this.activeExtensionId == null ? undefined : this.startedExtensions.get(this.activeExtensionId);
+        let mode: string | undefined;
+        try {
+            mode = extension?.screenMode?.();
+        } catch (e) {
+            LoggerService.error(`Could not get the screen mode of ${extension?.id}`, e);
+        }
+        ScreenModeService.get().apply(mode);
     }
 
     private isModeEnabled(mode: string): boolean {
@@ -409,6 +428,7 @@ export class GameService {
         } else if (extensionId !== this.activeExtensionId) {
             this.activeExtensionId = extensionId;
             LoggerService.log(`The mode is now ${extensionId ?? 'the quiz'}`);
+            this.applyScreenMode();
             // the screens show the mode's pages now, not the teams the master was entering
             this.setPreviewTeams([]);
         }
