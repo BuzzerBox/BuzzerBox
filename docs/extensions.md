@@ -146,6 +146,17 @@ pages of its own for the master (`masterRoutes`, under `/master/`) and for the s
 - The mode's own pages switch it off again with `GameService.setActiveExtension(null)`; the master then shows its home
   page, and the screens the quiz's.
 - A mode that this build of the client doesn't know shows the quiz's pages.
+- **The TV's resolution:** a mode that draws more than the quiz may ask for less than `SCREEN_MODE` while it is on,
+  e.g. 1280×720 on the Raspberry Pi, with `IServerExtension.screenMode()`. It returns a value in `SCREEN_MODE`'s format
+  (`1280x720@60`, or `auto`), or `undefined` for `SCREEN_MODE`. The server asks it after `start()` and whenever the mode
+  is switched on, and `ScreenModeService` writes the answer to `screenModeFile` (`/run/buzzerbox-server/screen-mode`,
+  the server unit's `RuntimeDirectory`); a value `SCREEN_MODE` wouldn't take is ignored with a warning. The box's kiosk
+  reads that file every two seconds and sets the resolution on the TV (only one the TV offers, like `SCREEN_MODE`), and
+  `SCREEN_MODE` again when the quiz is on or the server stopped. The TV is black for a moment while it switches, and the
+  screen's page gets a resize. To let the box decide, the extension reads the value from a box setting of its own
+  (`IExtensionHost.getBoxSetting()`, see [Box settings](#box-settings)). The kiosk session
+  (`buzzerbox-kiosk-session`) comes with the box's image, not with an update bundle: a box from an older image keeps
+  `SCREEN_MODE` in every mode.
 
 What happens on the mode's pages is up to the extension, e.g. talking to a server of its own through the box's web
 server.

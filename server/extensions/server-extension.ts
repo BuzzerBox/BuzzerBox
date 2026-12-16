@@ -16,6 +16,14 @@ export interface IServerExtension {
      */
     readonly hasMode?: boolean;
 
+    /**
+     * The TV's resolution while the extension's mode is on, in SCREEN_MODE's format (e.g. "1280x720@60", or "auto"),
+     * or undefined for SCREEN_MODE of buzzerbox.txt. Asked after start() and whenever the mode is switched on; the
+     * box's kiosk then sets it on the TV (see ScreenModeService), and SCREEN_MODE again once the mode is off. E.g. a
+     * mode that draws more than the quiz may ask for less than Full HD on the Raspberry Pi.
+     */
+    screenMode?(): string | undefined;
+
     start(host: IExtensionHost): void;
 }
 

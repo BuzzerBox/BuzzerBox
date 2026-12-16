@@ -13,6 +13,9 @@ TOUCH_DISPLAY_SCALE=1
 # more than a Pi 4 draws smoothly, and the kernel's forced mode (roles/base) doesn't match what most TVs offer, so it
 # falls back to the preferred one too.
 SCREEN_MODE="1920x1080@60Hz"
+# The TV's resolution that the mode which is on asks for (e.g. a game that draws more than the quiz), written by the game
+# server (ScreenModeService) while it runs; empty or missing: SCREEN_MODE
+MODE_SCREEN_FILE="/run/buzzerbox-server/screen-mode"
 
 log() {
   echo "buzzerbox-kiosk: $*" >&2
@@ -38,11 +41,33 @@ if [ -f "${KIOSK_FILE}" ]; then
   done < "${KIOSK_FILE}"
 fi
 # "1920x1080@60" from buzzerbox.txt, as sway wants it; "auto" leaves the mode to the TV
-case "${SCREEN_MODE}" in
-  auto) SCREEN_MODE="" ;;
-  *@*Hz) ;;
-  *@*) SCREEN_MODE="${SCREEN_MODE}Hz" ;;
-esac
+# mode::string
+# -> prints it as sway wants it, nothing for "auto"
+swayMode() {
+  case "$1" in
+    auto) ;;
+    *@*Hz) echo "$1" ;;
+    *@*) echo "$1Hz" ;;
+    *) echo "$1" ;;
+  esac
+}
+SCREEN_MODE="$(swayMode "${SCREEN_MODE}")"
+BOX_SCREEN_MODE="${SCREEN_MODE}"
+
+# The mode the TV should have now, as sway wants it: what the mode which is on asks for (MODE_SCREEN_FILE), if the file
+# holds one that SCREEN_MODE would take, else SCREEN_MODE
+wantedScreenMode() {
+  local wanted=""
+  if [ -r "${MODE_SCREEN_FILE}" ]; then
+    wanted="$(head -n 1 "${MODE_SCREEN_FILE}")"
+  fi
+  if [[ "${wanted}" =~ ^(auto|[1-9][0-9]{2,3}x[1-9][0-9]{2,3}(@[1-9][0-9]{1,2}(\.[0-9]{1,3})?)?)$ ]]; then
+    swayMode "${wanted}"
+  else
+    echo "${BOX_SCREEN_MODE}"
+  fi
+}
+SCREEN_MODE="$(wantedScreenMode)"
 
 # output::string, e.g. "HDMI-A-2"
 # -> 0 if a display is plugged into that port: its EDID can be read
@@ -141,18 +166,24 @@ placeScreen() {
       swaymsg "output ${output} disable" > /dev/null
     fi
   done
-  log "The screen is on ${target} ($(hasDisplay "${target}" && echo "with a display" || echo "waiting for a TV"))"
+  log "The screen is on ${target} at ${mode:-its own mode} ($(hasDisplay "${target}" && echo "with a display" || echo "waiting for a TV"))"
 }
 
-# Follows the TV to the other port, to a port it is plugged into later, and to another TV on the same port. The ports
-# are read every two seconds: sway doesn't tell when a TV is plugged into HDMI-A-1, which is always there.
+# Follows the TV to the other port, to a port it is plugged into later, and to another TV on the same port, and sets
+# the resolution that the mode which is on asks for (wantedScreenMode) when it changes. The ports and the file are read
+# every two seconds: sway doesn't tell when a TV is plugged into HDMI-A-1, which is always there.
 # choice::string: what chooseScreenOutput printed for the current output
 followScreenOutput() {
-  local current="$1" choice
+  local current="$1" choice wanted
   while isSwayRunning; do
     sleep 2
     choice="$(chooseScreenOutput)"
-    if [ -n "${choice}" ] && [ "${choice}" != "${current}" ]; then
+    wanted="$(wantedScreenMode)"
+    if [ -z "${choice}" ]; then
+      continue
+    fi
+    if [ "${choice}" != "${current}" ] || [ "${wanted}" != "${SCREEN_MODE}" ]; then
+      SCREEN_MODE="${wanted}"
       placeScreen "${choice%% *}"
       current="${choice}"
     fi

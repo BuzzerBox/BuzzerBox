@@ -76,6 +76,7 @@
     }
   ],
   "boxSettingsFile": "/etc/buzzerbox/box.conf",
+  "screenModeFile": "/run/buzzerbox-server/screen-mode",
   "serial": {
     "baudRate": 115200,
     "enabled": true,

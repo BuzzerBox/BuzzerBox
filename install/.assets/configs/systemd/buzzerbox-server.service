@@ -10,6 +10,9 @@ ExecStartPre=+/usr/local/sbin/buzzerbox-update recover
 ExecStart=/usr/bin/node __INSTALL_DIR__/current/backend/server/main.js
 Restart=on-failure
 RestartSec=2
+# /run/buzzerbox-server: the TV's resolution that the mode which is on asks for, which the kiosk follows
+# (screenModeFile in config.json); gone when the server stops, and the TV goes back to SCREEN_MODE
+RuntimeDirectory=buzzerbox-server
 
 [Install]
 WantedBy=multi-user.target
