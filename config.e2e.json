@@ -1,0 +1,25 @@
+{
+  "enableBrowserKeypressEvents": true,
+  "reverseProxy": true,
+  "serial": {
+    "enabled": false
+  },
+  "udpBuzzer": {
+    "enabled": false,
+    "provisioning": {
+      "enabled": false
+    }
+  },
+  "fileServer": {
+    "localPath": "/srv/media"
+  },
+  "storage": {
+    "boxPath": "/srv/storage"
+  },
+  "update": {
+    "enabled": false
+  },
+  "boxSettings": {
+    "enabled": false
+  }
+}

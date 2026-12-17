@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Routes, RouterModule } from '@angular/router';
 import { VirtualDevBoardComponent } from './virtual-dev-board.component';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {TranslocoModule} from '@jsverse/transloco';
 import {SharedModule} from '../shared/shared.module';
 
 
@@ -18,7 +19,8 @@ const routes: Routes = [
     CommonModule,
     RouterModule.forChild(routes),
     MatButtonToggleModule,
-    SharedModule
+    SharedModule,
+    TranslocoModule
   ]
 })
 export class VirtualDevBoardModule { }

@@ -1,0 +1,41 @@
+name: buzzui-e2e
+
+x-app-build: &app-build
+  NODE_IMAGE: node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+  CONFIG_OVERRIDE: config.e2e.json
+
+services:
+  server:
+    init: true
+    build:
+      context: ../..
+      dockerfile: server/docker/Dockerfile
+      args: *app-build
+    tmpfs:
+      - /srv/storage:uid=1000,gid=1000,mode=0700
+      - /srv/media:mode=0755
+
+  client:
+    build:
+      context: ../..
+      dockerfile: client/docker/Dockerfile
+      args:
+        <<: *app-build
+        NGINX_IMAGE: nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    depends_on:
+      - server
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  playwright:
+    build: .
+    init: true
+    shm_size: 512m
+    depends_on:
+      - client
+    volumes:
+      - ./artifacts:/artifacts
+
+networks:
+  default:
+    internal: true
