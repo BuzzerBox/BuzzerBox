@@ -121,9 +121,9 @@ of the server and the client. It needs Docker and runs from the repository root:
 docker compose -f deploy/e2e/compose.yml up --build --abort-on-container-exit --exit-code-from playwright
 ```
 
-It isn't part of CI yet, so run it yourself after a change to the master, the screen, the dev board or the game
-flow. The test finds the controls by their German texts (`client/src/i18n/de.json`) and by some CSS classes, so a
-change to one of them has to change `deploy/e2e/tests/quiz.spec.ts` too.
+[Playwright E2E](../deploy/e2e/README.md#github-actions) runs on relevant pull requests and pushes to main.
+The tests find controls by their German texts (`client/src/i18n/de.json`) and CSS classes. Update the
+locators in `deploy/e2e/tests/` when those change.
 
 The client's specs run with Karma and Jasmine:
 
