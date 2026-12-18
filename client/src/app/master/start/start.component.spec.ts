@@ -1,3 +1,6 @@
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {LoadingSpinnerComponent} from '../../shared/loading-spinner/loading-spinner.component';
+import {provideTestGame} from '../../../testing/game';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StartComponent } from './start.component';
@@ -8,7 +11,9 @@ describe('StartComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ StartComponent ]
+      imports: [MatProgressSpinnerModule],
+      providers: [provideTestGame()],
+      declarations: [StartComponent, LoadingSpinnerComponent]
     })
     .compileComponents();
   });

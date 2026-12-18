@@ -7,9 +7,17 @@ import {
   platformBrowserDynamicTesting
 } from '@angular/platform-browser-dynamic/testing';
 
+import {guardWebSockets} from './testing/websocket-guard';
 import {getI18nTestingModule, SPEC_LANGUAGE} from './app/i18n/i18n-testing.module';
 import {setActiveLanguage} from './app/i18n/i18n';
 import {registerClientExtensions} from './app/extensions/extensions';
+
+const sockets = guardWebSockets(window);
+afterEach(() => sockets.verify());
+afterAll(() => {
+  sockets.restore();
+  sockets.verify();
+});
 
 // like main.ts: the extensions' box settings and texts
 registerClientExtensions();
@@ -18,8 +26,10 @@ registerClientExtensions();
 getTestBed().initTestEnvironment(
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting(), {
+    errorOnUnknownElements: true,
+    errorOnUnknownProperties: true,
     teardown: { destroyAfterEach: false }
-}
+  }
 );
 
 // every spec gets the app's texts in German, see getI18nTestingModule()

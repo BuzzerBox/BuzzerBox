@@ -1,8 +1,24 @@
+import {Component, Input} from '@angular/core';
+import {MatCardModule} from '@angular/material/card';
+import {provideTestGame} from '../../../testing/game';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PlayUiComponent } from './play-ui.component';
 import { GameService } from '../../services/game.service';
-import { ITeam } from '../../../../../shared/shared';
+import { IQuestion, ITeam } from '../../../../../shared/shared';
+
+@Component({selector: 'app-connection-notice', template: ''})
+class ConnectionNoticeStub {
+  @Input() isMaster = false;
+  @Input() showStyle = false;
+}
+
+@Component({selector: 'app-question-pane', template: ''})
+class QuestionPaneStub {
+  @Input() question: IQuestion;
+  @Input() isMaster = false;
+  @Input() welcome = false;
+}
 
 describe('PlayUiComponent', () => {
   let component: PlayUiComponent;
@@ -10,6 +26,14 @@ describe('PlayUiComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      teardown: {destroyAfterEach: true},
+      imports: [MatCardModule, ConnectionNoticeStub, QuestionPaneStub],
+      providers: [provideTestGame({
+        getCurrentQuestion: () => undefined,
+        isWelcome: () => true,
+        setCallbackUpdateCurrentQuestion: () => undefined,
+        setCallbackEndGame: () => undefined
+      })],
       declarations: [ PlayUiComponent ]
     })
     .compileComponents();

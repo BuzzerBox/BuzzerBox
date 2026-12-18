@@ -300,3 +300,6 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0290](CU0290.md) | ScreenThemeHelper has themes with unique IDs. |
 | [CU0291](CU0291.md) | VirtualDevBoardComponent can be instantiated. |
 | [CU0292](CU0292.md) | VirtualDevBoardComponent sends the key bound to a buzzer and the soft release key. |
+| [CU0293](CU0293.md) | The guard blocks a WebSocket before the network constructor runs. |
+| [CU0294](CU0294.md) | The guard reports an attempt even when RxJS handles the connection error. |
+| [CU0295](CU0295.md) | The guard clears the attempt count after reporting a failed spec. |
