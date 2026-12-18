@@ -1,0 +1,130 @@
+name: Playwright E2E
+run-name: E2E · ${{ inputs.suite || 'all' }} · ${{ github.head_ref || github.ref_name }}
+
+on:
+  pull_request:
+    paths: &e2e-paths
+      - '.github/workflows/e2e.yml'
+      - '.dockerignore'
+      - 'client/**'
+      - 'server/**'
+      - 'shared/**'
+      - 'deploy/e2e/**'
+      - 'scripts/merge-config.js'
+      - 'config.json'
+      - 'config.test.json'
+      - 'config.e2e.json'
+      - 'config.dev.json.example'
+      - 'version.json'
+      - '!**/*.md'
+      - '!client/**/*.spec.ts'
+      - '!server/**/*.spec.ts'
+      - '!shared/**/*.spec.ts'
+  push:
+    branches: [main]
+    paths: *e2e-paths
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite
+        type: choice
+        required: true
+        default: all
+        options: [all, quiz, connection]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUITE: ${{ inputs.suite || 'all' }}
+      COMPOSE_FILE: deploy/e2e/compose.yml
+      DOCKER_BUILD_RECORD_UPLOAD: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Prepare Compose build and select tests
+        id: prepare
+        run: |
+          mkdir -p deploy/e2e/artifacts
+          docker compose build --print > "$RUNNER_TEMP/e2e-bake.json"
+          case "$SUITE" in
+            all) command='["npm","test"]' ;;
+            quiz|connection) command="[\"npm\",\"test\",\"--\",\"tests/$SUITE.spec.ts\"]" ;;
+            *) exit 1 ;;
+          esac
+          cat > "$RUNNER_TEMP/e2e-run.yml" <<EOF
+          services:
+            playwright:
+              command: $command
+              environment:
+                E2E_JSON_REPORT: /artifacts/results.json
+          EOF
+          echo "COMPOSE_FILE=$COMPOSE_FILE:$RUNNER_TEMP/e2e-run.yml" >> "$GITHUB_ENV"
+
+      - name: Build and load Compose images
+        id: build
+        uses: docker/bake-action@v6
+        with:
+          source: .
+          files: ${{ runner.temp }}/e2e-bake.json
+          load: true
+          set: |
+            client.cache-from=type=gha,scope=e2e-client
+            client.cache-to=type=gha,scope=e2e-client,mode=max,ignore-error=true
+            server.cache-from=type=gha,scope=e2e-server
+            server.cache-to=type=gha,scope=e2e-server,mode=max,ignore-error=true
+            playwright.cache-from=type=gha,scope=e2e-playwright
+            playwright.cache-to=type=gha,scope=e2e-playwright,mode=max,ignore-error=true
+
+      - name: Run Playwright
+        id: tests
+        timeout-minutes: 12
+        run: docker compose up --no-build --abort-on-container-exit --exit-code-from playwright
+
+      - name: Collect Compose logs
+        if: always() && steps.build.outcome == 'success'
+        run: docker compose logs --no-color > deploy/e2e/artifacts/compose.log
+
+      - name: Remove and verify E2E resources
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          docker compose down --remove-orphans
+          filter='label=com.docker.compose.project=buzzui-e2e'
+          containers=$(docker ps -aq --filter "$filter")
+          networks=$(docker network ls -q --filter "$filter")
+          test -z "$containers$networks"
+
+      - name: Make container reports readable
+        if: always() && steps.prepare.outcome == 'success'
+        run: sudo chmod -R a+rX deploy/e2e/artifacts
+
+      - name: Upload diagnostics
+        id: upload
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ env.SUITE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: deploy/e2e/artifacts/
+          retention-days: ${{ job.status == 'success' && 7 || 30 }}
+          if-no-files-found: warn
+
+      - name: Summarize results
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RETENTION_DAYS: ${{ job.status == 'success' && 7 || 30 }}
+          BUILD_RESULT: ${{ steps.build.outcome }}
+          TEST_RESULT: ${{ steps.tests.outcome }}
+        run: node deploy/e2e/summary.mjs

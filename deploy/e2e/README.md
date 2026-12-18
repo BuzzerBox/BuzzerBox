@@ -41,6 +41,33 @@ subnet if needed. The usual cleanup command still applies.
   docker compose -f deploy/e2e/compose.yml -f - up --build --abort-on-container-exit --exit-code-from playwright
 ```
 
+## GitHub Actions
+
+[Playwright E2E](https://github.com/BuzzerBox/BuzzerBox/actions/workflows/e2e.yml)
+runs the full suite on pull requests and pushes to `main` that touch the client,
+server, shared code, E2E setup, workflow or build inputs. The
+[path filters](../../.github/workflows/e2e.yml) skip Markdown, firmware and
+unit-spec-only changes. GitHub evaluates the entire PR diff. New runs supersede
+older runs of the same PR. Each qualifying push to main runs independently.
+The check is advisory.
+
+Under **Actions → Playwright E2E → Run workflow**, select a branch and choose
+`all` (default), `quiz` (the complete game) or `connection` (interruptions and
+recovery). Manual runs bypass path filters. Each run builds the checked-out
+revision with Docker Bake using the Compose definitions. Each image has its own
+GitHub Actions build cache. Each game server starts with empty temporary storage.
+
+Open the run summary for counts, duration and failed tests. Each documented
+failure links to the test catalog at the tested commit. Download the
+`playwright-<suite>-<run>-<attempt>` artifact from the summary or **Artifacts**.
+Extract it and open `playwright-report/index.html`. Use the trace viewer,
+screenshots, `test-results/`, `results.json` and `compose.log` to investigate.
+Diagnostics are retained for 7 days on success and 30 days on failure.
+If setup or build fails before reports exist, check the failed step's log.
+
+CI saves Compose logs before removing the E2E containers and network, including
+after a failed test. Cancelled runs may have incomplete diagnostics.
+
 ## Results and cleanup
 
 Open `deploy/e2e/artifacts/playwright-report/index.html` for the report, including
