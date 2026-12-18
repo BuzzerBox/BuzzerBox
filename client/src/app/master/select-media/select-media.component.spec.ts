@@ -1,3 +1,8 @@
+import {MatIconModule} from '@angular/material/icon';
+import {MatTreeModule} from '@angular/material/tree';
+import {MatButtonModule} from '@angular/material/button';
+import {NEVER} from 'rxjs';
+import {StorageService} from '../../services/storage.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectMediaComponent } from './select-media.component';
@@ -8,6 +13,12 @@ describe('SelectMediaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      teardown: {destroyAfterEach: true},
+      imports: [MatIconModule, MatTreeModule, MatButtonModule],
+      providers: [{
+        provide: StorageService,
+        useValue: {observeGameMediaChanges: () => NEVER} satisfies Partial<StorageService>
+      }],
       declarations: [ SelectMediaComponent ]
     })
     .compileComponents();

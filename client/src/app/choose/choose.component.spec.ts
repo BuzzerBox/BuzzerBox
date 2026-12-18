@@ -1,3 +1,5 @@
+import {LanguageSwitchComponent} from '../i18n/language-switch.component';
+import {provideTestGame} from '../../testing/game';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ChooseComponent } from './choose.component';
@@ -12,7 +14,8 @@ describe('ChooseComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ ChooseComponent ],
-      imports: [ MatButtonModule, MatIconModule, RouterModule.forRoot([]) ]
+      providers: [provideTestGame()],
+      imports: [ LanguageSwitchComponent, MatButtonModule, MatIconModule, RouterModule.forRoot([]) ]
     })
     .compileComponents();
   });

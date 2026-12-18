@@ -1,3 +1,5 @@
+import {MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {MatButtonModule} from '@angular/material/button';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DialogConfirmEndingGameComponent } from './dialog-confirm-ending-game.component';
@@ -8,6 +10,8 @@ describe('DialogConfirmEndingGameComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [MatDialogModule, MatButtonModule],
+      providers: [{provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close'])}],
       declarations: [ DialogConfirmEndingGameComponent ]
     })
     .compileComponents();

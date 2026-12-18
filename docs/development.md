@@ -133,9 +133,13 @@ npx ng test --watch=false --browsers=ChromeHeadless                      # once,
 npx ng test --include src/app/services/game.service.spec.ts              # one spec
 ```
 
-The full ChromeHeadless suite passed all 293 tests in two consecutive runs for #198.
-Some passing specs still log Angular template errors and WebSocket retries.
-See [issue #200](https://github.com/BuzzerBox/BuzzerBox/issues/200).
+Run the client suite with the game server stopped. Unknown elements and property bindings fail tests.
+Import the required Angular modules, or stub complex child components with the inputs and outputs their parents use.
+
+Unit tests also fail if they try to open a browser WebSocket, even when RxJS catches the error.
+Use [provideTestGame](../client/src/testing/game.ts) with per-test overrides for components.
+For service tests, simulate the transport and advance retries with a fake clock.
+Enable teardown in fixtures that own subscriptions or timers while [global teardown](https://github.com/BuzzerBox/BuzzerBox/issues/202) is pending.
 
 `npm run lint` reports about 200 errors, mostly `prefer-standalone` and `prefer-inject`. Compare the count before
 and after your change.

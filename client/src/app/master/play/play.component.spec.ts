@@ -1,3 +1,4 @@
+import {PlayUiStub, ToolbarMasterStub} from '../../../testing/component-stubs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PlayComponent } from './play.component';
@@ -8,6 +9,7 @@ describe('PlayComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [PlayUiStub, ToolbarMasterStub],
       declarations: [ PlayComponent ]
     })
     .compileComponents();

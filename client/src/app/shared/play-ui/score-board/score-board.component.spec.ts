@@ -1,3 +1,4 @@
+import {provideTestGame} from '../../../../testing/game';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ScoreBoardComponent } from './score-board.component';
@@ -9,6 +10,7 @@ describe('ScoreBoardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTestGame({getTeamsOrderedByScore: () => []})],
       declarations: [ ScoreBoardComponent ]
     })
     .compileComponents();

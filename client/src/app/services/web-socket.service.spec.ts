@@ -1,4 +1,5 @@
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {AbstractLoggerService} from '../../../../shared/services/abstract-logger.service';
 import {ConfigService} from './config.service';
 import {WebSocketSubject} from 'rxjs/webSocket';
 
@@ -39,6 +40,7 @@ describe('WebSocketService', () => {
   });
 
   it('[CU0002] reports the current connection and changes only when a connection opens or is lost', fakeAsync(() => {
+    const logError = spyOn(AbstractLoggerService, 'error');
     const connected: boolean[] = [];
     service.observeConnected().subscribe(value => connected.push(value));
     open(new FakeConnection());
@@ -50,6 +52,10 @@ describe('WebSocketService', () => {
     internals.onConnectionLost('test', false);
     tick(retry);
     open(new FakeConnection());
+    expect(logError).toHaveBeenCalledTimes(2);
+    for (const [message] of logError.calls.allArgs()) {
+      expect(message).toContain('Retry in ' + retry + ' milliseconds');
+    }
     expect(connected).toEqual([false, true, false, true]);
     expect(later).toEqual([true, false, true]);
   }));
