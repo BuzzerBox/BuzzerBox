@@ -10,7 +10,7 @@ describe('MediaQuestionDisplayOrderConfigurationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MediaQuestionDisplayOrderConfigurationComponent ]
+      imports: [ MediaQuestionDisplayOrderConfigurationComponent ]
     })
     .compileComponents();
   });

@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter, RouterOutlet } from '@angular/router';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [RouterOutlet],
+      providers: [provideRouter([])],
       declarations: [
         AppComponent
       ],
@@ -22,10 +26,9 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('client');
   });
 
-  it('[CU0010] should render title', () => {
+  it('[CU0010] should render the router outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('client app is running!');
+    expect(fixture.debugElement.query(By.directive(RouterOutlet))).not.toBeNull();
   });
 });

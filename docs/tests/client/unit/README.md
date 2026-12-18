@@ -17,7 +17,7 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0007](CU0007.md) | Destroying the play view releases the modal and cancels its pending message. |
 | [CU0008](CU0008.md) | AppComponent can be instantiated. |
 | [CU0009](CU0009.md) | The app title is 'client'. |
-| [CU0010](CU0010.md) | The app renders its startup message. |
+| [CU0010](CU0010.md) | The app renders the Angular router outlet. |
 | [CU0011](CU0011.md) | ChooseComponent can be instantiated. |
 | [CU0012](CU0012.md) | ModesHelper takes mode IDs separated by commas, with spaces around them. |
 | [CU0013](CU0013.md) | ModesHelper reads the modes in their order, lower-cased and each once, and nothing for a missing or invalid value. |
