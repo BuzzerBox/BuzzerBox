@@ -18,6 +18,16 @@ erfährt, dass es die Box nicht mehr steuert. So gibst du an eine zweite Spielle
 Gerät weiter, wenn deins keinen Akku mehr hat. Hat dein eigenes Gerät nur kurz das WLAN verloren oder neu geladen,
 macht es nach ein paar Sekunden von selbst weiter; die Steuerung musst du dann nicht übernehmen.
 
+**Wenn die Verbindung im Spiel abbricht**, zeigt das betroffene Gerät drei Sekunden nach Erkennen des Ausfalls
+**Verbindung zur BuzzerBox verloren** an. Auf dem Gerät der Spielleitung ist die Bedienung sofort gesperrt,
+auch beim Bewerten. Wartet die Box seit drei Sekunden auf die Spielleitung, sehen die verbundenen Anzeigen
+**Spiel unterbrochen** und **Warte auf die Spielleitung …**. Fällt nur eine Anzeige aus, können alle anderen
+weiterspielen.
+
+Lass die Seite offen. Sie verbindet sich von selbst wieder und zeigt die aktuelle Frage und den Punktestand.
+Hast du den Tab der Spielleitung geschlossen, öffne **Spielleitung** erneut im selben Browser. Die Hinweise
+verschwinden von selbst.
+
 **Master-PIN.** Auf einer Party könnte so jeder im WLAN der Box die Steuerung übernehmen. Damit das nicht geht, gib der
 Box eine Master-PIN aus 4 bis 8 Ziffern ([*Master-PIN* in den Einstellungen der Box](box-settings-and-updates.md#die-einstellungen-der-box),
 `MASTER_PIN` in `buzzerbox.txt`). Ein Gerät muss sie dann eingeben, bevor es die Spielleitung wird oder die Steuerung

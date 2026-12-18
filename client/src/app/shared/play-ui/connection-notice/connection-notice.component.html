@@ -1,0 +1,12 @@
+<dialog #notice [class.visible]="visible" [class.show]="showStyle" [class.screen]="!isMaster"
+        (cancel)="$event.preventDefault()" (keydown.escape)="$event.stopPropagation()" aria-labelledby="connection-title">
+  <div role="status" aria-live="polite" aria-atomic="true">
+    @if (visible) {
+      <div class="card">
+        <mat-icon>{{reason === 'server' ? 'wifi_off' : 'hourglass_empty'}}</mat-icon>
+        <div id="connection-title">{{'play.connection.' + reason + '.title' | transloco}}</div>
+        <div class="hint">{{'play.connection.' + reason + '.hint' | transloco}}</div>
+      </div>
+    }
+  </div>
+</dialog>

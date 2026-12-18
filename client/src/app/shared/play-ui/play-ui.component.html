@@ -1,5 +1,6 @@
 <div class="play-container" [class.below-toolbar]="isMaster" [class.one-team-column]="hasOneTeamColumn()">
   @if (!isGameOver) {
+    <app-connection-notice [isMaster]="isMaster" [showStyle]="isShowStyle"></app-connection-notice>
     @if (!hasOneTeamColumn()) {
       <div class="teams-left-pane">
         @for (team of getScreenLeftTeams(); track team) {

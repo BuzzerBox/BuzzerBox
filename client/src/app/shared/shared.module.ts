@@ -2,6 +2,7 @@ import {CUSTOM_ELEMENTS_SCHEMA, NgModule} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {TranslocoModule} from '@jsverse/transloco';
 import {PlayUiComponent} from './play-ui/play-ui.component';
+import {ConnectionNoticeComponent} from './play-ui/connection-notice/connection-notice.component';
 import {TeamCardComponent} from './play-ui/team-card/team-card.component';
 import {QuestionPaneComponent} from './play-ui/question-pane/question-pane.component';
 import {NextQuestionPreviewComponent} from './play-ui/next-question-preview/next-question-preview.component';
@@ -32,6 +33,7 @@ import {DialogConfirmComponent} from './dialog-confirm/dialog-confirm.component'
 @NgModule({
     declarations: [
         PlayUiComponent,
+        ConnectionNoticeComponent,
         TeamCardComponent,
         QuestionPaneComponent,
         NextQuestionPreviewComponent,

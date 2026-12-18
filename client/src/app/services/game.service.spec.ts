@@ -10,6 +10,8 @@ import {
   IAvailableBuzzersPacket,
   IBuzzer,
   IGamePacket,
+  IDataForScreenPacket,
+  IMasterConnectionStatusPacket,
   IGameState,
   IRegisterMasterPacket,
   ISetLanguagePacket,
@@ -54,6 +56,25 @@ describe('GameService', () => {
     ...PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, false),
     isGameRunning
   } as IGamePacket);
+
+  it('[CU0003] keeps the master status for late screens, follows changes and clears it after the game', () => {
+    service.useAsScreen();
+    const snapshot = (masterConnected?: boolean) => receive({
+      packetType: EPacketTypes.DATA_FOR_SCREEN, teams: [], questions: [], gameState: {}, masterConnected
+    } as IDataForScreenPacket);
+    const status = (connected: boolean) => receive({
+      packetType: EPacketTypes.MASTER_CONNECTION_STATUS, connected
+    } as IMasterConnectionStatusPacket);
+    snapshot(false);
+    const states: boolean[] = [];
+    service.observeMasterConnected().subscribe(value => states.push(value));
+    status(true);
+    status(false);
+    snapshot(); // older server
+    status(false);
+    receive({packetType: EPacketTypes.END_GAME});
+    expect(states).toEqual([false, true, false, true, false, true]);
+  });
 
   describe('the language', () => {
     const languagesSent = () => sent

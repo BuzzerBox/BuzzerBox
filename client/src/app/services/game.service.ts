@@ -35,6 +35,7 @@ import {
   IStartGamePacket,
   IStorageAccessPacket,
   IMasterAccessPacket,
+  IMasterConnectionStatusPacket,
   TMasterPinRefusal,
   ITeam,
   ITeamSetPointsPacket,
@@ -162,6 +163,7 @@ export class GameService implements OnDestroy {
   // the teams before a game: for the master the ones it sent last, for a screen the ones the server sent, see
   // IPreviewTeamsPacket
   private previewTeamsSubject = new BehaviorSubject<IPreviewTeam[]>([]);
+  private masterConnectedSubject = new BehaviorSubject(true);
   private readonly extensions = inject(CLIENT_EXTENSION_LIST);
 
   constructor(
@@ -467,6 +469,11 @@ export class GameService implements OnDestroy {
         break;
       case EPacketTypes.DATA_FOR_SCREEN:
         this.handleDataForScreenPacket(message as IDataForScreenPacket);
+        break;
+      case EPacketTypes.MASTER_CONNECTION_STATUS:
+        if (this.isUsedAsScreen()) {
+          this.masterConnectedSubject.next((message as IMasterConnectionStatusPacket).connected);
+        }
         break;
       case EPacketTypes.TEAM_SET_POINTS:
         this.handleTeamSetPointsPacket(message as ITeamSetPointsPacket);
@@ -973,6 +980,7 @@ export class GameService implements OnDestroy {
 
   private handleDataForScreenPacket(packet: IDataForScreenPacket): void {
     if (this.isUsedAsScreen()) {
+      this.masterConnectedSubject.next(packet.masterConnected ?? true);
       this.setGameData(packet.teams, packet.questions, packet.gameState);
       if (packet.gameState?.mediaQuestionState) {
         this.updateMediaStateSubject.next({
@@ -1117,6 +1125,7 @@ export class GameService implements OnDestroy {
   }
 
   private handleEndGamePacket(packet: IEndGamePacket): void {
+    this.masterConnectedSubject.next(true);
     if (this.isUsedAsScreen() && this.cbEndGame != null) {
       this.cbEndGame();
     }
@@ -1209,9 +1218,11 @@ export class GameService implements OnDestroy {
   }
 
   public observeIsWebsocketConnected(): Observable<boolean> {
-    return new Observable<boolean>(subscriber => {
-      this.webSocketListenSubscription.then(_ => subscriber.next(true));
-    });
+    return this.webSocketService.observeConnected();
+  }
+
+  public observeMasterConnected(): Observable<boolean> {
+    return this.masterConnectedSubject.asObservable();
   }
 
   /**
@@ -1242,6 +1253,7 @@ export class GameService implements OnDestroy {
   }
 
   private handleResetServerPacket(packet: IResetServerPacket): void {
+    this.masterConnectedSubject.next(true);
     window.location.reload();
   }
 

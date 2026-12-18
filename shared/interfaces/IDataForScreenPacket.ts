@@ -5,4 +5,6 @@ export interface IDataForScreenPacket extends IGamePacket {
     teams: ITeam[];
     questions: IQuestion[];
     gameState: IGameState;
+    // A screen can join while the game is waiting for its master. Older servers omit this.
+    masterConnected?: boolean;
 }

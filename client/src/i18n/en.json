@@ -923,6 +923,16 @@
   },
   "play": {
     "buzzed": "{{team}}!",
+    "connection": {
+      "server": {
+        "title": "Connection to the BuzzerBox lost",
+        "hint": "Reconnecting automatically …"
+      },
+      "master": {
+        "title": "Game paused",
+        "hint": "Waiting for the game master …"
+      }
+    },
     "beginGameHint": "Show the first question and release the buzzers",
     "previousQuestion": "Previous question",
     "previousQuestionHint": "Go to the previous question",
