@@ -53,6 +53,12 @@ connection is lost and queues what is sent meanwhile. The server forgets a clien
 reconnect `GameService.onReconnected()` registers again: screens reload, a master in the setup registers again
 (keeping its form), and a master in a game reloads and rejoins it.
 
+During play, `ConnectionNoticeComponent` observes the local socket and the master's status separately. The first
+message on a socket marks it connected. On disconnect, a transparent modal immediately blocks the master's controls,
+including an open grading dialog. After three seconds of uninterrupted loss the affected device shows a notice.
+Repeated connection attempts do not restart the delay. A device that is offline cannot know the master's current
+status, so its own connection warning takes priority. The component goes away when the scores replace the game.
+
 ## The master PIN
 
 Without a PIN, any device on the box's WiFi can become the master, or take over from it. `MASTER_PIN` in
@@ -119,6 +125,10 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   `NEW_MASTER_ACCEPTED` with the teams, questions and `IGameState`, and the game goes on. Another device can only
   join as master with `takeOver`; the server then sends the old master `MASTER_TAKEN_OVER` and closes its connection.
   This also works while the old master is still connected. Without `takeOver`, a second master is refused.
+  The server sends screens `MASTER_CONNECTION_STATUS` with `connected: false` on entering `LOST_MASTER` and
+  `connected: true` on a successful `START_GAME`. Screens that join in between get `masterConnected` in
+  `DATA_FOR_SCREEN`. This status is transient and stays out of saved games. The notice itself changes neither the
+  buzzer lock nor media playback.
 - **The master PIN.** With `MASTER_PIN` in `buzzerbox.txt` (see [master PIN](#the-master-pin) below), becoming the
   master and taking over need the PIN, so that a guest on the box's WiFi can't.
 - **Ending.** `END_GAME` shows the end screen. `RESET_SERVER` (pause, discard, or *Reset server* on the home page)

@@ -1,0 +1,20 @@
+# Client end-to-end tests
+
+Playwright runs the client and server together with virtual buzzers.
+
+[All test areas](../../README.md) · [Running the tests](../../../../deploy/e2e/README.md)
+
+This catalog is partial. Existing tests are being added incrementally.
+
+## Test cases
+
+| ID | Summary |
+| --- | --- |
+| [CE0002](CE0002.md) | The same browser can resume question two with its score intact and accept another buzz. |
+| [CE0003](CE0003.md) | The master cannot grade while offline and can grade the pending buzz once after reconnecting. |
+| [CE0004](CE0004.md) | An isolated screen catches up with the current question after reconnecting. |
+| [CE0005](CE0005.md) | Reloading the master quickly leaves the screen free of interruption notices. |
+| [CE0006](CE0006.md) | A newly joined screen shows the same waiting notice as an existing screen. |
+| [CE0007](CE0007.md) | A different browser can take over an interrupted game and advance it. |
+| [CE0008](CE0008.md) | A local outage takes precedence until the screen reconnects and learns that the master is still missing. |
+| [CE0009](CE0009.md) | Closing the master after the final scores returns the screen to the lobby without an interruption notice. |

@@ -1,4 +1,4 @@
-# BuzzUI end-to-end test
+# BuzzUI end-to-end tests
 
 Run from the repository root with Docker Desktop in Linux container mode or a
 Linux Docker Engine with Compose. The first build downloads the pinned images
@@ -13,15 +13,39 @@ the Playwright container. The services share a private network with no published
 ports. The game server uses temporary storage that starts empty on every run.
 You can leave your usual BuzzUI instance running.
 
-The scenario opens a master, an audience screen and a virtual buzzer board as
+The quiz test opens a master, an audience screen and a virtual buzzer board as
 three separate browser sessions. It imports a two-question text-only fixture
 derived from [the example game](../test/example-game/Beispielspiel.json), checks
 the buzzer lock and release, and plays through to a 2–1 result.
 
+The connection tests reuse the quiz across Studio, Daylight and Classic. They
+cover a master returning or handing over to another device, a short reload,
+an interruption while grading, a screen joining late, an isolated screen outage,
+both devices disconnecting and a regular game ending. Playwright interrupts
+individual WebSockets at `/ws` while the real server and other devices keep
+running. These tests exercise recovery after a detected disconnect. They do
+not measure how long a WiFi failure takes to detect.
+
+Keep the single worker. The server hosts one game at a time, so each test
+imports its own copy of the quiz and discards any unfinished game afterwards.
+
+### If Docker runs out of address pools
+
+If network creation fails with `all predefined address pools have been fully
+subnetted`, choose a private subnet unused by Docker and your host. This
+PowerShell example passes it to Compose for one run only. Replace the sample
+subnet if needed. The usual cleanup command still applies.
+
+```powershell
+'{"networks":{"default":{"ipam":{"config":[{"subnet":"10.245.210.0/28"}]}}}}' |
+  docker compose -f deploy/e2e/compose.yml -f - up --build --abort-on-container-exit --exit-code-from playwright
+```
+
 ## Results and cleanup
 
-Open `deploy/e2e/artifacts/playwright-report/index.html` for the report. Failed
-tests attach screenshots of the three browser roles and a Playwright trace.
+Open `deploy/e2e/artifacts/playwright-report/index.html` for the report, including
+screenshots of the notices on the master and in all three screen themes. Failed
+tests attach screenshots of the open browser roles and a Playwright trace.
 The report links to the trace viewer. Raw test output is in
 `deploy/e2e/artifacts/test-results/`. The Playwright container runs as root, so
 on a Linux host these files belong to root; remove them with `sudo rm -rf

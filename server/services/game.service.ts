@@ -37,6 +37,7 @@ import {
     IStorageAccessPacket,
     IMasterTakenOverPacket,
     IMasterAccessPacket,
+    IMasterConnectionStatusPacket,
     IAutosaveInfoPacket,
     IAvailableBuzzersPacket,
     IUsbBuzzersPacket,
@@ -477,7 +478,12 @@ export class GameService {
             this.sendToAllScreens<IResetServerPacket>({packetType: EPacketTypes.RESET_SERVER});
         } else {
             this.setNewState(EGameStates.LOST_MASTER);
+            this.sendMasterConnectionStatus(false);
         }
+    }
+
+    private sendMasterConnectionStatus(connected: boolean): void {
+        this.sendToAllScreens<IMasterConnectionStatusPacket>({packetType: EPacketTypes.MASTER_CONNECTION_STATUS, connected});
     }
 
     private setNewState(newState: EGameStates): void {
@@ -759,6 +765,7 @@ export class GameService {
         if (isLegal) {
             this.setNewState(EGameStates.PLAYING);
             this.resumesRunningGame = false;
+            this.sendMasterConnectionStatus(true);
         }
         this.sendToMaster<IResponsePacket>(PacketHelper.makeResponsePacket(packet.packetType, isLegal));
         if (isLegal && isRejoin && this.currentGameState.mediaQuestionState) {
@@ -1026,6 +1033,7 @@ export class GameService {
     private makeInitDataForScreen(): IDataForScreenPacket {
         return {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
+            masterConnected: this.currentStateInAutomaton !== EGameStates.LOST_MASTER && !this.resumesRunningGame,
             teams: this.teams,
             // the notes are for the game master only
             questions: this.questions.map(({notes, ...question}) => question),

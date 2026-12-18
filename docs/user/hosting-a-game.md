@@ -18,6 +18,14 @@ is told it no longer controls the box. This is how you hand over to a second hos
 when yours ran out of battery. If your own device only lost the WiFi or was reloaded, it carries on by itself after a
 few seconds; you don't need to take control.
 
+**If the connection drops during play**, the affected device shows **Connection to the BuzzerBox lost** three
+seconds after it detects the loss. On the game master's device, controls lock immediately, even while grading.
+Connected screens show **Game paused** and **Waiting for the game master …** if the box has been waiting for the
+master for three seconds. If only one screen disconnects, everyone else can carry on.
+
+Leave the page open. It reconnects automatically and shows the current question and scores. If you closed the
+game master's tab, open **Game master** again in the same browser. The notices disappear on their own.
+
 **Master PIN.** At a party, anyone on the box's WiFi could take control like that. To prevent it, give the box a
 master PIN of 4 to 8 digits ([*Master PIN* in the box's settings](box-settings-and-updates.md#the-boxs-settings),
 `MASTER_PIN` in `buzzerbox.txt`). A device then has to enter it before it becomes the game master or takes control: it

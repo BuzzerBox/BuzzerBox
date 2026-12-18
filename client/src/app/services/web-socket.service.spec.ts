@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import {fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ConfigService} from './config.service';
 import {WebSocketSubject} from 'rxjs/webSocket';
 
 import { WebSocketService } from './web-socket.service';
@@ -18,6 +19,7 @@ describe('WebSocketService', () => {
   // the private parts that connect() and onConnectionLost() drive
   let internals: {
     onOpened: (subject: WebSocketSubject<IWebSocketMessage>) => void;
+    onConnectionLost: (address: string, wasOpen: boolean) => void;
     waitForNextConnection: () => void;
   };
 
@@ -35,6 +37,22 @@ describe('WebSocketService', () => {
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
+
+  it('[CU0002] reports the current connection and changes only when a connection opens or is lost', fakeAsync(() => {
+    const connected: boolean[] = [];
+    service.observeConnected().subscribe(value => connected.push(value));
+    open(new FakeConnection());
+    const later: boolean[] = [];
+    service.observeConnected().subscribe(value => later.push(value));
+    const retry = Number(ConfigService.get().server.retryIntervalInMS);
+    internals.onConnectionLost('test', true);
+    tick(retry);
+    internals.onConnectionLost('test', false);
+    tick(retry);
+    open(new FakeConnection());
+    expect(connected).toEqual([false, true, false, true]);
+    expect(later).toEqual([true, false, true]);
+  }));
 
   it('sends what waited for the first connection once it is made', async () => {
     const sending = service.send({packetType: EPacketTypes.REGISTER_MASTER});

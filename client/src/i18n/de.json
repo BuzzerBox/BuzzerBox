@@ -923,6 +923,16 @@
   },
   "play": {
     "buzzed": "{{team}}!",
+    "connection": {
+      "server": {
+        "title": "Verbindung zur BuzzerBox verloren",
+        "hint": "Die Verbindung wird automatisch wiederhergestellt …"
+      },
+      "master": {
+        "title": "Spiel unterbrochen",
+        "hint": "Warte auf die Spielleitung …"
+      }
+    },
     "beginGameHint": "Die erste Frage zeigen und die Buzzer freigeben",
     "previousQuestion": "Vorherige Frage",
     "previousQuestionHint": "Springe zur vorherigen Frage",

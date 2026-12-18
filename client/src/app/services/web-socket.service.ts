@@ -1,6 +1,6 @@
 import {Injectable, OnDestroy} from '@angular/core';
 import {webSocket, WebSocketSubject} from 'rxjs/webSocket';
-import {Observable, Subject, Subscription} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, Subscription} from 'rxjs';
 import {IWebSocketMessage} from '../../../../shared/shared';
 import {AbstractLoggerService} from '../../../../shared/services/abstract-logger.service';
 import {ConfigService} from './config.service';
@@ -21,6 +21,8 @@ export class WebSocketService implements OnDestroy {
   // all messages from the server, across reconnects
   private messages = new Subject<IWebSocketMessage>();
   private reconnects = new Subject<void>();
+  private connected = new BehaviorSubject(false);
+  private retryTimer?: ReturnType<typeof setTimeout>;
   // set only while the reconnect handlers run, see connect()
   private reconnectingSubject: WebSocketSubject<IWebSocketMessage> | null = null;
   private wasConnected = false;
@@ -35,6 +37,7 @@ export class WebSocketService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.isDestroyed = true;
+    clearTimeout(this.retryTimer);
     this.currentSubject?.complete();
   }
 
@@ -62,6 +65,10 @@ export class WebSocketService implements OnDestroy {
    */
   public observeReconnects(): Observable<void> {
     return this.reconnects.asObservable();
+  }
+
+  public observeConnected(): Observable<boolean> {
+    return this.connected.asObservable();
   }
 
   private waitForNextConnection(): void {
@@ -101,6 +108,7 @@ export class WebSocketService implements OnDestroy {
     }
     this.resolveConnection(subject);
     this.wasConnected = true;
+    this.connected.next(true);
   }
 
   private onConnectionLost(websocketAddress: string, wasOpen: boolean, error?: unknown): void {
@@ -110,9 +118,10 @@ export class WebSocketService implements OnDestroy {
     if (wasOpen) {
       // messages sent from now on wait for the next connection
       this.waitForNextConnection();
+      this.connected.next(false);
     }
     const websocketRetryDelay = parseInt(ConfigService.get().server.retryIntervalInMS, 10);
     AbstractLoggerService.error(`Websocket connection to '${websocketAddress}' failed. Retry in ${websocketRetryDelay} milliseconds.`, error);
-    setTimeout(() => this.connect(), websocketRetryDelay);
+    this.retryTimer = setTimeout(() => this.connect(), websocketRetryDelay);
   }
 }

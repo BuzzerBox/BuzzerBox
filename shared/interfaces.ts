@@ -45,6 +45,7 @@ import {IGameInfo, IGameVersionInfo, IGameStateInfo, IGameStorageRef, IGameImpor
 import {IAutosaveInfoPacket} from './interfaces/IAutosaveInfoPacket';
 import {IMasterTakenOverPacket} from './interfaces/IMasterTakenOverPacket';
 import {IMasterAccessPacket} from './interfaces/IMasterAccessPacket';
+import {IMasterConnectionStatusPacket} from './interfaces/IMasterConnectionStatusPacket';
 import {IAvailableBuzzersPacket} from './interfaces/IAvailableBuzzersPacket';
 import {IUsbBuzzer, TUsbBuzzerState, TUsbBuzzerError} from './interfaces/IUsbBuzzer';
 import {IUsbBuzzersPacket} from './interfaces/IUsbBuzzersPacket';
@@ -112,6 +113,7 @@ export {
 	IAutosaveInfoPacket,
 	IMasterTakenOverPacket,
 	IMasterAccessPacket,
+	IMasterConnectionStatusPacket,
 	IAvailableBuzzersPacket,
 	IUsbBuzzer,
 	TUsbBuzzerState,

@@ -102,4 +102,6 @@ export enum EPacketTypes {
      * IMasterAccessPacket
      */
     MASTER_ACCESS,
+    /** Sent to the screens when the game loses its master or starts again. */
+    MASTER_CONNECTION_STATUS,
 }
