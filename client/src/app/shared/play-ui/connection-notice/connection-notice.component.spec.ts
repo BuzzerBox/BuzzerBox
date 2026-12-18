@@ -20,8 +20,7 @@ describe('ConnectionNoticeComponent', () => {
       providers: [provideZoneChangeDetection(), {provide: GameService, useValue: {
         observeIsWebsocketConnected: () => server.asObservable(),
         observeMasterConnected: () => master.asObservable()
-      }}],
-      teardown: {destroyAfterEach: true}
+      }}]
     });
     fixture = TestBed.createComponent(ConnectionNoticeComponent);
     dialog = fixture.nativeElement.querySelector('dialog');

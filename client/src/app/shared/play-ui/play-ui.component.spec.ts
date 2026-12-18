@@ -26,7 +26,6 @@ describe('PlayUiComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      teardown: {destroyAfterEach: true},
       imports: [MatCardModule, ConnectionNoticeStub, QuestionPaneStub],
       providers: [provideTestGame({
         getCurrentQuestion: () => undefined,

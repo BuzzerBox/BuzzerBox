@@ -10,7 +10,6 @@ describe('QuestionPaneComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      teardown: {destroyAfterEach: true},
       providers: [provideTestGame({
         observeAnswerSetStatePacket: () => NEVER,
         observeGradeAnswerPackets: () => NEVER,

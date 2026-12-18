@@ -13,7 +13,6 @@ describe('SelectMediaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      teardown: {destroyAfterEach: true},
       imports: [MatIconModule, MatTreeModule, MatButtonModule],
       providers: [{
         provide: StorageService,

@@ -42,7 +42,6 @@ describe('SetupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      teardown: {destroyAfterEach: true},
       imports: [
         DragDropModule, TextFieldModule, ReactiveFormsModule, RouterLink,
         MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatExpansionModule,
