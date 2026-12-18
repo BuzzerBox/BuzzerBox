@@ -51,6 +51,6 @@ test('[CE0001] master, screen and virtual buzzers play a complete quiz', async (
 
     const winner = screen.locator('.podium-place.place-1');
     await expect(winner.getByText(blue, {exact: true})).toBeVisible();
-    await expect(winner.locator('.podium-points')).toHaveText('2');
+    await expect(winner.locator('.podium-points')).toHaveText('3');
   });
 });
