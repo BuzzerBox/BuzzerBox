@@ -1,8 +1,10 @@
+import {MatIconModule} from '@angular/material/icon';
+import {NEVER} from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MediaRemoteComponent } from './media-remote.component';
 import {GameService} from '../../../services/game.service';
-import {IMediaVolume} from '../../../../../../shared/shared';
+import {IMediaVolume, IQuestion, PacketHelper} from '../../../../../../shared/shared';
 
 describe('MediaRemoteComponent', () => {
   let component: MediaRemoteComponent;
@@ -10,6 +12,15 @@ describe('MediaRemoteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [MatIconModule],
+      providers: [{
+        provide: GameService,
+        useValue: {
+          getCurrentMediaVolume: () => PacketHelper.getDefaultMediaVolume(),
+          observeMediaStateUpdates: () => NEVER,
+          observeMediaVolume: () => NEVER
+        } satisfies Partial<GameService>
+      }],
       declarations: [ MediaRemoteComponent ]
     })
     .compileComponents();
@@ -18,6 +29,13 @@ describe('MediaRemoteComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MediaRemoteComponent);
     component = fixture.componentInstance;
+    const question: IQuestion = {
+      text: 'Which city is this?',
+      answers: [],
+      show: true,
+      mediaDetails: {fileSrc: 'city.jpg'}
+    };
+    fixture.componentRef.setInput('question', question);
     fixture.detectChanges();
   });
 

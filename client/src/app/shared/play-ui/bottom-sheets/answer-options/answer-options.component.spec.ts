@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AnswerOptionsComponent } from './answer-options.component';
+import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatListModule } from '@angular/material/list';
+import { AnswerOptionsComponent, IBottomSheetsAnswerOptionsData } from './answer-options.component';
 
 describe('AnswerOptionsComponent', () => {
   let component: AnswerOptionsComponent;
@@ -8,7 +10,12 @@ describe('AnswerOptionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AnswerOptionsComponent ]
+      imports: [MatListModule],
+      declarations: [AnswerOptionsComponent],
+      providers: [
+        {provide: MatBottomSheetRef, useValue: jasmine.createSpyObj('MatBottomSheetRef', ['dismiss'])},
+        {provide: MAT_BOTTOM_SHEET_DATA, useValue: {isAnswerLoggedIn: false} satisfies IBottomSheetsAnswerOptionsData}
+      ]
     })
     .compileComponents();
   });

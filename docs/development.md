@@ -133,13 +133,12 @@ npx ng test --watch=false --browsers=ChromeHeadless                      # once,
 npx ng test --include src/app/services/game.service.spec.ts              # one spec
 ```
 
-**Neither the specs nor the linter are clean on `main`**, so compare with `main` instead of expecting a green run:
+The full ChromeHeadless suite passed all 293 tests in two consecutive runs for #198.
+Some passing specs still log Angular template errors and WebSocket retries.
+See [issue #200](https://github.com/BuzzerBox/BuzzerBox/issues/200).
 
-- Six older specs fail: "should create" of `AnswerOptionsComponent`, `MediaQuestionComponent`,
-  `MediaQuestionDisplayOrderConfigurationComponent` and `MediaRemoteComponent`, "should render title" of
-  `AppComponent`, and "shows a refused master the page about the other master" of `GameService`.
-- `npm run lint` reports about 200 errors, mostly `prefer-standalone` and `prefer-inject`. Compare the count before
-  and after your change.
+`npm run lint` reports about 200 errors, mostly `prefer-standalone` and `prefer-inject`. Compare the count before
+and after your change.
 
 Two things to know when you write a spec:
 
