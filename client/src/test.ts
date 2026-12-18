@@ -28,7 +28,7 @@ getTestBed().initTestEnvironment(
   platformBrowserDynamicTesting(), {
     errorOnUnknownElements: true,
     errorOnUnknownProperties: true,
-    teardown: { destroyAfterEach: false }
+    teardown: { destroyAfterEach: true, rethrowErrors: true }
   }
 );
 

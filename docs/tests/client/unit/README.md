@@ -303,3 +303,4 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0293](CU0293.md) | The guard blocks a WebSocket before the network constructor runs. |
 | [CU0294](CU0294.md) | The guard reports an attempt even when RxJS handles the connection error. |
 | [CU0295](CU0295.md) | The guard clears the attempt count after reporting a failed spec. |
+| [CU0296](CU0296.md) | A destroyed GameService stops registering the master on reconnect. |

@@ -1,4 +1,5 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WebSocketService} from './web-socket.service';
 import {
   IAutosaveInfoPacket,
@@ -173,7 +174,9 @@ export class GameService implements OnDestroy {
     private language: LanguageService
   ) {
     this.webSocketListenSubscription = this.webSocketService.listen(this.onMessage.bind(this));
-    this.webSocketService.observeReconnects().subscribe(() => this.onReconnected());
+    this.webSocketService.observeReconnects()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.onReconnected());
     this.markTeamSubject = new Subject<IMarkTeamPacket>();
     this.teams = [];
     this.questions = [];

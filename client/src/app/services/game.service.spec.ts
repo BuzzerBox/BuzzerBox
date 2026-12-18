@@ -57,6 +57,15 @@ describe('GameService', () => {
     isGameRunning
   } as IGamePacket);
 
+  it('[CU0296] stops registering the master on reconnect after teardown', () => {
+    service.useAsMaster();
+    expect(registrations().length).toBe(1);
+
+    TestBed.resetTestingModule();
+    reconnects.next();
+    expect(registrations().length).toBe(1);
+  });
+
   it('[CU0003] keeps the master status for late screens, follows changes and clears it after the game', () => {
     service.useAsScreen();
     const snapshot = (masterConnected?: boolean) => receive({

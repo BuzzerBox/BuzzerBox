@@ -139,7 +139,29 @@ Import the required Angular modules, or stub complex child components with the i
 Unit tests also fail if they try to open a browser WebSocket, even when RxJS catches the error.
 Use [provideTestGame](../client/src/testing/game.ts) with per-test overrides for components.
 For service tests, simulate the transport and advance retries with a fake clock.
-Enable teardown in fixtures that own subscriptions or timers while [global teardown](https://github.com/BuzzerBox/BuzzerBox/issues/202) is pending.
+
+Angular destroys the test module and its fixtures after each spec and reports teardown errors as test failures.
+Release subscriptions, listeners and timers in the component or service that owns them. Tests that construct
+instances directly are responsible for their cleanup.
+
+**Replay a Jasmine test order**
+
+Karma prints the actual seed at the end of each run, for example `Jasmine execution seed: 12345`.
+Jasmine assigns test IDs in registration order. The Karma configuration sorts the discovered spec files
+before registration so the same seed produces the same order. Jasmine chooses a random seed by default.
+
+To reproduce a run, use the same revision and test selection and copy the seed exactly, including any
+leading zeros. Restart a running watch process after changing the variable.
+
+From `client/` in PowerShell, set the seed for the run and clear it afterwards.
+
+```powershell
+$env:JASMINE_SEED = '12345'
+npx ng test --watch=false --browsers=ChromeHeadless
+Remove-Item Env:JASMINE_SEED
+```
+
+In a POSIX shell, set it for one command with `JASMINE_SEED=12345 npx ng test --watch=false --browsers=ChromeHeadless`.
 
 `npm run lint` reports about 200 errors, mostly `prefer-standalone` and `prefer-inject`. Compare the count before
 and after your change.

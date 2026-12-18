@@ -16,7 +16,6 @@ describe('ToolbarMasterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      teardown: {destroyAfterEach: true},
       imports: [MatButtonModule, MatIconModule, MatMenuModule, MatToolbarModule, RouterLink, LanguageSwitchComponent],
       providers: [provideRouter([]), provideTestGame({observeAutosaveInfo: () => NEVER})],
       declarations: [ ToolbarMasterComponent ]
