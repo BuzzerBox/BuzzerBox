@@ -19,7 +19,7 @@ describe('PlayComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0111] should create', () => {
     expect(component).toBeTruthy();
   });
 });

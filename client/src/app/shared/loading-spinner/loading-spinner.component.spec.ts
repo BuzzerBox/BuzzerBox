@@ -21,7 +21,7 @@ describe('LoadingSpinnerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0208] should create', () => {
     expect(component).toBeTruthy();
   });
 });

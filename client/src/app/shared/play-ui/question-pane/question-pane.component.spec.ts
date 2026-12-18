@@ -19,7 +19,7 @@ describe('QuestionPaneComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0275] should create', () => {
     expect(component).toBeTruthy();
   });
 });

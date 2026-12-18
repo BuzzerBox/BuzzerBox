@@ -33,11 +33,11 @@ describe('VirtualDevBoardComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0291] should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('sends the key bound to a buzzer and the soft release key', () => {
+  it('[CU0292] sends the key bound to a buzzer and the soft release key', () => {
     component.sendBuzzerPress(0);
     component.sendReleaseLockButtonPress();
     expect(game.sendKeypress.calls.allArgs()).toEqual([

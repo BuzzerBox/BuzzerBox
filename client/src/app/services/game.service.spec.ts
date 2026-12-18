@@ -87,7 +87,7 @@ describe('GameService', () => {
       document.documentElement.lang = 'de';
     });
 
-    it('tells the server the language of the master when it registers and when it changes', () => {
+    it('[CU0181] tells the server the language of the master when it registers and when it changes', () => {
       service.useAsMaster();
       expect(languagesSent()).toEqual(['de']);
       service.setLanguage('en');
@@ -95,13 +95,13 @@ describe('GameService', () => {
       expect(languagesSent()).toEqual(['de', 'en']);
     });
 
-    it('only changes the language of a device that is not the master', () => {
+    it('[CU0182] only changes the language of a device that is not the master', () => {
       service.setLanguage('en');
       expect(TestBed.inject(LanguageService).getLanguage()).toBe('en');
       expect(languagesSent()).toEqual([]);
     });
 
-    it('lets a screen follow the language of the master', () => {
+    it('[CU0183] lets a screen follow the language of the master', () => {
       service.useAsScreen();
       setLanguage('en');
       expect(TestBed.inject(LanguageService).getLanguage()).toBe('en');
@@ -110,14 +110,14 @@ describe('GameService', () => {
       expect(languagesSent()).toEqual([]);
     });
 
-    it('keeps the language of the master whatever the server sends', () => {
+    it('[CU0184] keeps the language of the master whatever the server sends', () => {
       service.useAsMaster();
       setLanguage('en');
       expect(TestBed.inject(LanguageService).getLanguage()).toBe('de');
     });
   });
 
-  it('shows a refused master the page about the other master', () => {
+  it('[CU0185] shows a refused master the page about the other master', () => {
     service.useAsMaster();
     refuse(true);
     expect(service.getGameState()).toBe(EGameStatesMaster.REJECTED);
@@ -125,7 +125,7 @@ describe('GameService', () => {
     expect(router.navigate).toHaveBeenCalledWith([baseUrlMaster + pathsMaster.masterAlreadyRegistered]);
   });
 
-  it('lets a refused master try again by itself after the server closed its connection', fakeAsync(() => {
+  it('[CU0186] lets a refused master try again by itself after the server closed its connection', fakeAsync(() => {
     service.useAsMaster();
     refuse(false);
     reconnects.next();
@@ -139,7 +139,7 @@ describe('GameService', () => {
     discardPeriodicTasks();
   }));
 
-  it('takes over, also when registering again after a reconnect', () => {
+  it('[CU0187] takes over, also when registering again after a reconnect', () => {
     service.useAsMaster();
     refuse(true);
     service.registerAgainAsMaster(true);
@@ -162,7 +162,7 @@ describe('GameService', () => {
 
     afterEach(() => localStorage.removeItem('buzzerbox-master-token'));
 
-    it('asks for the PIN instead of trying again by itself', fakeAsync(() => {
+    it('[CU0188] asks for the PIN instead of trying again by itself', fakeAsync(() => {
       service.useAsMaster();
       refuseForPin('required');
       expect(service.getGameState()).toBe(EGameStatesMaster.REJECTED);
@@ -172,7 +172,7 @@ describe('GameService', () => {
       expect(registrations().length).toBe(1);
     }));
 
-    it('sends the PIN once, and takes over if that was what it was asked for', () => {
+    it('[CU0189] sends the PIN once, and takes over if that was what it was asked for', () => {
       service.useAsMaster();
       refuse(true);
       service.registerAgainAsMaster(true);
@@ -190,7 +190,7 @@ describe('GameService', () => {
       expect(registrations()[4].pin).toBeUndefined();
     });
 
-    it('keeps the master token and sends it when it registers again, until the server no longer knows it', () => {
+    it('[CU0190] keeps the master token and sends it when it registers again, until the server no longer knows it', () => {
       service.useAsMaster();
       receive({packetType: EPacketTypes.MASTER_ACCESS, token: 'abc'} as IGamePacket);
       expect(service.getMasterToken()).toBe('abc');
@@ -204,7 +204,7 @@ describe('GameService', () => {
     });
   });
 
-  it('sends the same device ID with every registration', () => {
+  it('[CU0191] sends the same device ID with every registration', () => {
     service.useAsMaster();
     refuse(false);
     service.registerAgainAsMaster();
@@ -214,7 +214,7 @@ describe('GameService', () => {
     expect(localStorage.getItem('buzzerbox-master-id')).toBe(ids[0]);
   });
 
-  it('stops taking over once it joined the running game', () => {
+  it('[CU0192] stops taking over once it joined the running game', () => {
     service.useAsMaster();
     refuse(true);
     service.registerAgainAsMaster(true);
@@ -228,7 +228,7 @@ describe('GameService', () => {
 
   const startGamePackets = () => sent.filter(m => (m as IGamePacket).packetType === EPacketTypes.START_GAME);
 
-  it('starts the game right after it was set up, and then shows the play page', () => {
+  it('[CU0193] starts the game right after it was set up, and then shows the play page', () => {
     service.useAsMaster();
     receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
     receive({packetType: EPacketTypes.PRESETUP_AVAILABLE_INFO, availableBuzzers: []} as IGamePacket);
@@ -240,13 +240,13 @@ describe('GameService', () => {
     expect(router.navigate).toHaveBeenCalledWith([baseUrlMaster + pathsMaster.play]);
   });
 
-  it('goes on with the running game right after rejoining it', () => {
+  it('[CU0194] goes on with the running game right after rejoining it', () => {
     service.useAsMaster();
     receive({packetType: EPacketTypes.NEW_MASTER_ACCEPTED, teams: [], questions: [], currentGameState: null} as IGamePacket);
     expect(startGamePackets().length).toBe(1);
   });
 
-  it('waits longer after every refusal, up to a maximum', fakeAsync(() => {
+  it('[CU0195] waits longer after every refusal, up to a maximum', fakeAsync(() => {
     service.useAsMaster();
     const waits: number[] = [];
     for (let i = 0; i < 5; i++) {
@@ -263,7 +263,7 @@ describe('GameService', () => {
     expect(waits).toEqual([3000, 6000, 12000, 15000, 15000]);
   }));
 
-  it('does not try again by itself while the user decides whether to take over', fakeAsync(() => {
+  it('[CU0196] does not try again by itself while the user decides whether to take over', fakeAsync(() => {
     service.useAsMaster();
     refuse(true);
     reconnects.next();
@@ -278,7 +278,7 @@ describe('GameService', () => {
     expect(registrations().length).toBe(2);
   }));
 
-  it('drops the storage token when it was taken over from', () => {
+  it('[CU0197] drops the storage token when it was taken over from', () => {
     service.useAsMaster();
     receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
     receive({packetType: EPacketTypes.STORAGE_ACCESS, token: 'secret'} as IGamePacket);
@@ -287,7 +287,7 @@ describe('GameService', () => {
     expect(service.getStorageToken()).toBeNull();
   });
 
-  it('does not try to get back in by itself after it was taken over from', fakeAsync(() => {
+  it('[CU0198] does not try to get back in by itself after it was taken over from', fakeAsync(() => {
     service.useAsMaster();
     receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
     receive({packetType: EPacketTypes.MASTER_TAKEN_OVER});
@@ -299,7 +299,7 @@ describe('GameService', () => {
   }));
 
   describe('with buzzers plugged in over USB', () => {
-    it('remembers the latest list, also for pages that open later', () => {
+    it('[CU0199] remembers the latest list, also for pages that open later', () => {
       receive({packetType: EPacketTypes.USB_BUZZERS, buzzers: [{path: '/dev/ttyACM0', state: 'detected', macAddress: 'AA:BB:CC:DD:EE:01'}]} as IUsbBuzzersPacket);
       let seen: IUsbBuzzer[] = [];
       service.observeUsbBuzzers().subscribe(buzzers => seen = buzzers);
@@ -308,7 +308,7 @@ describe('GameService', () => {
       expect(seen).toEqual([]);
     });
 
-    it('asks the server to adopt one', () => {
+    it('[CU0200] asks the server to adopt one', () => {
       service.adoptUsbBuzzer('/dev/ttyACM0');
       expect(sent).toContain(jasmine.objectContaining({packetType: EPacketTypes.ADOPT_USB_BUZZER, path: '/dev/ttyACM0'}));
     });
@@ -324,7 +324,7 @@ describe('GameService', () => {
       receive({packetType: EPacketTypes.PRESETUP_AVAILABLE_INFO, availableBuzzers} as IGamePacket);
     };
 
-    it('takes the buzzers the server found later and tells about them', () => {
+    it('[CU0201] takes the buzzers the server found later and tells about them', () => {
       accept([box('b0'), box('b1')]);
       const seen: IBuzzer[][] = [];
       service.observeAvailableBuzzers().subscribe(buzzers => seen.push(buzzers));
@@ -333,7 +333,7 @@ describe('GameService', () => {
       expect(seen.length).toBe(1);
     });
 
-    it('puts a saved team back on its UDP buzzer by ID, wherever that buzzer is now', () => {
+    it('[CU0202] puts a saved team back on its UDP buzzer by ID, wherever that buzzer is now', () => {
       // the buzzers were found in another order than when the game was saved
       accept([box('new0'), box('new1'), udp('02'), udp('01', false)]);
       const saved: ITeam[] = [
@@ -345,7 +345,7 @@ describe('GameService', () => {
       expect(mapped.gameState.markedTeamIds).toEqual(['udp:01']);
     });
 
-    it('gives the teams of a new game the colors of their buzzers, as on the screens', () => {
+    it('[CU0203] gives the teams of a new game the colors of their buzzers, as on the screens', () => {
       accept([{...udp('AA:BB:CC:DD:EE:01'), color: '#fdd835'}, {...udp('AA:BB:CC:DD:EE:02'), color: '#1e88e5'}, udp('AA:BB:CC:DD:EE:03')]);
       const teams: ITeam[] = [
         {name: 'Gelb', buzzerId: 'udp:AA:BB:CC:DD:EE:01', teamId: 'udp:AA:BB:CC:DD:EE:01', buzzerIndex: 0},
@@ -357,7 +357,7 @@ describe('GameService', () => {
       expect(service.getTeams().map(team => [team.name, team.color])).toEqual([['Gelb', '#fdd835'], ['Blau', '#1e88e5'], ['Ohne', undefined]]);
     });
 
-    it('drops a saved team whose UDP buzzer is not there, and keeps teams of the box off UDP buzzers', () => {
+    it('[CU0204] drops a saved team whose UDP buzzer is not there, and keeps teams of the box off UDP buzzers', () => {
       accept([box('new0'), box('new1'), udp('02')]);
       const saved: ITeam[] = [
         {name: 'Funk', buzzerId: 'udp:01', teamId: 'udp:01', buzzerIndex: 2},

@@ -19,7 +19,7 @@ describe('ErrorPageComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0089] should create', () => {
     expect(component).toBeTruthy();
   });
 });

@@ -111,6 +111,8 @@ server/media/DevStick/             a stick named "DevStick"
 
 ## Tests and lint
 
+The [test catalog](tests/README.md) links documented test IDs to their procedures, expected results and source files.
+
 There are no server tests. The [Playwright quiz test](../deploy/e2e/README.md) plays a two-question quiz with the
 master, an audience screen and the virtual dev board, each in its own browser session, against production builds
 of the server and the client. It needs Docker and runs from the repository root:

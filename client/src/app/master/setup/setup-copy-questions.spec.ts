@@ -20,7 +20,7 @@ describe('SetupComponent copied questions', () => {
     editor = component as unknown as typeof editor;
   });
 
-  it('adds them after the questions there are', () => {
+  it('[CU0141] adds them after the questions there are', () => {
     editor.initQuestionsFormControls([question('Eins')]);
     component.addCopiedQuestions([question('Zwei'), {...question('Drei'), mediaDetails: {fileSrc: 'b (2).mp4'}}]);
     const saved = editor.buildSetupQuestionsObject();
@@ -28,7 +28,7 @@ describe('SetupComponent copied questions', () => {
     expect(saved[2].mediaDetails.fileSrc).toBe('b (2).mp4');
   });
 
-  it('replaces the empty question a new game starts with', () => {
+  it('[CU0142] replaces the empty question a new game starts with', () => {
     editor.initQuestionsFormControls(null);
     component.addCopiedQuestions([question('Zwei')]);
     expect(editor.buildSetupQuestionsObject().map(q => q.text)).toEqual(['Zwei']);

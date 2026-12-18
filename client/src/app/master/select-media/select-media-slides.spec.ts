@@ -26,7 +26,7 @@ describe('SelectMediaComponent slide order', () => {
     component.activeNode = folder;
   });
 
-  it('shows the folder\'s images by name until the question has an order of its own', () => {
+  it('[CU0127] shows the folder\'s images by name until the question has an order of its own', () => {
     expect(component.getOrderedSlides()).toEqual(['trip/1.jpg', 'trip/2.jpg', 'trip/10.jpg']);
     expect(component.isCustomSlideOrder()).toBeFalse();
     component.slides = ['trip/10.jpg', 'trip/1.jpg', 'trip/2.jpg'];
@@ -34,25 +34,25 @@ describe('SelectMediaComponent slide order', () => {
     expect(component.isCustomSlideOrder()).toBeTrue();
   });
 
-  it('moves a slide and passes the new order on', () => {
+  it('[CU0128] moves a slide and passes the new order on', () => {
     component.moveSlide(2, 0);
     expect(emitted).toEqual([{path: 'trip', slides: ['trip/10.jpg', 'trip/1.jpg', 'trip/2.jpg']}]);
   });
 
-  it('doesn\'t move a slide beyond the ends', () => {
+  it('[CU0129] doesn\'t move a slide beyond the ends', () => {
     component.moveSlide(0, -1);
     component.moveSlide(2, 3);
     component.moveSlide(1, 1);
     expect(emitted).toEqual([]);
   });
 
-  it('sorts the slides by name again', () => {
+  it('[CU0130] sorts the slides by name again', () => {
     component.slides = ['trip/10.jpg', 'trip/1.jpg', 'trip/2.jpg'];
     component.sortSlidesByName();
     expect(emitted).toEqual([{path: 'trip', slides: ['trip/1.jpg', 'trip/2.jpg', 'trip/10.jpg']}]);
   });
 
-  it('sorts only the shown slides and leaves the others out', () => {
+  it('[CU0131] sorts only the shown slides and leaves the others out', () => {
     component.slides = ['trip/10.jpg', 'trip/1.jpg'];
     expect(component.isCustomSlideOrder()).toBeTrue();
     component.sortSlidesByName();
@@ -61,7 +61,7 @@ describe('SelectMediaComponent slide order', () => {
     expect(component.isCustomSlideOrder()).toBeFalse();
   });
 
-  it('leaves a slide out and lists it as not shown', () => {
+  it('[CU0132] leaves a slide out and lists it as not shown', () => {
     component.slides = ['trip/10.jpg', 'trip/1.jpg', 'trip/2.jpg'];
     component.removeSlide(1);
     expect(emitted).toEqual([{path: 'trip', slides: ['trip/10.jpg', 'trip/2.jpg']}]);
@@ -70,14 +70,14 @@ describe('SelectMediaComponent slide order', () => {
     expect(component.getKindText(folder)).toContain('2');
   });
 
-  it('keeps at least two slides', () => {
+  it('[CU0133] keeps at least two slides', () => {
     component.slides = ['trip/10.jpg', 'trip/2.jpg'];
     expect(component.canRemoveSlide()).toBeFalse();
     component.removeSlide(0);
     expect(emitted).toEqual([]);
   });
 
-  it('adds a left-out slide again at the end', () => {
+  it('[CU0134] adds a left-out slide again at the end', () => {
     component.slides = ['trip/10.jpg', 'trip/2.jpg'];
     component.addSlide('trip/1.jpg');
     component.addSlide('trip/2.jpg');

@@ -34,14 +34,14 @@ describe('MasterAlreadyRegisteredComponent', () => {
     fixture.detectChanges();
   };
 
-  it('says that another device is in a game', () => {
+  it('[CU0100] says that another device is in a game', () => {
     create();
     const text = (fixture.nativeElement as HTMLElement).textContent;
     expect(text).toContain('Ein anderes Gerät steuert gerade die BuzzerBox');
     expect(text).toContain('Dort läuft gerade ein Spiel.');
   });
 
-  it('says when this device was taken over from', () => {
+  it('[CU0101] says when this device was taken over from', () => {
     rejection = {isGameRunning: true, takenOver: true};
     create();
     const text = (fixture.nativeElement as HTMLElement).textContent;
@@ -50,7 +50,7 @@ describe('MasterAlreadyRegisteredComponent', () => {
     expect(text).not.toContain('Versucht es laufend erneut');
   });
 
-  it('takes over only once confirmed', () => {
+  it('[CU0102] takes over only once confirmed', () => {
     create();
     confirmed = false;
     component.takeOver();
@@ -62,7 +62,7 @@ describe('MasterAlreadyRegisteredComponent', () => {
     expect(game.pauseMasterRetry.calls.allArgs()).toEqual([[true], [false], [true], [false]]);
   });
 
-  it('asks for the master PIN, and sends only a valid one', () => {
+  it('[CU0103] asks for the master PIN, and sends only a valid one', () => {
     rejection = {isGameRunning: false, takenOver: false, pinRefusal: 'wrong', wantsTakeOver: true};
     create();
     const text = (fixture.nativeElement as HTMLElement).textContent;
@@ -79,7 +79,7 @@ describe('MasterAlreadyRegisteredComponent', () => {
     expect(component.pin).toBe('');
   });
 
-  it('says how long to wait after too many wrong PINs', () => {
+  it('[CU0104] says how long to wait after too many wrong PINs', () => {
     rejection = {isGameRunning: false, takenOver: false, pinRefusal: 'tooManyAttempts', retryAfterSeconds: 120};
     create();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('in 120 Sekunden');

@@ -48,7 +48,7 @@ describe('PrepareGameComponent', () => {
 
   afterEach(() => component.ngOnDestroy());
 
-  it('shows the active teams on the screens as they are entered, and takes them off when the page is left', fakeAsync(() => {
+  it('[CU0112] shows the active teams on the screens as they are entered, and takes them off when the page is left', fakeAsync(() => {
     buzzers = [box('b0'), box('b1'), box('b2')];
     create();
     tick(1000);
@@ -73,7 +73,7 @@ describe('PrepareGameComponent', () => {
     expect(previewed.at(-1)).toEqual([]);
   }));
 
-  it('marks the team whose name is being edited', fakeAsync(() => {
+  it('[CU0113] marks the team whose name is being edited', fakeAsync(() => {
     buzzers = [box('b0'), box('b1')];
     create();
     tick(1000);
@@ -93,7 +93,7 @@ describe('PrepareGameComponent', () => {
     expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
   }));
 
-  it('offers no choice without wireless buzzers and shows those of the box', () => {
+  it('[CU0114] offers no choice without wireless buzzers and shows those of the box', () => {
     buzzers = [box('b0'), box('b1'), box('b2')];
     create();
     expect(component.canChooseBuzzerType()).toBeFalse();
@@ -101,7 +101,7 @@ describe('PrepareGameComponent', () => {
     expect(component.getActiveCount()).toBe(2);
   });
 
-  it('shows the buzzers of one kind only and switches between them', () => {
+  it('[CU0115] shows the buzzers of one kind only and switches between them', () => {
     buzzers = [box('b0'), box('b1'), udp('01'), udp('02'), udp('03')];
     create();
     expect(component.canChooseBuzzerType()).toBeTrue();
@@ -116,14 +116,14 @@ describe('PrepareGameComponent', () => {
     expect(rowIds()).toEqual(['b0', 'b1']);
   });
 
-  it('keeps the buzzers of the box when the wireless ones are offline', () => {
+  it('[CU0116] keeps the buzzers of the box when the wireless ones are offline', () => {
     buzzers = [box('b0'), box('b1'), {...udp('01'), online: false}];
     create();
     expect(component.buzzerType).toBe('serial');
     expect(rowIds()).toEqual(['b0', 'b1']);
   });
 
-  it('switches a new game to a wireless buzzer that comes online, until the master chose or changed the teams', () => {
+  it('[CU0117] switches a new game to a wireless buzzer that comes online, until the master chose or changed the teams', () => {
     buzzers = [box('b0'), box('b1'), {...udp('01'), online: false}];
     create();
     changeBuzzers([box('b0'), box('b1'), udp('01')]);
@@ -143,14 +143,14 @@ describe('PrepareGameComponent', () => {
     expect(component.buzzerType).toBe('serial');
   });
 
-  it('continues a game of the box with its buzzers although wireless ones are online', () => {
+  it('[CU0118] continues a game of the box with its buzzers although wireless ones are online', () => {
     buzzers = [box('b0'), box('b1'), udp('01')];
     create({teams: [{name: 'A', buzzerId: 'b0', teamId: 'b0', buzzerIndex: 0, points: 3}]} as IGameInstanceState);
     expect(component.buzzerType).toBe('serial');
     expect(component.dropsSavedTeams()).toBeFalse();
   });
 
-  it('adds a wireless buzzer that turns up, keeping what was entered', () => {
+  it('[CU0119] adds a wireless buzzer that turns up, keeping what was entered', () => {
     buzzers = [box('b0'), box('b1'), udp('01')];
     create();
     component.chooseBuzzerType('udp');
@@ -160,7 +160,7 @@ describe('PrepareGameComponent', () => {
     expect(component.teamsFormGroup.get(component.rows[0].controlName).value).toBe('Funk');
   });
 
-  it('starts over when the buzzers came back in another order', () => {
+  it('[CU0120] starts over when the buzzers came back in another order', () => {
     buzzers = [box('b0'), box('b1'), udp('01'), udp('02')];
     create();
     component.chooseBuzzerType('udp');
@@ -171,7 +171,7 @@ describe('PrepareGameComponent', () => {
     expect(component.teamsFormGroup.get(component.rows[0].controlName).value).toBe('Team 1');
   });
 
-  it('continues a wireless game with the wireless buzzers, and warns when switching away', () => {
+  it('[CU0121] continues a wireless game with the wireless buzzers, and warns when switching away', () => {
     buzzers = [box('b0'), box('b1'), udp('01'), udp('02')];
     const teams: ITeam[] = [
       {name: 'A', buzzerId: 'udp:01', teamId: 'udp:01', buzzerIndex: 2, points: 3},
@@ -186,7 +186,7 @@ describe('PrepareGameComponent', () => {
     expect(component.getActiveCount()).toBe(0);
   });
 
-  it('shows the colors of the cases and tells which teams share one', () => {
+  it('[CU0122] shows the colors of the cases and tells which teams share one', () => {
     buzzers = [box('b0'), box('b1'), {...udp('01'), color: '#1e88e5'}, {...udp('02'), color: '#1e88e5'}, udp('03')];
     create();
     component.chooseBuzzerType('udp');
@@ -199,7 +199,7 @@ describe('PrepareGameComponent', () => {
     expect(component.getTeamsWithSameColor()).toEqual([]);
   });
 
-  it('names new teams after the color of their buzzer, until the name is changed by hand', () => {
+  it('[CU0123] names new teams after the color of their buzzer, until the name is changed by hand', () => {
     buzzers = [box('b0'), {...udp('01'), color: '#fb8c00'}, udp('02'), udp('03')];
     create();
     component.chooseBuzzerType('udp');
@@ -211,7 +211,7 @@ describe('PrepareGameComponent', () => {
     expect(names()).toEqual(['Orange', 'Gelb', 'Die Füchse']);
   });
 
-  it('offers only the wireless buzzers on a box without analog ones, also before one is online', () => {
+  it('[CU0124] offers only the wireless buzzers on a box without analog ones, also before one is online', () => {
     analogBuzzers = false;
     buzzers = [];
     create();
@@ -223,7 +223,7 @@ describe('PrepareGameComponent', () => {
     expect(rowIds()).toEqual(['udp:01', 'udp:02']);
   });
 
-  it('drops the teams of a game played with analog buzzers on a box without them', () => {
+  it('[CU0125] drops the teams of a game played with analog buzzers on a box without them', () => {
     analogBuzzers = false;
     buzzers = [udp('01')];
     create({teams: [{name: 'A', buzzerId: 'b0', teamId: 'b0', buzzerIndex: 0, points: 3}]} as IGameInstanceState);
@@ -231,7 +231,7 @@ describe('PrepareGameComponent', () => {
     expect(component.dropsSavedTeams()).toBeTrue();
   });
 
-  it('keeps the names of a continued game', () => {
+  it('[CU0126] keeps the names of a continued game', () => {
     buzzers = [box('b0'), {...udp('01'), color: '#fb8c00'}, {...udp('02'), color: '#1e88e5'}];
     create({teams: [{name: 'A', buzzerId: 'udp:01', teamId: 'udp:01', buzzerIndex: 1, points: 3}]} as IGameInstanceState);
     expect(component.rows.map(row => component.teamsFormGroup.get(row.controlName).value)).toEqual(['A', 'Blau']);

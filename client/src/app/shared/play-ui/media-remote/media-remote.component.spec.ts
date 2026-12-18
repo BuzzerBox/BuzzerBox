@@ -21,7 +21,7 @@ describe('MediaRemoteComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0241] should create', () => {
     expect(component).toBeTruthy();
   });
 });
@@ -37,14 +37,14 @@ describe('MediaRemoteComponent volume', () => {
 
   const lastVolume = (): IMediaVolume => setMediaVolume.calls.mostRecent().args[0];
 
-  it('shows a muted volume as 0', () => {
+  it('[CU0242] shows a muted volume as 0', () => {
     component.mediaVolume = {volume: 0.6, muted: true};
     expect(component.getVolumePercent()).toBe(0);
     component.mediaVolume = {volume: 0.6, muted: false};
     expect(component.getVolumePercent()).toBe(60);
   });
 
-  it('keeps the volume when muting, and brings it back when turning the sound on', () => {
+  it('[CU0243] keeps the volume when muting, and brings it back when turning the sound on', () => {
     component.mediaVolume = {volume: 0.6, muted: false};
     component.toggleMute();
     expect(lastVolume()).toEqual({volume: 0.6, muted: true});
@@ -53,13 +53,13 @@ describe('MediaRemoteComponent volume', () => {
     expect(lastVolume()).toEqual({volume: 0.6, muted: false});
   });
 
-  it('mutes when the slider goes to 0, keeping the volume', () => {
+  it('[CU0244] mutes when the slider goes to 0, keeping the volume', () => {
     component.mediaVolume = {volume: 0.6, muted: false};
     component.setVolume(0);
     expect(lastVolume()).toEqual({volume: 0.6, muted: true});
   });
 
-  it('keeps the volume from before dragging the slider down to 0', () => {
+  it('[CU0245] keeps the volume from before dragging the slider down to 0', () => {
     component.mediaVolume = {volume: 0.6, muted: false};
     component.onVolumeDragStart();
     // the slider sets the steps on the way down
@@ -76,13 +76,13 @@ describe('MediaRemoteComponent volume', () => {
     expect(lastVolume()).toEqual({volume: 0.6, muted: true});
   });
 
-  it('turns the sound on when the slider leaves 0', () => {
+  it('[CU0246] turns the sound on when the slider leaves 0', () => {
     component.mediaVolume = {volume: 0.6, muted: true};
     component.setVolume(30);
     expect(lastVolume()).toEqual({volume: 0.3, muted: false});
   });
 
-  it('turns the sound on at the default volume when there is none to bring back', () => {
+  it('[CU0247] turns the sound on at the default volume when there is none to bring back', () => {
     component.mediaVolume = {volume: 0, muted: true};
     component.toggleMute();
     expect(lastVolume()).toEqual({volume: 1, muted: false});

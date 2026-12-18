@@ -23,7 +23,7 @@ describe('ChooseComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0011] should create', () => {
     expect(component).toBeTruthy();
   });
 });

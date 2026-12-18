@@ -10,7 +10,7 @@ describe('FileService', () => {
     service = TestBed.inject(FileService);
   });
 
-  it('should be created', () => {
+  it('[CU0179] should be created', () => {
     expect(service).toBeTruthy();
   });
 });

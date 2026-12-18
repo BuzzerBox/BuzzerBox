@@ -53,7 +53,7 @@ describe('RouteGuard', () => {
 
   const allStates = Object.values(EGameStatesMaster).filter(value => typeof value === 'number') as EGameStatesMaster[];
 
-  it('leads every page to one that lets the master in, so redirects never go in circles', () => {
+  it('[CU0092] leads every page to one that lets the master in, so redirects never go in circles', () => {
     for (const s of allStates) {
       state = s;
       for (const path of allPaths) {
@@ -66,24 +66,24 @@ describe('RouteGuard', () => {
     }
   });
 
-  it('takes a master back to its start page after the server was reset in the middle of the setup', () => {
+  it('[CU0093] takes a master back to its start page after the server was reset in the middle of the setup', () => {
     state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
     expect(target(open(pathsMaster.start))).toBe('/master/' + pathsMaster.home);
   });
 
-  it('shows the scores again, not the already registered page, after the game ended', () => {
+  it('[CU0094] shows the scores again, not the already registered page, after the game ended', () => {
     state = EGameStatesMaster.END;
     expect(target(open(pathsMaster.start))).toBe('/master/' + pathsMaster.play);
     expect(target(open(pathsMaster.masterAlreadyRegistered))).toBe('/master/' + pathsMaster.play);
   });
 
-  it('shows the already registered page only to a refused master', () => {
+  it('[CU0095] shows the already registered page only to a refused master', () => {
     state = EGameStatesMaster.REJECTED;
     expect(open(pathsMaster.masterAlreadyRegistered)).toBe(true);
     expect(target(open(pathsMaster.home))).toBe('/master/' + pathsMaster.masterAlreadyRegistered);
   });
 
-  it('lets the master open the pages of the extensions while no game is set up, but not those of their modes', () => {
+  it('[CU0096] lets the master open the pages of the extensions while no game is set up, but not those of their modes', () => {
     state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
     expect(open('games-settings')).toBe(true);
     expect(target(open('games'))).toBe('/master/' + pathsMaster.home);
@@ -91,7 +91,7 @@ describe('RouteGuard', () => {
     expect(target(open('games-settings'))).toBe('/master/' + pathsMaster.play);
   });
 
-  it('only shows the pages of the mode that is on, starting with its first', () => {
+  it('[CU0097] only shows the pages of the mode that is on, starting with its first', () => {
     state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
     activeExtension = 'games';
     expect(open('games')).toBe(true);
@@ -102,7 +102,7 @@ describe('RouteGuard', () => {
     expect(target(open(pathsMaster.settings))).toBe('/master/games');
   });
 
-  it('also lets the master open the box\'s settings on a box without the quiz', () => {
+  it('[CU0098] also lets the master open the box\'s settings on a box without the quiz', () => {
     state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
     activeExtension = 'games';
     isQuizEnabled = false;
@@ -112,7 +112,7 @@ describe('RouteGuard', () => {
     expect(target(open(pathsMaster.setup))).toBe('/master/games');
   });
 
-  it('ignores a mode this build doesn\'t know', () => {
+  it('[CU0099] ignores a mode this build doesn\'t know', () => {
     state = EGameStatesMaster.RECEIVED_PRESETUP_DATA;
     activeExtension = 'unknown';
     expect(open(pathsMaster.home)).toBe(true);

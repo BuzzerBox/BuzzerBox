@@ -9,26 +9,26 @@ describe('QuestionPaneComponent visibility labels', () => {
   const note = QuestionPaneComponent.getVisibilityNote;
   const title = QuestionPaneComponent.getVisibilityTitle;
 
-  it('leaves the state to the icon and the action when the button toggles', () => {
+  it('[CU0270] leaves the state to the icon and the action when the button toggles', () => {
     expect(note(true, EQuestionAnswerStates.SHOWN, video, true)).toBe('');
     expect(note(false, EQuestionAnswerStates.HIDDEN, video, true)).toBe('');
   });
 
-  it('says briefly when a hidden part waits for the media', () => {
+  it('[CU0271] says briefly when a hidden part waits for the media', () => {
     expect(note(false, EQuestionAnswerStates.WAIT_FOR_MEDIA, video, true)).toBe(' · nach Video');
     expect(note(false, EQuestionAnswerStates.WAIT_FOR_MEDIA, slideshow, true)).toBe(' · nach Bildserie');
   });
 
-  it('says nothing about waiting for media that has no end', () => {
+  it('[CU0272] says nothing about waiting for media that has no end', () => {
     expect(note(false, EQuestionAnswerStates.WAIT_FOR_MEDIA, image, true)).toBe('');
   });
 
-  it('says the state when the button has no action', () => {
+  it('[CU0273] says the state when the button has no action', () => {
     expect(note(true, EQuestionAnswerStates.SHOWN, undefined, false)).toBe(': sichtbar');
     expect(note(false, EQuestionAnswerStates.HIDDEN, undefined, false)).toBe(': verborgen');
   });
 
-  it('keeps the whole sentence in the tooltip', () => {
+  it('[CU0274] keeps the whole sentence in the tooltip', () => {
     expect(title('question', true, EQuestionAnswerStates.SHOWN, video)).toBe('Frage auf der Anzeige verbergen');
     expect(title('question', false, EQuestionAnswerStates.HIDDEN, video)).toBe('Frage auf der Anzeige zeigen');
     expect(title('answers', false, EQuestionAnswerStates.WAIT_FOR_MEDIA, video))

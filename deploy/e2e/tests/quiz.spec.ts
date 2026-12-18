@@ -1,7 +1,7 @@
 import {expect} from '@playwright/test';
 import {beginQuiz, blue, buzzer, expectScores, prepareQuiz, red, secondQuestion, teamCard, test} from './quiz';
 
-test('master, screen and virtual buzzers play a complete quiz', async ({roles}) => {
+test('[CE0001] master, screen and virtual buzzers play a complete quiz', async ({roles}) => {
   const {master, screen, board} = roles;
   const views = [master, screen];
   const dialog = master.getByRole('dialog');

@@ -19,7 +19,7 @@ describe('SetupComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0145] should create', () => {
     expect(component).toBeTruthy();
   });
 });

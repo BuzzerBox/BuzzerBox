@@ -47,6 +47,7 @@ buzzer locks out the others, and the game master grades the answer.
 | | |
 |---|---|
 | [Development setup](docs/development.md) | Running the server and the client on your computer, simulating buzzers, tests |
+| [Test catalog](docs/tests/README.md) | Test IDs, procedures and expected results for client, end-to-end and firmware tests |
 | [Architecture](docs/architecture.md) | Packets, game states, buzzer input, storage, media, themes, languages |
 | [Configuration reference](docs/configuration.md) | Every key of `config.json` |
 | [Box settings reference](docs/box-settings.md) | Every key of `buzzerbox.txt` |

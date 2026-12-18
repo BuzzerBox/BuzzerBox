@@ -10,7 +10,7 @@ describe('GameScreenService', () => {
     service = TestBed.inject(GameScreenService);
   });
 
-  it('should be created', () => {
+  it('[CU0180] should be created', () => {
     expect(service).toBeTruthy();
   });
 });

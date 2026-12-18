@@ -45,14 +45,14 @@ describe('Screen RouteGuard', () => {
 
   const target = (result: unknown): string => router.serializeUrl(result as UrlTree);
 
-  it('waits on the connect page until a game is there, as before', () => {
+  it('[CU0174] waits on the connect page until a game is there, as before', () => {
     expect(target(open(pathsScreen.main))).toBe('/screen/' + pathsScreen.connect);
     expect(open(pathsScreen.connect)).toBe(true);
     dataAvailable = true;
     expect(open(pathsScreen.main)).toBe(true);
   });
 
-  it('only shows the pages of the mode that is on, starting with its first', () => {
+  it('[CU0175] only shows the pages of the mode that is on, starting with its first', () => {
     activeExtension = 'games';
     expect(open('games')).toBe(true);
     expect(open('games/results')).toBe(true);
@@ -60,7 +60,7 @@ describe('Screen RouteGuard', () => {
     expect(target(open(pathsScreen.connect))).toBe('/screen/games');
   });
 
-  it('goes back to the quiz from a page of a mode that was switched off', () => {
+  it('[CU0176] goes back to the quiz from a page of a mode that was switched off', () => {
     expect(target(open('games'))).toBe('/screen/' + pathsScreen.connect);
     // also while a game is there: the mode's page doesn't stay open
     dataAvailable = true;

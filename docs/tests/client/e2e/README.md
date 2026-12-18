@@ -4,12 +4,11 @@ Playwright runs the client and server together with virtual buzzers.
 
 [All test areas](../../README.md) · [Running the tests](../../../../deploy/e2e/README.md)
 
-This catalog is partial. Existing tests are being added incrementally.
-
 ## Test cases
 
 | ID | Summary |
 | --- | --- |
+| [CE0001](CE0001.md) | A two-team quiz checks buzzer lockout, release after a wrong answer and the final winner. |
 | [CE0002](CE0002.md) | The same browser can resume question two with its score intact and accept another buzz. |
 | [CE0003](CE0003.md) | The master cannot grade while offline and can grade the pending buzz once after reconnecting. |
 | [CE0004](CE0004.md) | An isolated screen catches up with the current question after reconnecting. |

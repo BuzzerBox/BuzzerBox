@@ -36,20 +36,20 @@ describe('QuestionPaneComponent reveal on tap', () => {
 
   const asked = (): IDialogConfirmData => dialog.open.calls.mostRecent().args[1].data;
 
-  it('reveals the hidden question once confirmed', () => {
+  it('[CU0261] reveals the hidden question once confirmed', () => {
     component.askToRevealQuestion();
     expect(asked().title).toBe('Frage zeigen?');
     closed.next(true);
     expect(game.changeMediaState).toHaveBeenCalledOnceWith({questionState: EQuestionAnswerStates.SHOWN});
   });
 
-  it('leaves it hidden when cancelled', () => {
+  it('[CU0262] leaves it hidden when cancelled', () => {
     component.askToRevealQuestion();
     closed.next(false);
     expect(game.changeMediaState).not.toHaveBeenCalled();
   });
 
-  it('reveals the hidden answers once confirmed', () => {
+  it('[CU0263] reveals the hidden answers once confirmed', () => {
     expect(component.canRevealAnswers()).toBeTrue();
     component.askToRevealAnswers();
     expect(asked().title).toBe('Antworten zeigen?');
@@ -57,38 +57,38 @@ describe('QuestionPaneComponent reveal on tap', () => {
     expect(game.changeMediaState).toHaveBeenCalledOnceWith({answerState: EQuestionAnswerStates.SHOWN});
   });
 
-  it('offers nothing for a single hidden answer; the tap belongs to the outline around them', () => {
+  it('[CU0264] offers nothing for a single hidden answer; the tap belongs to the outline around them', () => {
     component.onClickAnswer(question.answers[0], null);
     expect(bottomSheets.open).not.toHaveBeenCalled();
     expect(dialog.open).not.toHaveBeenCalled();
   });
 
-  it("can't reveal answers that are shown", () => {
+  it("[CU0265] can't reveal answers that are shown", () => {
     component.showAnswers = true;
     expect(component.canRevealAnswers()).toBeFalse();
     component.askToRevealAnswers();
     expect(dialog.open).not.toHaveBeenCalled();
   });
 
-  it('says when the part would appear by itself', () => {
+  it('[CU0266] says when the part would appear by itself', () => {
     setStates(EQuestionAnswerStates.WAIT_FOR_MEDIA, EQuestionAnswerStates.HIDDEN);
     component.askToRevealQuestion();
     expect(asked().message).toBe('Die Frage erscheint dann auf der Anzeige. Sonst erscheint sie nach dem Video.');
   });
 
-  it('asks only once at a time', () => {
+  it('[CU0267] asks only once at a time', () => {
     component.askToRevealQuestion();
     component.askToRevealQuestion();
     expect(dialog.open).toHaveBeenCalledTimes(1);
   });
 
-  it("doesn't ask about a visible question", () => {
+  it("[CU0268] doesn't ask about a visible question", () => {
     component.showQuestion = true;
     component.askToRevealQuestion();
     expect(dialog.open).not.toHaveBeenCalled();
   });
 
-  it("doesn't reveal after the question changed meanwhile", () => {
+  it("[CU0269] doesn't reveal after the question changed meanwhile", () => {
     component.askToRevealQuestion();
     component.question = {...question, text: 'Nächste'};
     closed.next(true);

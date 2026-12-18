@@ -36,7 +36,7 @@ describe('NextQuestionPreviewComponent', () => {
 
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
-  it('shows the question after the current one, with its answers and the correct one marked', () => {
+  it('[CU0248] shows the question after the current one, with its answers and the correct one marked', () => {
     fixture.detectChanges();
     expect(element().querySelector('.preview-text').textContent).toContain('Second?');
     const answers = Array.from(element().querySelectorAll('.preview-answer'));
@@ -45,26 +45,26 @@ describe('NextQuestionPreviewComponent', () => {
     expect(element().querySelector('.preview-media img').getAttribute('src')).toBe('http://host/media/pic.jpg');
   });
 
-  it('shows the first question on the welcome screen', () => {
+  it('[CU0249] shows the first question on the welcome screen', () => {
     state.welcome = true;
     fixture.detectChanges();
     expect(element().querySelector('.preview-text').textContent).toContain('First?');
   });
 
-  it('shows a video by its frame and leaves out answers of a question without options', () => {
+  it('[CU0250] shows a video by its frame and leaves out answers of a question without options', () => {
     state.current = 1;
     fixture.detectChanges();
     expect(element().querySelector('.preview-media video').getAttribute('src')).toBe('http://host/media/clip.mp4#t=0.5');
     expect(element().querySelector('.preview-answers')).toBeNull();
   });
 
-  it('shows nothing after the last question', () => {
+  it('[CU0251] shows nothing after the last question', () => {
     state.current = 2;
     fixture.detectChanges();
     expect(element().querySelector('.control-box')).toBeNull();
   });
 
-  it('starts folded when nothing is remembered', () => {
+  it('[CU0252] starts folded when nothing is remembered', () => {
     localStorage.removeItem(NextQuestionPreviewComponent.EXPANDED_STORAGE_KEY);
     fixture = TestBed.createComponent(NextQuestionPreviewComponent);
     fixture.detectChanges();
@@ -72,7 +72,7 @@ describe('NextQuestionPreviewComponent', () => {
     expect(element().querySelector('.preview-text-line').textContent).toContain('Second?');
   });
 
-  it('folds into one line and remembers it', () => {
+  it('[CU0253] folds into one line and remembers it', () => {
     fixture.detectChanges();
     (element().querySelector('.preview-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();

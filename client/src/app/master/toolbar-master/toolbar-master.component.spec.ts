@@ -19,7 +19,7 @@ describe('ToolbarMasterComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0147] should create', () => {
     expect(component).toBeTruthy();
   });
 });

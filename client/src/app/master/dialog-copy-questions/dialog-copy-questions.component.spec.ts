@@ -29,13 +29,13 @@ describe('DialogCopyQuestionsComponent', () => {
     component = new DialogCopyQuestionsComponent({game: target}, storage, dialogRef, snackBar);
   });
 
-  it('offers the games with questions, this one too', async () => {
+  it('[CU0085] offers the games with questions, this one too', async () => {
     await component.chooseLocation(box);
     expect(component.games.map(game => game.name)).toEqual(['Alt', 'Neu']);
     expect(component.isThisGame(component.games[1])).toBeTrue();
   });
 
-  it('copies the picked questions in the order of the other game and closes with them', async () => {
+  it('[CU0086] copies the picked questions in the order of the other game and closes with them', async () => {
     const copied: IQuestionCopyResult = {questions: [questions[0], questions[2]], missingMedia: []};
     storage.copyQuestions.and.resolveTo(copied);
     await component.chooseLocation(box);
@@ -50,7 +50,7 @@ describe('DialogCopyQuestionsComponent', () => {
     expect(snackBar.open).not.toHaveBeenCalled();
   });
 
-  it('says which media the other game doesn\'t have', async () => {
+  it('[CU0087] says which media the other game doesn\'t have', async () => {
     storage.copyQuestions.and.resolveTo({questions: [questions[1]], missingMedia: ['a.jpg']});
     await component.chooseLocation(box);
     await component.chooseGame('Alt');
@@ -60,7 +60,7 @@ describe('DialogCopyQuestionsComponent', () => {
     expect(snackBar.open.calls.mostRecent().args[0]).toContain('a.jpg');
   });
 
-  it('copies nothing without a picked question', async () => {
+  it('[CU0088] copies nothing without a picked question', async () => {
     await component.chooseLocation(box);
     await component.chooseGame('Alt');
     await component.copy();

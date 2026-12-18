@@ -20,7 +20,7 @@ describe('SetupComponent answer count', () => {
     editor = component as unknown as typeof editor;
   });
 
-  it('keeps the number of answers a question has, from 2 to 4', () => {
+  it('[CU0136] keeps the number of answers a question has, from 2 to 4', () => {
     editor.initQuestionsFormControls([question(['yes', 'no'], 0), question(['a', 'b', 'c'], 2), question(['a', 'b', 'c', 'd'], 1)]);
     expect(component.getAnswerIndexes('question0')).toEqual([0, 1]);
     expect(component.getAnswerIndexes('question1')).toEqual([0, 1, 2]);
@@ -32,12 +32,12 @@ describe('SetupComponent answer count', () => {
     expect(saved[2].answers.length).toBe(4);
   });
 
-  it('starts new questions with 4 answers', () => {
+  it('[CU0137] starts new questions with 4 answers', () => {
     editor.initQuestionsFormControls(null);
     expect(component.getAnswerCount('question0')).toBe(4);
   });
 
-  it('removes an answer, moving the ones after it up, but not below 2', () => {
+  it('[CU0138] removes an answer, moving the ones after it up, but not below 2', () => {
     editor.initQuestionsFormControls([question(['a', 'b', 'c'], 2)]);
     component.removeAnswer('question0', 0);
     expect(editor.buildSetupQuestionsObject()[0].answers).toEqual([{text: 'b', isCorrect: false}, {text: 'c', isCorrect: true}]);
@@ -46,7 +46,7 @@ describe('SetupComponent answer count', () => {
     expect(component.getAnswerCount('question0')).toBe(2);
   });
 
-  it('adds an empty answer that has to be filled in', () => {
+  it('[CU0139] adds an empty answer that has to be filled in', () => {
     editor.initQuestionsFormControls([question(['a', 'b'], 0)]);
     component.addAnswer('question0');
     expect(component.getAnswerIndexes('question0')).toEqual([0, 1, 2]);
@@ -58,7 +58,7 @@ describe('SetupComponent answer count', () => {
     expect(component.canAddAnswer('question0')).toBeFalse();
   });
 
-  it('only counts a correct answer that is in use', () => {
+  it('[CU0140] only counts a correct answer that is in use', () => {
     editor.initQuestionsFormControls([question(['a', 'b', 'c'], 2)]);
     component.removeAnswer('question0', 2);
     expect(component.getAnswerFromGroup('question0').hasError('error')).toBeTrue();

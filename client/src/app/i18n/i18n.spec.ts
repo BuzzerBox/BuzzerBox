@@ -17,7 +17,7 @@ describe('translations', () => {
   const reference = flatten(TRANSLATIONS[LanguageHelper.DEFAULT_LANGUAGE]);
 
   LanguageHelper.LANGUAGES.forEach(language => {
-    it(`has every text in "${language}", with the same parameters`, () => {
+    it(`[CU0058] has every text in "${language}", with the same parameters`, () => {
       const texts = flatten(TRANSLATIONS[language]);
       expect(Object.keys(texts).sort()).toEqual(Object.keys(reference).sort());
       Object.keys(reference).forEach(key => {
@@ -26,7 +26,7 @@ describe('translations', () => {
     });
   });
 
-  it('has both forms of every text with a number', () => {
+  it('[CU0059] has both forms of every text with a number', () => {
     Object.keys(reference).filter(key => key.endsWith('.one')).forEach(key => {
       expect(reference[key.replace(/\.one$/, '.other')]).withContext(key).toBeDefined();
     });
@@ -37,22 +37,22 @@ describe('translations', () => {
 });
 
 describe('t', () => {
-  it('fills in the parameters', () => {
+  it('[CU0060] fills in the parameters', () => {
     expect(t('home.welcome', {name: 'BuzzerBox'})).toBe('Willkommen bei BuzzerBox!');
     expect(t('common.questionProgress', {current: 2, total: 5})).toBe('Frage 2/5');
   });
 
-  it('follows the language', () => {
+  it('[CU0061] follows the language', () => {
     setActiveLanguage('en');
     expect(t('home.welcome', {name: 'BuzzerBox'})).toBe('Welcome to BuzzerBox!');
   });
 
-  it('returns an unknown key and leaves a missing parameter as it is', () => {
+  it('[CU0062] returns an unknown key and leaves a missing parameter as it is', () => {
     expect(t('no.such.key')).toBe('no.such.key');
     expect(t('home.welcome')).toBe('Willkommen bei {{name}}!');
   });
 
-  it('chooses the form of a text by its number', () => {
+  it('[CU0063] chooses the form of a text by its number', () => {
     expect(tn('common.points', 1)).toBe('1 Punkt');
     expect(tn('common.points', -1)).toBe('-1 Punkt');
     expect(tn('common.points', 0)).toBe('0 Punkte');
@@ -79,13 +79,13 @@ describe('LanguageService', () => {
     document.documentElement.lang = LanguageHelper.DEFAULT_LANGUAGE;
   });
 
-  it('starts in the default language, English', () => {
+  it('[CU0064] starts in the default language, English', () => {
     service.init();
     expect(service.getLanguage()).toBe('en');
     expect(t('common.cancel')).toBe('Cancel');
   });
 
-  it('changes the language of the pipe and of t(), and remembers it', () => {
+  it('[CU0065] changes the language of the pipe and of t(), and remembers it', () => {
     service.setLanguage('en');
     expect(service.getLanguage()).toBe('en');
     expect(TestBed.inject(TranslocoService).translate('common.cancel')).toBe('Cancel');
@@ -94,13 +94,13 @@ describe('LanguageService', () => {
     expect(localStorage.getItem('buzzerbox.language')).toBe('en');
   });
 
-  it('starts in the language it remembers', () => {
+  it('[CU0066] starts in the language it remembers', () => {
     localStorage.setItem('buzzerbox.language', 'en');
     service.init();
     expect(service.getLanguage()).toBe('en');
   });
 
-  it('ignores a language it does not know', () => {
+  it('[CU0067] ignores a language it does not know', () => {
     service.setLanguage('de');
     service.setLanguage('fr');
     expect(service.getLanguage()).toBe('de');

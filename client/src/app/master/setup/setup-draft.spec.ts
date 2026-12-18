@@ -24,7 +24,7 @@ describe('SetupComponent drafts', () => {
     component.ref = {location: {id: 'box'} as IStorageLocation, gameName: 'Quiz'};
   });
 
-  it('saves over the version it edits, which the server overwrites while it is a draft', async () => {
+  it('[CU0143] saves over the version it edits, which the server overwrites while it is a draft', async () => {
     component.loadedVersion = 4;
     storage.saveVersion.and.resolveTo(saved(4, true));
     await component.saveGame();
@@ -33,7 +33,7 @@ describe('SetupComponent drafts', () => {
     expect(component.loadedIsDraft).toBeTrue();
   });
 
-  it('goes on from the new version once the played one got a successor', async () => {
+  it('[CU0144] goes on from the new version once the played one got a successor', async () => {
     component.loadedVersion = 4;
     storage.saveVersion.and.resolveTo(saved(5, false));
     await component.saveGame();

@@ -74,7 +74,7 @@ describe('BoxSettingsComponent', () => {
   const text = () => (fixture.nativeElement as HTMLElement).textContent;
   const buttons = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).map(b => b.textContent.trim());
 
-  it('shows the settings without letting them be changed by default', () => {
+  it('[CU0068] shows the settings without letting them be changed by default', () => {
     fixture.detectChanges();
     expect(game.requestBoxSettings).toHaveBeenCalled();
     settings.next(makeInfo(false));
@@ -86,7 +86,7 @@ describe('BoxSettingsComponent', () => {
     expect(buttons().some(b => b.includes('Bearbeiten'))).toBeFalse();
   });
 
-  it('offers each mode alone and all of them starting with each, for MODES', () => {
+  it('[CU0069] offers each mode alone and all of them starting with each, for MODES', () => {
     const games = {id: 'games', mode: {icon: 'casino', titleKey: 'ext.games.title', textKey: 'ext.games.text', masterRoutes: [], screenRoutes: []}};
     const options = BoxSettingsComponent.makeModeOptions([{id: 'serial-buzzers'}, games]);
     expect(options.map(option => option.value)).toEqual(['buzzer', 'games', 'buzzer,games', 'games,buzzer']);
@@ -94,7 +94,7 @@ describe('BoxSettingsComponent', () => {
     expect(BoxSettingsComponent.makeModeOptions([{id: 'serial-buzzers'}]).map(option => option.value)).toEqual(['buzzer']);
   });
 
-  it('names the modes in its choices, and keeps a MODES set by hand', () => {
+  it('[CU0070] names the modes in its choices, and keeps a MODES set by hand', () => {
     fixture.detectChanges();
     const info = makeInfo(true);
     info.settings = info.settings.map(setting => setting.key === 'MODES' ? {...setting, value: 'buzzer,other'} : setting);
@@ -108,7 +108,7 @@ describe('BoxSettingsComponent', () => {
     expect(labels[1]).toContain('buzzer,other');
   });
 
-  it('shows the updates only on a box without the quiz, which has no home page with them', () => {
+  it('[CU0071] shows the updates only on a box without the quiz, which has no home page with them', () => {
     const updateCard = () => (fixture.nativeElement as HTMLElement).querySelector('app-update-card');
     fixture.detectChanges();
     settings.next(makeInfo(false));
@@ -119,7 +119,7 @@ describe('BoxSettingsComponent', () => {
     expect(updateCard()).not.toBeNull();
   });
 
-  it('saves only the changed settings when the file allows editing', () => {
+  it('[CU0072] saves only the changed settings when the file allows editing', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -138,7 +138,7 @@ describe('BoxSettingsComponent', () => {
     expect(buttons().some(b => b.includes('Jetzt neu starten'))).toBeTrue();
   });
 
-  it('shows no master PIN as "Keine" and edits it as an empty field', () => {
+  it('[CU0073] shows no master PIN as "Keine" and edits it as an empty field', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -155,7 +155,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.getChanges()).toEqual({WIFI_CHANNEL: '8', MASTER_PIN: '2468'});
   });
 
-  it('offers the resolution and scale as a choice, keeping a value set by hand', () => {
+  it('[CU0074] offers the resolution and scale as a choice, keeping a value set by hand', () => {
     fixture.detectChanges();
     const info = makeInfo(true);
     info.settings.find(s => s.key === 'TOUCH_DISPLAY').value = '7inch';
@@ -173,7 +173,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.getChanges()).toEqual({WIFI_CHANNEL: '8'});
   });
 
-  it('shows the touch display\'s settings only with a touch display', () => {
+  it('[CU0075] shows the touch display\'s settings only with a touch display', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -189,7 +189,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.getChanges()).toEqual({TOUCH_DISPLAY: '10inch', WIFI_CHANNEL: '8'});
   });
 
-  it('offers only the 10" touch display in landscape, keeping another one set by hand', () => {
+  it('[CU0076] offers only the 10" touch display in landscape, keeping another one set by hand', () => {
     fixture.detectChanges();
     const info = makeInfo(true);
     info.settings.find(s => s.key === 'TOUCH_DISPLAY').value = '7inch';
@@ -206,7 +206,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.getOptions(field('TOUCH_DISPLAY_ROTATION')).map(o => o.value)).toEqual(['90', '270', '0']);
   });
 
-  it('lists the SSH keys, and only lets them be changed when the file allows it', () => {
+  it('[CU0077] lists the SSH keys, and only lets them be changed when the file allows it', () => {
     fixture.detectChanges();
     settings.next(makeInfo(false));
     fixture.detectChanges();
@@ -219,7 +219,7 @@ describe('BoxSettingsComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('button[title="Schlüssel entfernen"]')).toBeNull();
   });
 
-  it('adds and removes SSH keys, refusing private keys', () => {
+  it('[CU0078] adds and removes SSH keys, refusing private keys', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -241,7 +241,7 @@ describe('BoxSettingsComponent', () => {
     expect(text()).toContain('Kaputt');
   });
 
-  it('shows the hardware', () => {
+  it('[CU0079] shows the hardware', () => {
     fixture.detectChanges();
     settings.next(makeInfo(false));
     fixture.detectChanges();
@@ -253,7 +253,7 @@ describe('BoxSettingsComponent', () => {
     expect(text()).toContain('1 Tag, 2 Std.');
   });
 
-  it('sets whether the box has analog buzzers', () => {
+  it('[CU0080] sets whether the box has analog buzzers', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -266,7 +266,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.getChanges()).toEqual({ANALOG_BUZZERS: 'no', WIFI_CHANNEL: '8'});
   });
 
-  it('keeps the SSH keys usable while the settings are edited, but hides the hardware', () => {
+  it('[CU0081] keeps the SSH keys usable while the settings are edited, but hides the hardware', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -286,7 +286,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.isSaved).toBeFalse();
   });
 
-  it('refuses an Ethernet address in the WiFi network', () => {
+  it('[CU0082] refuses an Ethernet address in the WiFi network', () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -298,7 +298,7 @@ describe('BoxSettingsComponent', () => {
     expect(text()).toContain('anderen Netz');
   });
 
-  it('asks before leaving with unsaved changes', async () => {
+  it('[CU0083] asks before leaving with unsaved changes', async () => {
     fixture.detectChanges();
     settings.next(makeInfo(true));
     fixture.detectChanges();
@@ -318,7 +318,7 @@ describe('BoxSettingsComponent', () => {
     expect(component.canLeave()).toBeTrue();
   });
 
-  it('shows its texts in English', () => {
+  it('[CU0084] shows its texts in English', () => {
     setActiveLanguage('en');
     TestBed.inject(TranslocoService).setActiveLang('en');
     fixture.detectChanges();

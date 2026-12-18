@@ -19,7 +19,7 @@ describe('SelectMediaComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0135] should create', () => {
     expect(component).toBeTruthy();
   });
 });

@@ -58,18 +58,18 @@ describe('DialogGradeAnswerComponent', () => {
     return Array.from(element.querySelectorAll('button')).find(b => b.textContent.trim() === text) as HTMLButtonElement;
   }
 
-  it('repeats the question, which it may cover on a small screen', async () => {
+  it('[CU0220] repeats the question, which it may cover on a small screen', async () => {
     questionText = 'Wie hoch ist die Zugspitze?';
     const {element} = await open();
     expect(element.querySelector('.question').textContent.trim()).toBe('Wie hoch ist die Zugspitze?');
   });
 
-  it('shows no question box without a question text', async () => {
+  it('[CU0221] shows no question box without a question text', async () => {
     const {element} = await open();
     expect(element.querySelector('.question')).toBeNull();
   });
 
-  it('closes without a grade with the X', async () => {
+  it('[CU0222] closes without a grade with the X', async () => {
     const {closed, element} = await open();
     const close = element.querySelector('button.close') as HTMLButtonElement;
     expect(close.getAttribute('aria-label')).toBe('Schließen');
@@ -79,7 +79,7 @@ describe('DialogGradeAnswerComponent', () => {
   });
 
   // click() above skips hit testing; a tap or click goes to whatever is on top at that point
-  it('has nothing on top of the X', async () => {
+  it('[CU0223] has nothing on top of the X', async () => {
     const {element} = await open();
     const close = element.querySelector('button.close') as HTMLButtonElement;
     const box = close.getBoundingClientRect();
@@ -87,14 +87,14 @@ describe('DialogGradeAnswerComponent', () => {
     expect(close.contains(hit)).withContext(`hit ${hit?.tagName}.${hit?.className}`).toBeTrue();
   });
 
-  it('closes without a grade with "Später bewerten"', async () => {
+  it('[CU0224] closes without a grade with "Später bewerten"', async () => {
     const {closed, element} = await open();
     findButton(element, 'Später bewerten').click();
     await settle();
     expect(closed).toHaveBeenCalledOnceWith(undefined);
   });
 
-  it('releases without a grade once confirmed', async () => {
+  it('[CU0225] releases without a grade once confirmed', async () => {
     const {closed, element} = await open();
     findButton(element, 'Ohne Wertung freigeben').click();
     await settle();
@@ -105,7 +105,7 @@ describe('DialogGradeAnswerComponent', () => {
     expect(closed).toHaveBeenCalledOnceWith(RELEASE_WITHOUT_GRADE);
   });
 
-  it('goes back to grading when the release is cancelled', async () => {
+  it('[CU0226] goes back to grading when the release is cancelled', async () => {
     const {closed, element} = await open();
     findButton(element, 'Ohne Wertung freigeben').click();
     await settle();
@@ -116,7 +116,7 @@ describe('DialogGradeAnswerComponent', () => {
     expect(document.querySelector('app-dialog-grade-answer')).not.toBeNull();
   });
 
-  it('drops the confirmation when it closes meanwhile', async () => {
+  it('[CU0227] drops the confirmation when it closes meanwhile', async () => {
     const {closed, element, close} = await open();
     findButton(element, 'Ohne Wertung freigeben').click();
     await settle();
@@ -127,25 +127,25 @@ describe('DialogGradeAnswerComponent', () => {
     expect(closed).toHaveBeenCalledOnceWith(undefined);
   });
 
-  it('offers double points and a deduction for a wrong answer by default', async () => {
+  it('[CU0228] offers double points and a deduction for a wrong answer by default', async () => {
     const {element} = await open();
     expect(findButton(element, 'Doppelt (+2 Punkte)')).toBeTruthy();
     expect(findButton(element, 'Falsch (−1 Punkt)')).toBeTruthy();
   });
 
-  it('offers no double grade in a game without it', async () => {
+  it('[CU0229] offers no double grade in a game without it', async () => {
     scoring = {doubleAnswer: 'none', wrongAnswer: 'questionPoints'};
     const {element} = await open();
     expect(element.querySelector('button.double')).toBeNull();
   });
 
-  it('offers a bonus of one point in a game that has it', async () => {
+  it('[CU0230] offers a bonus of one point in a game that has it', async () => {
     scoring = {doubleAnswer: 'plusOne', wrongAnswer: 'questionPoints'};
     const {element} = await open();
     expect(findButton(element, 'Bonus (+2 Punkte)')).toBeTruthy();
   });
 
-  it('shows what a wrong answer costs', async () => {
+  it('[CU0231] shows what a wrong answer costs', async () => {
     scoring = {doubleAnswer: 'double', wrongAnswer: 'one'};
     let {element} = await open();
     expect(findButton(element, 'Falsch (−1 Punkt)')).toBeTruthy();
@@ -155,7 +155,7 @@ describe('DialogGradeAnswerComponent', () => {
     expect((element.querySelector('button.wrong') as HTMLElement).textContent.trim()).toBe('Falsch');
   });
 
-  it('shows the answer options as a choice, with the picked one checked', async () => {
+  it('[CU0232] shows the answer options as a choice, with the picked one checked', async () => {
     answers = [
       {answer: {text: 'Paris', isCorrect: true}, letter: 'A', isRevealed: false},
       {answer: {text: 'Lyon', isCorrect: false}, letter: 'B', isRevealed: false}
@@ -173,7 +173,7 @@ describe('DialogGradeAnswerComponent', () => {
     expect(icons()).toEqual(['radio_button_unchecked', 'radio_button_unchecked']);
   });
 
-  it('aligns a correct answer\'s text on the left like the others, with only its check on the right', async () => {
+  it('[CU0233] aligns a correct answer\'s text on the left like the others, with only its check on the right', async () => {
     answers = [
       {answer: {text: 'Paris', isCorrect: true}, letter: 'A', isRevealed: false},
       {answer: {text: 'Lyon', isCorrect: false}, letter: 'B', isRevealed: false}
@@ -187,14 +187,14 @@ describe('DialogGradeAnswerComponent', () => {
     expect(correct.getBoundingClientRect().right - check.right).toBeLessThan(20);
   });
 
-  it('makes the grade buttons equally wide', async () => {
+  it('[CU0234] makes the grade buttons equally wide', async () => {
     const {element} = await open();
     const widths = Array.from(element.querySelectorAll('.grade-actions button')).map(b => Math.round(b.getBoundingClientRect().width));
     expect(widths.length).toBe(3);
     expect(widths).toEqual([widths[0], widths[0], widths[0]]);
   });
 
-  it('lines the grade buttons up with the answer options', async () => {
+  it('[CU0235] lines the grade buttons up with the answer options', async () => {
     answers = [
       {answer: {text: 'Paris', isCorrect: true}, letter: 'A', isRevealed: false},
       {answer: {text: 'Lyon', isCorrect: false}, letter: 'B', isRevealed: false}
@@ -216,13 +216,13 @@ describe('DialogGradeAnswerComponent', () => {
       ];
     });
 
-    it('says that without a choice no answer is revealed', async () => {
+    it('[CU0236] says that without a choice no answer is revealed', async () => {
       multi = {isMultiAnswer: true, correctAnswersLeft: 3};
       const {element} = await open();
       expect(element.textContent).toContain('Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.');
     });
 
-    it('says how many are left to find after the picked one', async () => {
+    it('[CU0237] says how many are left to find after the picked one', async () => {
       multi = {isMultiAnswer: true, correctAnswersLeft: 3};
       const {element} = await open();
       (element.querySelectorAll('button.answer-option')[0] as HTMLButtonElement).click();
@@ -230,7 +230,7 @@ describe('DialogGradeAnswerComponent', () => {
       expect(shownHint(element)).toContain('Noch 2 richtige Antworten sind zu finden.');
     });
 
-    it('says nothing more for the last one', async () => {
+    it('[CU0238] says nothing more for the last one', async () => {
       multi = {isMultiAnswer: true, correctAnswersLeft: 1};
       const {element} = await open();
       (element.querySelectorAll('button.answer-option')[2] as HTMLButtonElement).click();
@@ -238,7 +238,7 @@ describe('DialogGradeAnswerComponent', () => {
       expect(shownHint(element)).not.toContain('zu finden');
     });
 
-    it('keeps its size when an answer is picked', async () => {
+    it('[CU0239] keeps its size when an answer is picked', async () => {
       multi = {isMultiAnswer: true, correctAnswersLeft: 3};
       const {element} = await open();
       const height = () => element.getBoundingClientRect().height;

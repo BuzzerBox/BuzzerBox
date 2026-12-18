@@ -34,7 +34,7 @@ describe('WebSocketService', () => {
     internals = service as unknown as typeof internals;
   });
 
-  it('should be created', () => {
+  it('[CU0205] should be created', () => {
     expect(service).toBeTruthy();
   });
 
@@ -54,7 +54,7 @@ describe('WebSocketService', () => {
     expect(later).toEqual([true, false, true]);
   }));
 
-  it('sends what waited for the first connection once it is made', async () => {
+  it('[CU0206] sends what waited for the first connection once it is made', async () => {
     const sending = service.send({packetType: EPacketTypes.REGISTER_MASTER});
     const connection = new FakeConnection();
     open(connection);
@@ -62,7 +62,7 @@ describe('WebSocketService', () => {
     expect(connection.sent.map(message => message.packetType)).toEqual([EPacketTypes.REGISTER_MASTER]);
   });
 
-  it('sends what the reconnect handlers send before what waited for the connection', async () => {
+  it('[CU0207] sends what the reconnect handlers send before what waited for the connection', async () => {
     open(new FakeConnection());
     service.observeReconnects().subscribe(() => service.send({packetType: EPacketTypes.REGISTER_MASTER}));
 

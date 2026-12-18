@@ -10,7 +10,7 @@ describe('ConfigService', () => {
     service = TestBed.inject(ConfigService);
   });
 
-  it('should be created', () => {
+  it('[CU0178] should be created', () => {
     expect(service).toBeTruthy();
   });
 });

@@ -22,7 +22,7 @@ describe('QuestionPaneComponent found answers', () => {
     component.isMaster = false;
   });
 
-  it('says on the screens only that more answers are left to find, while some are', () => {
+  it('[CU0258] says on the screens only that more answers are left to find, while some are', () => {
     const q = question([true, true, true, false]);
     open(q);
     expect(component.getFoundAnswersText()).toBeNull();
@@ -35,7 +35,7 @@ describe('QuestionPaneComponent found answers', () => {
     expect(component.getFoundAnswersText()).toBeNull();
   });
 
-  it('counts the found answers on the master', () => {
+  it('[CU0259] counts the found answers on the master', () => {
     component.isMaster = true;
     const q = question([true, true, true, false]);
     open(q);
@@ -45,7 +45,7 @@ describe('QuestionPaneComponent found answers', () => {
     expect(component.getFoundAnswersText()).toBe('2 von 3 Antworten gefunden');
   });
 
-  it('counts nothing for a question with one correct answer or without answer options', () => {
+  it('[CU0260] counts nothing for a question with one correct answer or without answer options', () => {
     const single = question([true, false]);
     open(single);
     component.activateAnswer(single.answers[0], false);

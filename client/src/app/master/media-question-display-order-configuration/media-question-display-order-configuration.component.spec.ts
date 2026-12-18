@@ -21,7 +21,7 @@ describe('MediaQuestionDisplayOrderConfigurationComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0105] should create', () => {
     expect(component).toBeTruthy();
   });
 });
@@ -38,25 +38,25 @@ describe('MediaQuestionDisplayOrderConfigurationComponent presets', () => {
   };
   const keys = (component: MediaQuestionDisplayOrderConfigurationComponent) => component.presetOptions.map(o => o.key);
 
-  it('offers playing without showing the answers for video and audio only', () => {
+  it('[CU0106] offers playing without showing the answers for video and audio only', () => {
     expect(keys(make('playable').component)).toContain('PLAY_HIDE_ANSWERS');
     expect(keys(make('image').component)).not.toContain('PLAY_HIDE_ANSWERS');
     expect(keys(make('slideshow').component)).not.toContain('PLAY_HIDE_ANSWERS');
   });
 
-  it('plays the media and keeps the answers hidden', () => {
+  it('[CU0107] plays the media and keeps the answers hidden', () => {
     const {component, emitted} = make('playable');
     component.questionConfig.get('preset').setValue('PLAY_HIDE_ANSWERS');
     expect(emitted.at(-1)).toEqual(jasmine.objectContaining({mediaState: EMediaStates.PLAYING, answerState: EQuestionAnswerStates.HIDDEN}));
   });
 
-  it('hides the media with "Beides verbergen", also a video\'s first frame', () => {
+  it('[CU0108] hides the media with "Beides verbergen", also a video\'s first frame', () => {
     const {component, emitted} = make('playable');
     component.questionConfig.get('preset').setValue('HIDE_BOTH');
     expect(emitted.at(-1)).toEqual(jasmine.objectContaining({mediaState: EMediaStates.HIDDEN, answerState: EQuestionAnswerStates.HIDDEN}));
   });
 
-  it('reads the presets back from saved questions, also those saved with the media paused', () => {
+  it('[CU0109] reads the presets back from saved questions, also those saved with the media paused', () => {
     const config = (mediaState: EMediaStates): IMediaQuestionState =>
       ({mediaState, questionState: EQuestionAnswerStates.SHOWN, answerState: EQuestionAnswerStates.HIDDEN});
     expect(make('playable', config(EMediaStates.PLAYING)).component.questionConfig.get('preset').value).toBe('PLAY_HIDE_ANSWERS');
@@ -64,7 +64,7 @@ describe('MediaQuestionDisplayOrderConfigurationComponent presets', () => {
     expect(make('playable', config(EMediaStates.HIDDEN)).component.questionConfig.get('preset').value).toBe('HIDE_BOTH');
   });
 
-  it('falls back to "Beides verbergen" when the media is no longer a video or audio', () => {
+  it('[CU0110] falls back to "Beides verbergen" when the media is no longer a video or audio', () => {
     const {component} = make('playable');
     component.questionConfig.get('preset').setValue('PLAY_HIDE_ANSWERS');
     component.mediaKind = 'image';

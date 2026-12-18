@@ -39,19 +39,19 @@ describe('BuzzerLockComponent', () => {
     return fixture.nativeElement.querySelector('button');
   };
 
-  it('stays in the background while the buzzers are free', () => {
+  it('[CU0210] stays in the background while the buzzers are free', () => {
     expect(button().classList).not.toContain('locked');
     expect(button().textContent).toContain('Buzzer frei');
   });
 
-  it('stands out and names the team that buzzed while the buzzers are locked', () => {
+  it('[CU0211] stands out and names the team that buzzed while the buzzers are locked', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
     expect(button().classList).toContain('locked');
     expect(button().textContent).toContain('Buzzer freigeben');
     expect(button().textContent).toContain('Team C hat gebuzzert');
   });
 
-  it('releases the buzzers once confirmed', () => {
+  it('[CU0212] releases the buzzers once confirmed', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
     button().click();
     expect(dialog.open.calls.mostRecent().args[1].data.message).toContain('Team C');
@@ -60,14 +60,14 @@ describe('BuzzerLockComponent', () => {
     expect(game.releaseBuzzerLock).toHaveBeenCalled();
   });
 
-  it('keeps the buzzers locked when the confirmation is cancelled', () => {
+  it('[CU0213] keeps the buzzers locked when the confirmation is cancelled', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
     button().click();
     confirmation.next(false);
     expect(game.releaseBuzzerLock).not.toHaveBeenCalled();
   });
 
-  it('doesn\'t release another team that buzzed while the confirmation was open', () => {
+  it('[CU0214] doesn\'t release another team that buzzed while the confirmation was open', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
     button().click();
     gameState = {setBuzzerLock: true, markedTeamIds: ['D']};
@@ -75,13 +75,13 @@ describe('BuzzerLockComponent', () => {
     expect(game.releaseBuzzerLock).not.toHaveBeenCalled();
   });
 
-  it('releases free buzzers again without asking', () => {
+  it('[CU0215] releases free buzzers again without asking', () => {
     button().click();
     expect(dialog.open).not.toHaveBeenCalled();
     expect(game.releaseBuzzerLock).toHaveBeenCalled();
   });
 
-  it('releases without asking once the answer was graded correct, since the team keeps its points', () => {
+  it('[CU0216] releases without asking once the answer was graded correct, since the team keeps its points', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C'], gradedTeamId: 'C'};
     expect(button().textContent).toContain('Antwort von Team C gewertet');
     button().click();
@@ -89,13 +89,13 @@ describe('BuzzerLockComponent', () => {
     expect(game.releaseBuzzerLock).toHaveBeenCalled();
   });
 
-  it('offers to grade an answer that wasn\'t graded yet', () => {
+  it('[CU0217] offers to grade an answer that wasn\'t graded yet', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C']};
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button.grade')).not.toBeNull();
   });
 
-  it('doesn\'t offer to grade an answer that was graded correct', () => {
+  it('[CU0218] doesn\'t offer to grade an answer that was graded correct', () => {
     gameState = {setBuzzerLock: true, markedTeamIds: ['C'], gradedTeamId: 'C'};
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button.grade')).toBeNull();

@@ -73,7 +73,7 @@ describe('TeamCardComponent', () => {
     const icon = (master: ComponentFixture<TeamCardComponent>) =>
       (master.nativeElement as HTMLElement).querySelector<HTMLElement>('mat-icon.connection');
 
-    it('shows how the wireless buzzer of the team is connected', () => {
+    it('[CU0279] shows how the wireless buzzer of the team is connected', () => {
       const team: ITeam = {teamId: 'C', name: 'Blau', buzzerId: 'udp:14:2B:2F:AF:8F:DC', buzzerIndex: 2, points: 0};
       buzzers = [udp({connection: 'usb'})];
       const master = masterCard(team);
@@ -90,13 +90,13 @@ describe('TeamCardComponent', () => {
       expect(icon(master).classList).toContain('offline');
     });
 
-    it('shows no connection for a buzzer of the box, nor on the screens', () => {
+    it('[CU0280] shows no connection for a buzzer of the box, nor on the screens', () => {
       expect(icon(masterCard(teams[0]))).toBeNull();
       expect(fixture.nativeElement.querySelector('mat-icon.connection')).toBeNull();
     });
   });
 
-  it('lights up when its team buzzed, and the other teams step back', () => {
+  it('[CU0281] lights up when its team buzzed, and the other teams step back', () => {
     gameState.markedTeamIds = ['A'];
     markTeam.next({packetType: EPacketTypes.MARK_TEAM, teamId: 'A', mark: true} as IMarkTeamPacket);
     fixture.detectChanges();
@@ -105,7 +105,7 @@ describe('TeamCardComponent', () => {
     expect(otherCard().classList).toContain('dimmed');
   });
 
-  it('counts up to new points and shows the change above them for a moment', fakeAsync(() => {
+  it('[CU0282] counts up to new points and shows the change above them for a moment', fakeAsync(() => {
     teams[0].points = 3;
     fixture.detectChanges();
     expect(text()).toContain('+3');
@@ -117,14 +117,14 @@ describe('TeamCardComponent', () => {
     expect(fixture.nativeElement.querySelector('.points-change')).toBeNull();
   }));
 
-  it('shows a deduction with a minus sign', fakeAsync(() => {
+  it('[CU0283] shows a deduction with a minus sign', fakeAsync(() => {
     teams[0].points = -2;
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.points-change.negative').textContent).toContain('−2');
     tick(2000);
   }));
 
-  it('flashes after its answer was graded', fakeAsync(() => {
+  it('[CU0284] flashes after its answer was graded', fakeAsync(() => {
     gradeAnswer.next({packetType: EPacketTypes.GRADE_ANSWER, teamId: 'A', result: EGradeResults.WRONG} as IGradeAnswerPacket);
     fixture.detectChanges();
     expect(card().classList).toContain('grade-wrong');
@@ -133,7 +133,7 @@ describe('TeamCardComponent', () => {
     expect(card().classList).not.toContain('grade-wrong');
   }));
 
-  it('shows the previous look in the classic theme: the new points right away, without effects', () => {
+  it('[CU0285] shows the previous look in the classic theme: the new points right away, without effects', () => {
     gameState.themeId = 'classic';
     teams[0].points = 3;
     fixture.detectChanges();
@@ -143,7 +143,7 @@ describe('TeamCardComponent', () => {
     expect(fixture.nativeElement.querySelector('app-team-card').classList).not.toContain('show');
   });
 
-  it('wears the crown only while its team leads', () => {
+  it('[CU0286] wears the crown only while its team leads', () => {
     expect(fixture.nativeElement.querySelector('.crown')).toBeNull();
     teams[0].points = 1;
     fixture.detectChanges();

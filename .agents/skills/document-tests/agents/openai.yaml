@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document BuzzerBox tests"
+  short_description: "Maintain test IDs and the English test catalog"
+  default_prompt: "Use $document-tests to document the selected BuzzerBox tests and validate the catalog."

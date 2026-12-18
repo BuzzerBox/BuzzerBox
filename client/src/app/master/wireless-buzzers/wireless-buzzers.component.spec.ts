@@ -52,12 +52,12 @@ describe('WirelessBuzzersComponent', () => {
   const button = () => element().querySelector<HTMLButtonElement>('.actions button');
   const connections = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>('.connection')].map(chip => chip.textContent.trim());
 
-  it('shows nothing without buzzers', () => {
+  it('[CU0148] shows nothing without buzzers', () => {
     expect(element().querySelector('mat-card')).toBeNull();
   });
 
   describe('the list', () => {
-    it('shows the buzzers that are online over WiFi, with their color, firmware and battery', () => {
+    it('[CU0149] shows the buzzers that are online over WiFi, with their color, firmware and battery', () => {
       online(
         {id: 'b0', name: 'Buzzer 1', keyBind: '', byteBind: '', type: 'serial'},
         udp('AA:BB:CC:DD:EE:01', {color: '#1e88e5', firmwareVersion: '1.3.0', batteryPercent: 87}),
@@ -78,7 +78,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(button()).toBeNull();
     });
 
-    it('shows a buzzer that is plugged in and online once, with both connections, first', () => {
+    it('[CU0150] shows a buzzer that is plugged in and online once, with both connections, first', () => {
       online(udp('AA:BB:CC:DD:EE:01', {batteryPercent: 40}), udp('14:2B:2F:AF:8F:DC', {firmwareVersion: '1.3.0', batteryPercent: 55}));
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2b:2f:af:8f:dc', firmwareVersion: '1.3.0',
         ssid: 'BuzzerBoxNetwork', isAdopted: true, isConnected: true});
@@ -91,7 +91,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(rows()[1].textContent).toContain('Funkbuzzer EE:01');
     });
 
-    it('shows a buzzer only plugged in over USB', () => {
+    it('[CU0151] shows a buzzer only plugged in over USB', () => {
       show({path: '/dev/ttyACM0', state: 'identifying'});
       expect(rows().length).toBe(1);
       expect(rows()[0].textContent).toContain('USB');
@@ -99,7 +99,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(text()).toContain('Ein Buzzer ist verbunden');
     });
 
-    it('shows a buzzer that plays over USB, and whether its WiFi works', () => {
+    it('[CU0152] shows a buzzer that plays over USB, and whether its WiFi works', () => {
       online(udp('14:2B:2F:AF:8F:DC', {firmwareVersion: '1.4.0', connection: 'usb'}));
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.4.0',
         ssid: 'BuzzerBoxNetwork', isAdopted: true, isConnected: true, isUsbLinked: true});
@@ -115,7 +115,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(text()).toContain('Übernimm ihn, damit er auch abgesteckt über WLAN spielen kann');
     });
 
-    it('shows WiFi for a buzzer that plays over USB only when its WiFi works', () => {
+    it('[CU0153] shows WiFi for a buzzer that plays over USB only when its WiFi works', () => {
       online(udp('14:2B:2F:AF:8F:DC', {connection: 'usb'}));
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', isUsbLinked: true});
       expect(connections(rows()[0])).toEqual(['usbUSB']);
@@ -126,7 +126,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(rows()[0].querySelector('.connection').classList).toContain('active');
     });
 
-    it('shows the bars of the battery', () => {
+    it('[CU0154] shows the bars of the battery', () => {
       const component = fixture.componentInstance;
       expect(component.getBatteryIcon({key: 'a', wifi: udp('A', {batteryPercent: 100})})).toBe('battery_full');
       expect(component.getBatteryIcon({key: 'a', wifi: udp('A', {batteryPercent: 50})})).toBe('battery_3_bar');
@@ -136,7 +136,7 @@ describe('WirelessBuzzersComponent', () => {
   });
 
   describe('adopting', () => {
-    it('lets a detected buzzer be adopted', () => {
+    it('[CU0155] lets a detected buzzer be adopted', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2b:2f:af:8f:dc', firmwareVersion: '1.0.1'});
       expect(text()).toContain('Funkbuzzer 8F:DC');
       expect(text()).toContain('Firmware 1.0.1');
@@ -144,7 +144,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', undefined);
     });
 
-    it('shows the WiFi it was given, without a button, and when it is connected', () => {
+    it('[CU0156] shows the WiFi it was given, without a button, and when it is connected', () => {
       show({path: '/dev/ttyACM0', state: 'adopted', macAddress: '14:2B:2F:AF:8F:DC', ssid: 'BuzzerBoxNetwork', isAdopted: true});
       expect(text()).toContain('verbindet sich mit dem WLAN „BuzzerBoxNetwork“');
       expect(button()).toBeNull();
@@ -152,7 +152,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(text()).toContain('Übernommen und verbunden');
     });
 
-    it('shows a buzzer adopted before, which can be adopted again', () => {
+    it('[CU0157] shows a buzzer adopted before, which can be adopted again', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', ssid: 'BuzzerBoxNetwork', isAdopted: true, isConnected: true});
       expect(text()).toContain('Bereits für diese BuzzerBox übernommen (WLAN „BuzzerBoxNetwork“) und verbunden.');
       expect(button().textContent).toContain('Erneut übernehmen');
@@ -160,19 +160,19 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', undefined);
     });
 
-    it('tells about the WiFi of another box', () => {
+    it('[CU0158] tells about the WiFi of another box', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', ssid: 'OtherNetwork', isAdopted: false});
       expect(text()).toContain('für das WLAN „OtherNetwork“ eingerichtet, nicht für diese BuzzerBox');
       expect(button().textContent).toContain('Übernehmen');
     });
 
-    it('shows why adopting failed, and lets it be tried again', () => {
+    it('[CU0159] shows why adopting failed, and lets it be tried again', () => {
       show({path: '/dev/ttyACM0', state: 'failed', macAddress: '14:2B:2F:AF:8F:DC', error: 'no-wifi-settings'});
       expect(text()).toContain('kennt die Einstellungen ihres WLANs nicht');
       expect(button().textContent).toContain('Erneut versuchen');
     });
 
-    it('has no button while it is busy', () => {
+    it('[CU0160] has no button while it is busy', () => {
       show({path: '/dev/ttyACM0', state: 'identifying'}, {path: '/dev/ttyACM1', state: 'adopting', macAddress: 'AA:BB:CC:DD:EE:01'});
       expect(rows().length).toBe(2);
       expect(button()).toBeNull();
@@ -188,7 +188,7 @@ describe('WirelessBuzzersComponent', () => {
       return document.querySelector<HTMLButtonElement>('.mat-mdc-menu-panel button[mat-menu-item]');
     };
 
-    it('is chosen when adopting a buzzer', () => {
+    it('[CU0161] is chosen when adopting a buzzer', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0'});
       swatch('Blau').click();
       fixture.detectChanges();
@@ -197,7 +197,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', '#1e88e5');
     });
 
-    it('is kept without a choice', () => {
+    it('[CU0162] is kept without a choice', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0'});
       expect(swatch('Keine').getAttribute('aria-checked')).toBe('true');
       // no check mark on "Keine", which keeps its own icon
@@ -206,7 +206,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', undefined);
     });
 
-    it('of a buzzer set up before is taken as it is, also from another box', () => {
+    it('[CU0163] of a buzzer set up before is taken as it is, also from another box', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0', color: '#fdd835',
         ssid: 'OtherBox'});
       expect(text()).toContain('Gelber Wireless Buzzer');
@@ -216,12 +216,12 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', undefined);
     });
 
-    it('of a buzzer without WiFi but with a color is taken as it is', () => {
+    it('[CU0164] of a buzzer without WiFi but with a color is taken as it is', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0', color: '#fdd835'});
       expect(swatch('Gelb')).toBeNull();
     });
 
-    it('of an adopted buzzer can be changed through the menu', () => {
+    it('[CU0165] of an adopted buzzer can be changed through the menu', () => {
       show({path: '/dev/ttyACM0', state: 'adopted', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0', color: '#fdd835',
         ssid: 'BuzzerBoxNetwork', isAdopted: true});
       expect(button()).toBeNull();
@@ -238,7 +238,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(swatch('Gelb')).toBeNull();
     });
 
-    it('can be left as it was through the menu', () => {
+    it('[CU0166] can be left as it was through the menu', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0', color: '#fdd835',
         ssid: 'BuzzerBoxNetwork', isAdopted: true});
       menuItem().click();
@@ -252,7 +252,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(button().textContent).toContain('Erneut übernehmen');
     });
 
-    it('offers neither red nor green, and white and black as they are', () => {
+    it('[CU0167] offers neither red nor green, and white and black as they are', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.2.0'});
       expect(swatch('Rot')).toBeNull();
       expect(swatch('Grün')).toBeNull();
@@ -265,7 +265,7 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM1', '#000000');
     });
 
-    it('needs a newer firmware', () => {
+    it('[CU0168] needs a newer firmware', () => {
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.1.2'});
       expect(swatch('Blau')).toBeNull();
       expect(text()).toContain('Firmware 1.2.0 oder neuer');
@@ -273,13 +273,13 @@ describe('WirelessBuzzersComponent', () => {
       expect(game.adoptUsbBuzzer).toHaveBeenCalledWith('/dev/ttyACM0', undefined);
     });
 
-    it('names the buzzer as among the others of its color', () => {
+    it('[CU0169] names the buzzer as among the others of its color', () => {
       online(udp('14:2B:2F:AF:8F:DC', {color: '#fdd835', online: false}), udp('AA:BB:CC:DD:EE:01', {color: '#fdd835', online: false}));
       show({path: '/dev/ttyACM0', state: 'detected', macAddress: '14:2b:2f:af:8f:dc', firmwareVersion: '1.2.0', color: '#fdd835'});
       expect(text()).toContain('Gelber Wireless Buzzer (8F:DC)');
     });
 
-    it('shows the color it was just given over USB before the heartbeats tell it', () => {
+    it('[CU0170] shows the color it was just given over USB before the heartbeats tell it', () => {
       online(udp('14:2B:2F:AF:8F:DC'));
       show({path: '/dev/ttyACM0', state: 'adopted', macAddress: '14:2B:2F:AF:8F:DC', firmwareVersion: '1.3.0', color: '#1e88e5',
         ssid: 'BuzzerBoxNetwork', isAdopted: true, isConnected: true});

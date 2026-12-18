@@ -21,7 +21,7 @@ describe('PlayUiComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0254] should create', () => {
     expect(component).toBeTruthy();
   });
 });
@@ -39,21 +39,21 @@ describe('PlayUiComponent team sides', () => {
 
   const names = (teams: ITeam[]) => teams.map(team => team.name);
 
-  it('puts every other team on the left of the screens, from the first', () => {
+  it('[CU0255] puts every other team on the left of the screens, from the first', () => {
     const component = create(makeTeams(4), false);
     expect(component.hasOneTeamColumn()).toBeFalse();
     expect(names(component.getScreenLeftTeams())).toEqual(['Team 1', 'Team 3']);
     expect(names(component.getScreenRightTeams())).toEqual(['Team 2', 'Team 4']);
   });
 
-  it('gives the master one column for up to 4 teams, with the same sides as the screens', () => {
+  it('[CU0256] gives the master one column for up to 4 teams, with the same sides as the screens', () => {
     const component = create(makeTeams(3), true);
     expect(component.hasOneTeamColumn()).toBeTrue();
     expect(names(component.getScreenLeftTeams())).toEqual(['Team 1', 'Team 3']);
     expect(names(component.getScreenRightTeams())).toEqual(['Team 2']);
   });
 
-  it('splits more than 4 teams between both sides on the master too', () => {
+  it('[CU0257] splits more than 4 teams between both sides on the master too', () => {
     expect(create(makeTeams(5), true).hasOneTeamColumn()).toBeFalse();
   });
 });

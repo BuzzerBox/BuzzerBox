@@ -32,11 +32,11 @@ describe('ConnectComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('[CU0171] should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows the teams the master is entering', () => {
+  it('[CU0172] shows the teams the master is entering', () => {
     const names = () => [...fixture.nativeElement.querySelectorAll('.team')].map((li: HTMLElement) => li.textContent.trim());
     expect(names()).toEqual([]);
     teams.next([{name: 'Blau', color: '#1e88e5'}, {name: 'Quizzers'}]);
@@ -47,7 +47,7 @@ describe('ConnectComponent', () => {
     expect(names()).toEqual([]);
   });
 
-  it('highlights the team that is being edited', () => {
+  it('[CU0173] highlights the team that is being edited', () => {
     const editing = () => [...fixture.nativeElement.querySelectorAll('.team.editing')].map((li: HTMLElement) => li.textContent.trim());
     teams.next([{name: 'Blau', color: '#1e88e5'}, {name: 'Quizzers', editing: true}]);
     fixture.detectChanges();
