@@ -36,6 +36,7 @@ export interface IGameState {
      * before themes existed, and an unknown one (e.g. from a newer version), means the default theme.
      */
     themeId?: string;
+    customTheme?: import('./IScreenDesign').IThemeSnapshot;
     /**
      * How answers are scored, from the game's version (IGameDefinition.scoring); set when the game is set up. Missing in
      * states from before it existed, which means the scoring from before, see ScoringHelper.

@@ -28,6 +28,8 @@ export class StorageLocationsComponent implements OnInit, OnDestroy {
    * The id of the location to choose first, if it is there
    */
   @Input() initialId: string = null;
+  // Editing a template must follow its original stick through removal and reinsertion.
+  @Input() fixedLocation = false;
 
   public locations: IStorageLocation[] = null;
   public selected: IStorageLocation = null;
@@ -55,6 +57,13 @@ export class StorageLocationsComponent implements OnInit, OnDestroy {
       this.error = null;
     } catch (e) {
       this.error = StorageService.getErrorMessage(e);
+      return;
+    }
+    if (this.fixedLocation) {
+      const current = this.locations.find(location => location.id === this.initialId) ?? null;
+      if (current?.id !== this.selected?.id || current?.writable !== this.selected?.writable) {
+        this.select(current);
+      }
       return;
     }
     const stillThere = this.locations.find(location => location.id === this.selected?.id);

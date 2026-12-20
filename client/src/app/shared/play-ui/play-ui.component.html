@@ -1,3 +1,9 @@
+@if (background) {
+  <img class="theme-background" [src]="background" (error)="background = undefined" alt="">
+}
+@if (logo && corner === 'header' && !isGameOver) {
+  <img class="corner-logo header" [src]="logo" (error)="logo = undefined" alt="">
+}
 <div class="play-container" [class.below-toolbar]="isMaster">
   @if (!isGameOver) {
     <div class="teams-left-pane">
@@ -42,11 +48,17 @@
         </mat-card>
       </div>
     </div>
-    <div class="teams-right-pane">
+    <div class="teams-right-pane" [class.with-logo]="logo && corner === 'column'">
+      @if (logo && corner === 'column') {
+        <img class="corner-logo column" [src]="logo" (error)="logo = undefined" alt="">
+      }
       @for (team of getTeams(); track team; let odd = $odd) {
         @if (odd) {
           <app-team-card [team]="team" [isMaster]="isMaster"></app-team-card>
         }
+      }
+      @if (logo && showFreeLogo) {
+        <img class="corner-logo free" [src]="logo" (error)="logo = undefined" alt="">
       }
     </div>
   }

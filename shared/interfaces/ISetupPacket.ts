@@ -20,6 +20,7 @@ export interface ISetupPacket extends IGamePacket {
      * How the screens look in this game, see IGameState.themeId
      */
     themeId?: string;
+    customTheme?: import('./IScreenDesign').IThemeSnapshot;
     /**
      * How answers are scored in this game, see IGameState.scoring
      */

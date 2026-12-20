@@ -1,0 +1,138 @@
+<h1 mat-dialog-title>{{(editing ? 'themeEditor.edit' : data.copy ? 'themeEditor.copy' : 'themeEditor.create') | text}}</h1>
+<div mat-dialog-content class="workspace">
+  <section class="settings">
+    <fieldset [disabled]="busy">
+      <legend>Allgemein</legend>
+      <label>Name der Vorlage
+        <input type="text" required maxlength="80" [(ngModel)]="design.name" autocomplete="off">
+      </label>
+      <label>Veranstaltungstitel
+        <input type="text" maxlength="120" placeholder="Sommerfest 2027" [(ngModel)]="design.title" (ngModelChange)="preview()">
+      </label>
+      <div class="row">
+        <label>Basistheme
+          <select [(ngModel)]="design.base" (ngModelChange)="preview()">
+            @for (base of ['studio', 'daylight']; track base) {
+              <option [value]="base">{{'themes.' + base + '.name' | text}}</option>
+            }
+          </select>
+        </label>
+        <label>Schriftart
+          <select [(ngModel)]="design.font" (ngModelChange)="preview()">
+            <option [ngValue]="undefined">Vom Basistheme</option>
+            <option>Rubik</option><option>Roboto</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    @for (group of groups; track $index) {
+      <details [open]="$first">
+        <summary>{{($first ? 'themeEditor.palette' : 'themeEditor.advanced') | text}}</summary>
+        @for (key of group; track key) {
+          <div class="swatch">
+            <label>
+              <input type="color" [ngModel]="design.colors[key] ?? palettes[design.base][key]"
+                     (ngModelChange)="design.colors[key] = $event; preview()">
+              {{'themeEditor.colors.' + key | text}}
+            </label>
+            <code>{{design.colors[key] ?? palettes[design.base][key]}}</code>
+            <button type="button" mat-icon-button (click)="reset(key)" [disabled]="!design.colors[key]"
+                    [attr.aria-label]="'Zurücksetzen' + ' ' + ('themeEditor.colors.' + key | text)">
+              <mat-icon>restart_alt</mat-icon>
+            </button>
+          </div>
+        }
+      </details>
+    }
+    <fieldset [disabled]="busy">
+      <legend>Bilder</legend>
+      @for (key of images; track key) {
+        <div class="picture">
+          <strong>{{'themeEditor.' + key | text}}</strong>
+          @if (missing.includes(key)) {
+            <p class="warning" role="alert">Ein Bild fehlt. Ersetze oder entferne es vor dem Speichern.</p>
+          }
+          @if (urls[key]) {
+            <img [src]="urls[key]" alt="">
+          }
+          <div class="row">
+            <input #file type="file" hidden accept="image/png,image/jpeg,image/webp"
+                   [attr.aria-label]="'themeEditor.' + key | text"
+                   (change)="upload(key, file.files[0]); file.value = ''">
+            <button type="button" mat-stroked-button (click)="file.click()">Hochladen</button>
+            <button type="button" mat-stroked-button (click)="picking = picking === key ? undefined : key">
+              <mat-icon>usb</mat-icon>Von USB
+            </button>
+            @if (urls[key] || missing.includes(key)) {
+              <button type="button" mat-button (click)="remove(key)">Entfernen</button>
+            }
+          </div>
+          @if (picking === key) {
+            <app-storage-locations [usbOnly]="true" (selectedChange)="stick = $event"></app-storage-locations>
+            @if (stick) {
+              <app-media-browser [stick]="stick" (picked)="pick($event)"></app-media-browser>
+            }
+          }
+          @if (urls[key]) {
+            <label>Bildqualität
+              <select [ngModel]="design.quality[key]" (ngModelChange)="upload(key, undefined, $event)">
+                @for (size of ['standard','high','original']; track size) {
+                  <option [value]="size">{{'themeEditor.' + key + 'Size.' + size | text}}</option>
+                }
+              </select>
+            </label>
+            @if (key === 'logo') {
+              <label>Ecklogo im Spiel
+                <select [(ngModel)]="design.corner" (ngModelChange)="preview()">
+                  <option [ngValue]="undefined">Aus</option>
+                  @for (position of ['column','header','free']; track position) {
+                    <option [value]="position">{{'themeEditor.' + position | text}}</option>
+                  }
+                </select>
+              </label>
+            }
+          }
+        </div>
+      }
+      <small>PNG, JPEG oder WebP · bis 16 MiB und 40 Megapixel je Bild. Das Seitenverhältnis bleibt erhalten.</small>
+    </fieldset>
+    <div [hidden]="editing">
+      <h3>Speicherort</h3>
+      <app-storage-locations [fixedLocation]="editing" [initialId]="data.locationId" (selectedChange)="target = $event"></app-storage-locations>
+    </div>
+    @if (!target?.writable || (editing && target.id !== data.locationId)) {
+      <p class="warning">Dieser Speicherort ist nicht beschreibbar. Wähle für eine Kopie „Speichern unter“.</p>
+    }
+  </section>
+  <section class="monitor">
+    <div class="row">
+      <label>Vorschau
+        <select aria-label="Vorschau" [(ngModel)]="mode" (ngModelChange)="preview()">
+          @for (view of ['waiting','question','podium']; track view) {
+            <option [value]="view">{{'themeEditor.' + view | text}}</option>
+          }
+        </select>
+      </label>
+      <label>Teams
+        <select aria-label="Teams" [(ngModel)]="teams" (ngModelChange)="preview()">
+          <option [ngValue]="2">2</option><option [ngValue]="8">8</option>
+        </select>
+      </label>
+      <button type="button" mat-icon-button (click)="portrait = !portrait" [attr.aria-pressed]="portrait"
+              aria-label="Vorschau drehen"><mat-icon>screen_rotation</mat-icon></button>
+    </div>
+    <div class="monitor-frame" [class.vertical]="portrait">
+      <iframe #frame src="?themePreview=1" title="Vorschau" tabindex="-1"></iframe>
+    </div>
+    <small>Nur für dich sichtbar. Die Anzeigen ändern sich erst beim Auswählen.</small>
+    @if (warnings) {
+      <p class="warning" role="status">{{'themeEditor.contrast' | text: {colors: warnings} }}</p>
+    }
+  </section>
+</div>
+@if (busy) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+<div mat-dialog-actions align="end">
+  @if (error) { <span role="alert">{{error}}</span> }
+  <button type="button" mat-button [disabled]="saving" [mat-dialog-close]="undefined">Abbrechen</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="!valid" (click)="save()">Speichern und auswählen</button>
+</div>

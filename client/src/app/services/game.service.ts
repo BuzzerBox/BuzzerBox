@@ -1,3 +1,4 @@
+import {IDisplayTheme, IThemeSnapshot} from '../../../../shared/interfaces/IScreenDesign';
 import {Injectable, OnDestroy} from '@angular/core';
 import {WebSocketService} from './web-socket.service';
 import {
@@ -127,6 +128,13 @@ export class GameService implements OnDestroy {
   private takeOverRequested = false;
   // the teams before a game: for the master the ones it sent last, for a screen the ones the server sent, see
   // IPreviewTeamsPacket
+  private readonly displayTheme = new BehaviorSubject<IDisplayTheme>({themeId: 'studio'});
+  private previewDisplay?: IDisplayTheme;
+
+  public observeDisplayTheme(): Observable<IDisplayTheme> {
+    return this.displayTheme.asObservable();
+  }
+
   private previewTeamsSubject = new BehaviorSubject<IPreviewTeam[]>([]);
 
   constructor(
@@ -200,7 +208,7 @@ export class GameService implements OnDestroy {
       takeOver: this.takeOverRequested || undefined
     });
     // the server forgot the teams being entered with the lost connection
-    if (this.previewTeamsSubject.value.length > 0) {
+    if (this.previewDisplay || this.previewTeamsSubject.value.length > 0) {
       this.sendPreviewTeams();
     }
   }
@@ -209,16 +217,18 @@ export class GameService implements OnDestroy {
    * As the master, shows the teams on the screens while they are entered, before the game is set up; an empty list
    * takes them off again
    */
-  public previewTeams(teams: IPreviewTeam[]): void {
-    if (!this.initedAsMaster || JSON.stringify(teams) === JSON.stringify(this.previewTeamsSubject.value)) {
+  public previewTeams(teams: IPreviewTeam[], display?: IDisplayTheme): void {
+    if (!this.initedAsMaster || (JSON.stringify(teams) === JSON.stringify(this.previewTeamsSubject.value)
+        && JSON.stringify(display) === JSON.stringify(this.previewDisplay))) {
       return;
     }
+    this.previewDisplay = display;
     this.previewTeamsSubject.next(teams);
     this.sendPreviewTeams();
   }
 
   private sendPreviewTeams(): void {
-    this.webSocketService.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeamsSubject.value});
+    this.webSocketService.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeamsSubject.value, display: this.previewDisplay});
   }
 
   /**
@@ -370,7 +380,11 @@ export class GameService implements OnDestroy {
         break;
       case EPacketTypes.PREVIEW_TEAMS:
         if (this.initedAsScreen) {
-          this.previewTeamsSubject.next((message as IPreviewTeamsPacket).teams ?? []);
+          const preview = message as IPreviewTeamsPacket;
+          this.previewTeamsSubject.next(preview.teams ?? []);
+          if (preview.display) {
+            this.displayTheme.next(preview.display);
+          }
         }
         break;
       default:
@@ -476,12 +490,12 @@ export class GameService implements OnDestroy {
    * @param scoring how answers are scored, from the game's version
    */
   public setupStoredGame(teams: ITeam[], questions: IQuestion[], gameState: IGameState | undefined, storage: IGameStorageRef,
-                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>): Promise<void> {
-    return this.setupGame(teams, questions, gameState, true, storage, isNewState, themeId, scoring);
+                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot): Promise<void> {
+    return this.setupGame(teams, questions, gameState, true, storage, isNewState, themeId, scoring, customTheme);
   }
 
   public setupGame(teams: ITeam[], questions: IQuestion[], currentGameState?: IGameState, sendPacket: boolean = true,
-                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>): Promise<void> {
+                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot): Promise<void> {
     // a copy, so the state the caller passed (e.g. a loaded savegame) stays as it was
     const promise: Promise<void> = this.setGameData(teams, questions, currentGameState ? {...currentGameState} : undefined, true);
     const setup: ISetupPacket = {
@@ -492,6 +506,7 @@ export class GameService implements OnDestroy {
       storage,
       isNewState,
       themeId,
+      customTheme,
       // the version's, else what a continued state has
       scoring: ScoringHelper.complete(scoring ?? currentGameState?.scoring)
     };
@@ -776,6 +791,7 @@ export class GameService implements OnDestroy {
 
   private handleDataForScreenPacket(packet: IDataForScreenPacket): void {
     if (this.isUsedAsScreen()) {
+      this.displayTheme.next(packet.display ?? {themeId: packet.gameState?.themeId ?? 'studio'});
       this.setGameData(packet.teams, packet.questions, packet.gameState);
       if (packet.gameState?.mediaQuestionState) {
         this.updateMediaStateSubject.next({

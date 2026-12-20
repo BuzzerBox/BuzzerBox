@@ -1,0 +1,57 @@
+<h2>Aussehen der Anzeige</h2>
+<div class="themes" role="radiogroup" aria-label="Aussehen der Anzeige">
+  @for (theme of choices; track theme.id) {
+    <button type="button" class="theme" role="radio" [attr.aria-checked]="theme.id === current.id"
+            [class.selected]="theme.id === current.id" [disabled]="busy" (click)="choose(theme)">
+      <!-- a small screen in the theme's colors -->
+      <span class="theme-preview" [style.background]="theme.preview.background" aria-hidden="true">
+      @if (theme.logo) { <img class="thumbnail" [src]="theme.logo" alt="" (error)="theme.logo = undefined"> }
+      <span class="preview-team" [style.background]="theme.preview.surface"
+              [style.border-top-color]="theme.style === 'show' ? '#4f8ef7' : theme.preview.surface"></span>
+        <span class="preview-question" [style.background]="theme.preview.surface">
+          <span class="preview-line" [style.background]="theme.preview.text"></span>
+          <span class="preview-answer" [style.background]="theme.preview.accent"></span>
+        </span>
+        <span class="preview-team" [style.background]="theme.preview.surface"
+              [style.border-top-color]="theme.style === 'show' ? '#ffb020' : theme.preview.surface"></span>
+      </span>
+      <span class="theme-name">
+        @if (theme.id === current.id) {
+          <mat-icon>check_circle</mat-icon>
+        }
+        {{theme.custom?.design?.name ?? ('themes.' + theme.id + '.name' | text)}}
+      </span>
+      <span class="theme-description">{{theme.description ?? ('themes.' + theme.id + '.description' | text)}}</span>
+    </button>
+  }
+</div>
+<div class="tools">
+  <button type="button" mat-stroked-button [disabled]="busy" (click)="edit()">
+    <mat-icon>add</mat-icon>Eigenes Theme erstellen
+  </button>
+  @if (template; as source) {
+    <button type="button" mat-button [disabled]="busy" (click)="edit(source)">Theme bearbeiten</button>
+    <button type="button" mat-button [disabled]="busy" (click)="edit(source, true)">Speichern unter</button>
+    <button type="button" mat-button [disabled]="busy" (click)="download(source)">Theme exportieren</button>
+    <button type="button" mat-button color="warn" [disabled]="busy" (click)="remove(source)">Theme löschen</button>
+  }
+  <button type="button" mat-icon-button [disabled]="busy" aria-label="Themes aktualisieren" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <input hidden #archive type="file" [accept]="archiveExtension" (change)="importFile(archive.files[0]); archive.value = ''">
+  <button type="button" mat-button (click)="archive.click()" [disabled]="busy || !importLocation">
+    <mat-icon>upload_file</mat-icon>Theme importieren
+  </button>
+  @if (locations.length > 1) {
+    <select aria-label="Importziel" [(ngModel)]="importLocation">
+      @for (location of locations; track location.id) {
+        <option [disabled]="!location.writable" [value]="location.id">{{location.name}}</option>
+      }
+    </select>
+  }
+</div>
+@if (current.custom?.source) {
+  <mat-checkbox [(ngModel)]="copyImages" [disabled]="busy">Bilder im Spiel speichern</mat-checkbox>
+  <p>{{(copyImages ? 'themeEditor.pinned' : 'themeEditor.linked') | text}}</p>
+}
+@if (error) { <p role="alert">{{error}}</p> }

@@ -1,3 +1,5 @@
+import {IDisplayTheme, THEME_MEDIA_FOLDER, isSnapshot} from '../../shared/interfaces/IScreenDesign';
+import {StorageApiHelper} from '../../shared/helper/storage-api.helper';
 import {WebSocketConnection} from "../objects/web-socket-connection";
 import {WebSocketService} from "./web-socket.service";
 import {Observable, Subscription} from "rxjs";
@@ -101,6 +103,11 @@ export class GameService {
     private configInvalidReason: string;
     // the teams the master is entering before a game, which the screens show while they wait, see IPreviewTeamsPacket
     private previewTeams: IPreviewTeam[] = [];
+    // the theme of the last game, which the screens keep after it and while the next one is entered; it survives a
+    // return to the lobby, but never a server restart
+    private lastDisplay: IDisplayTheme = {themeId: 'studio'};
+    // the theme the master is choosing for the next game, see IPreviewTeamsPacket
+    private previewDisplay?: IDisplayTheme;
 
     private constructor() {
         if (!this.validateConfig()) {
@@ -242,15 +249,18 @@ export class GameService {
                 color: BuzzerHelper.normalizeColor(team.color),
                 ...(team.editing === true ? {editing: true} : {})
             }));
-        this.setPreviewTeams(teams);
+        const display = packet.display;
+        this.setPreviewTeams(teams, display && typeof display.themeId === 'string' &&
+            (!display.custom || isSnapshot(display.custom)) ? display : undefined);
     }
 
-    private setPreviewTeams(teams: IPreviewTeam[]): void {
-        if (JSON.stringify(teams) === JSON.stringify(this.previewTeams)) {
+    private setPreviewTeams(teams: IPreviewTeam[], display?: IDisplayTheme): void {
+        if (JSON.stringify(teams) === JSON.stringify(this.previewTeams) && JSON.stringify(display) === JSON.stringify(this.previewDisplay)) {
             return;
         }
         this.previewTeams = teams;
-        this.sendToAllScreens<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams});
+        this.previewDisplay = display;
+        this.sendToAllScreens<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams, display: display ?? this.lastDisplay});
     }
 
     private isGameSetUp(): boolean {
@@ -368,6 +378,7 @@ export class GameService {
         if (packetOk) {
             // the screens show the game's teams from now on
             this.previewTeams = [];
+            this.previewDisplay = undefined;
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
             this.questions = packet.questions;
@@ -376,7 +387,18 @@ export class GameService {
             // a savegame can't lock the buzzers, only a buzzer press can
             this.currentGameState.setBuzzerLock = this.keypressLocked;
             // theme, scoring, welcome screen and name; saved with the state, so a continued game keeps them
+            if (!isSnapshot(packet.customTheme)) {
+                delete packet.customTheme;
+            }
             GameStateHelper.applySetup(this.currentGameState, packet);
+            const {themeId, customTheme} = this.currentGameState;
+            this.lastDisplay = {themeId: themeId ?? 'studio', custom: customTheme};
+            if (customTheme && !customTheme.source && packet.storage) {
+                const {locationId, gameName} = packet.storage;
+                const games = locationId === StorageApiHelper.BOX_LOCATION_ID ? '/' + StorageApiHelper.BOX_MEDIA_FOLDER
+                    : '/' + locationId.slice(StorageApiHelper.USB_LOCATION_ID_PREFIX.length) + '/' + StorageApiHelper.GAMES_FOLDER_ON_USB;
+                this.lastDisplay.mediaRoot = StorageApiHelper.getGameMediaPath(games, gameName) + '/' + THEME_MEDIA_FOLDER;
+            }
             this.resumesRunningGame = false;
             this.gameFinished = false;
             // a continued game may have a team marked
@@ -739,8 +761,8 @@ export class GameService {
 
     private onRegisterScreenPacket(con: WebSocketConnection, sub: Subscription, packet: IRegisterScreenPacket): void {
         this.webSocketConnectionsScreens.set(packet.screenId, con);
-        if (this.previewTeams.length > 0) {
-            con.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeams});
+        if (!this.isGameSetUp() || this.currentStateInAutomaton === EGameStates.END) {
+            con.send<IPreviewTeamsPacket>({packetType: EPacketTypes.PREVIEW_TEAMS, teams: this.previewTeams, display: this.previewDisplay ?? this.lastDisplay});
         }
         if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_START || this.currentStateInAutomaton === EGameStates.LOST_MASTER || this.currentStateInAutomaton === EGameStates.PLAYING) {
             con.send<IDataForScreenPacket>(this.makeInitDataForScreen());
@@ -761,6 +783,7 @@ export class GameService {
     private makeInitDataForScreen(): IDataForScreenPacket {
         return {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
+            display: this.lastDisplay,
             teams: this.teams,
             // the notes are for the game master only
             questions: this.questions.map(({notes, ...question}) => question),

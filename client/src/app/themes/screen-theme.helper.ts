@@ -1,3 +1,5 @@
+import {IDisplayTheme, ThemeImage, isSnapshot} from '../../../../shared/interfaces/IScreenDesign';
+import {imageUrl, variables} from './design';
 import {DEFAULT_SCREEN_THEME_ID, IScreenTheme, SCREEN_THEMES} from './screen-themes';
 
 /**
@@ -24,13 +26,29 @@ export class ScreenThemeHelper {
     return this.getTheme(id).style === 'show';
   }
 
-  /**
-   * Sets the theme's variables on the whole page (they are in themes.scss) and remembers it for the waiting screen
-   */
-  public static apply(id?: string | null): void {
+  // Only the isolated preview frame sets this. Draft object URLs never enter game data.
+  public static previewImages?: Partial<Record<ThemeImage, string>>;
+
+  public static image(display: IDisplayTheme, key: ThemeImage): string | undefined {
+    return this.previewImages ? this.previewImages[key] : imageUrl(display, key);
+  }
+
+  public static apply(id?: string | null, custom?: IDisplayTheme['custom']): void {
     const theme = this.getTheme(id);
-    document.documentElement.setAttribute('data-screen-theme', theme.id);
-    this.write(this.STORAGE_KEY, theme.id);
+    const root = document.documentElement;
+    root.setAttribute('data-screen-theme', theme.id);
+    const design = isSnapshot(custom) && custom.design.base === theme.id ? custom.design : undefined;
+    const values = variables(design?.base ?? 'studio', design);
+    for (const [key, value] of Object.entries(values)) {
+      if (design) {
+        root.style.setProperty('--bb-' + key, value);
+      } else {
+        root.style.removeProperty('--bb-' + key);
+      }
+    }
+    if (!this.previewImages) {
+      this.write(this.STORAGE_KEY, theme.id);
+    }
   }
 
   /**

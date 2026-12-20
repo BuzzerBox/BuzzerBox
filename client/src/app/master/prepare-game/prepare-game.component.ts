@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {Router} from '@angular/router';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime} from 'rxjs/operators';
@@ -8,6 +8,9 @@ import {
   BuzzerHelper,
   IBuzzer,
   IDirectoryTree,
+  IDisplayTheme,
+  THEME_MEDIA_FOLDER,
+  isSnapshot,
   IGameDefinition,
   IGameInstanceState,
   IGameState,
@@ -24,7 +27,7 @@ import {GameFileHelper} from '../../helper/game-file.helper';
 import {IPrepareNavigationState} from '../game-navigation';
 import {baseUrlMaster, pathsMaster} from '../paths-master';
 import {DialogConfirmComponent, IDialogConfirmData} from '../../shared/dialog-confirm/dialog-confirm.component';
-import {IScreenTheme, SCREEN_THEMES} from '../../themes/screen-themes';
+import {ThemePickerComponent} from '../theme-editor/theme-picker.component';
 import {ScreenThemeHelper} from '../../themes/screen-theme.helper';
 
 interface ITeamRow {
@@ -77,8 +80,9 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   public missingMedia: IMissingMedia[] = [];
   public mediaCheckError: string = null;
   // how the screens look in this game
-  public readonly themes: IScreenTheme[] = SCREEN_THEMES;
-  public themeId: string = ScreenThemeHelper.getLastChosen().id;
+  @ViewChild(ThemePickerComponent) picker: ThemePickerComponent;
+  public display: IDisplayTheme = {themeId: ScreenThemeHelper.getLastChosen().id};
+  private hasChosenTheme = false;
   private buzzersSubscription: Subscription;
   // the screens show the teams while they are entered, a moment after the last change, see sendPreview()
   private readonly previewChanged = new Subject<void>();
@@ -106,17 +110,24 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         throw new Error('Der Speicherort ist nicht mehr da. Wurde der USB-Stick abgezogen?');
       }
       this.ref = {location, gameName: this.navigation.gameName};
-      this.definition = await this.storage.getVersion(this.ref, this.navigation.gameVersion);
+      // Publish the definition last. It creates the picker, which must receive the saved theme on its first render.
+      const definition = await this.storage.getVersion(this.ref, this.navigation.gameVersion);
       if (this.navigation.stateName != null) {
         this.state = await this.storage.getState(this.ref, this.navigation.stateName);
       }
+      this.definition = definition;
     } catch (e) {
       this.error = StorageService.getErrorMessage(e);
       return;
     }
     // a continued game keeps its theme; one from before themes gets the default
     if (this.state != null) {
-      this.themeId = ScreenThemeHelper.getTheme(this.state.gameState?.themeId).id;
+      const custom = this.state.gameState?.customTheme;
+      this.display = {themeId: ScreenThemeHelper.getTheme(this.state.gameState?.themeId).id};
+      if (isSnapshot(custom)) {
+        const media = StorageApiHelper.getGameMediaPath(this.ref.location.gamesPath, this.ref.gameName);
+        this.display = {themeId: custom.design.base, custom, mediaRoot: media + '/' + THEME_MEDIA_FOLDER};
+      }
     }
     this.initTeams();
     await this.findMissingMedia();
@@ -142,7 +153,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         ...(row.controlName === this.editingControlName ? {editing: true} : {})
       }))
       .filter(team => team.name !== '');
-    this.game.previewTeams(teams);
+    // Opening a new setup alone must not replace the previous event branding on the screens.
+    this.game.previewTeams(teams, this.hasChosenTheme || this.isContinuing() ? this.display : undefined);
   }
 
   /**
@@ -183,8 +195,10 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     return [...new Set(this.missingMedia.map(media => media.questionNumber))].join(', ');
   }
 
-  public chooseTheme(theme: IScreenTheme): void {
-    this.themeId = theme.id;
+  public chooseTheme(theme: IDisplayTheme): void {
+    this.display = theme;
+    this.hasChosenTheme = true;
+    this.sendPreview();
   }
 
   public isContinuing(): boolean {
@@ -363,18 +377,23 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   public canStart(): boolean {
     return this.definition != null && this.definition.questions.length > 0 && this.teamsFormGroup.valid
       && this.getActiveCount() >= this.MIN_TEAMS && (this.isContinuing() || this.stateName.valid && !!this.getStateName())
-      && !this.starting;
+      && !this.starting && !this.picker?.busy;
   }
 
   private getStateName(): string {
     return StorageApiHelper.sanitizeName(this.stateName.value ?? '');
   }
 
-  public async start(): Promise<void> {
+  public async start(allowMissing = false): Promise<void> {
     if (!this.canStart() || !await this.confirmMissingMedia()) {
       return;
     }
     this.starting = true;
+    const custom = await this.picker.prepare(allowMissing);
+    if (custom === false) {
+      this.starting = false;
+      return;
+    }
     const teams: ITeam[] = this.rows
       .filter(row => this.isActive(row))
       .map(row => ({
@@ -401,8 +420,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       gameName: this.ref.gameName,
       gameVersion: this.definition.version,
       stateName: this.isContinuing() ? this.navigation.stateName : this.getStateName()
-    }, !this.isContinuing(), this.themeId, this.definition.scoring);
-    ScreenThemeHelper.rememberChosen(this.themeId);
+    }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom);
+    ScreenThemeHelper.rememberChosen(this.display.themeId);
     // the server's answer takes the master to the start of the game
   }
 

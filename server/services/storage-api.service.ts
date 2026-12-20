@@ -1,3 +1,6 @@
+import multer from 'multer';
+import {ThemeService} from './theme.service';
+import {THEME_IMAGE_BYTES} from '../../shared/interfaces/IScreenDesign';
 import express, {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {pipeline} from 'stream';
 import {StorageApiHelper} from '../../shared/shared';
@@ -11,6 +14,7 @@ import {LoggerService} from './logger.service';
 export class StorageApiService {
     private static instance: StorageApiService;
     private readonly storage = StorageService.get();
+    public readonly themes = new ThemeService(this.storage);
     // the download of a game's archive, see makeRouter; names can't contain "/"
     private static readonly ARCHIVE_ROUTE = /^\/locations\/[^/]+\/games\/[^/]+\/archive$/;
 
@@ -32,6 +36,47 @@ export class StorageApiService {
         }));
         const jsonBody = express.json({limit: StorageService.getMaxJsonSize()});
         const game = '/locations/:location/games/:game';
+
+        const themes = '/locations/:location/themes';
+        const upload = multer({limits: {fileSize: THEME_IMAGE_BYTES, files: 2, fields: 1, fieldSize: 8192}})
+            .fields([{name: 'logo', maxCount: 1}, {name: 'background', maxCount: 1}]);
+        router.get(themes, this.handle(async (req, res) => {
+            res.json(await this.themes.list(req.params.location));
+        }));
+        router.post(themes + '/import', express.raw({type: 'application/octet-stream', limit: '34mb'}), this.handle(async (req, res) => {
+            res.status(201).json(await this.themes.importArchive(req.params.location, req.body));
+        }));
+        router.get(themes + '/:id/archive', this.handle(async (req, res) => {
+            const archive = await this.themes.archive(req.params.location, req.params.id);
+            res.type('application/gzip');
+            pipeline(archive, res, e => {
+                if (e) {
+                    LoggerService.warn('Theme archive download interrupted', e);
+                }
+            });
+        }));
+        router.put(themes + '/:id?', this.handle(async (req, res) => {
+            await new Promise<void>((resolve, reject) => upload(req, res, e => e
+                ? reject(new StorageError(400, 'Invalid or oversized theme upload')) : resolve()));
+            let design;
+            try {
+                design = JSON.parse(req.body?.design);
+            } catch {
+                throw new StorageError(400, 'Invalid theme');
+            }
+            const files = req.files as Record<string, Express.Multer.File[]>;
+            res.json(await this.themes.save(req.params.location, req.params.id, design, {
+                logo: files.logo?.[0]?.buffer, background: files.background?.[0]?.buffer
+            }));
+        }));
+        router.delete(themes + '/:id', this.handle(async (req, res) => {
+            await this.themes.remove(req.params.location, req.params.id);
+            res.status(204).end();
+        }));
+        router.post(game + '/theme', jsonBody, this.handle(async (req, res) => {
+            res.json(await this.themes.prepare(req.params.location, req.params.game, req.body?.snapshot,
+                req.body?.copy === true, req.body?.allowMissing === true));
+        }));
 
         router.get('/locations/:location/games', this.handle(async (req, res) => {
             res.json(await this.storage.listGames(req.params.location));
@@ -168,7 +213,7 @@ export class StorageApiService {
     private handle(handler: (req: Request, res: Response) => Promise<void>): RequestHandler {
         return (req, res) => {
             handler(req, res).catch(e => {
-                const status = e instanceof StorageError ? e.status : 500;
+                const status = e instanceof StorageError ? e.status : e.code === 'ENOSPC' ? 507 : 500;
                 if (!(e instanceof StorageError)) {
                     LoggerService.error(`Storage request ${req.method} ${req.originalUrl} failed`, e);
                 }

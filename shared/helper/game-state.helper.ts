@@ -25,9 +25,14 @@ export class GameStateHelper {
      * continued one is where it was) and the game's name
      */
     public static applySetup(gameState: IGameState,
-                             setup: Pick<ISetupPacket, 'currentGameState' | 'isNewState' | 'storage' | 'themeId' | 'scoring'>): void {
+                             setup: Pick<ISetupPacket, 'currentGameState' | 'isNewState' | 'storage' | 'themeId' | 'customTheme' | 'scoring'>): void {
         if (setup.themeId) {
             gameState.themeId = setup.themeId;
+            if (setup.customTheme) {
+                gameState.customTheme = setup.customTheme;
+            } else {
+                delete gameState.customTheme;
+            }
         }
         gameState.scoring = ScoringHelper.complete(setup.scoring ?? gameState.scoring);
         if (setup.isNewState && setup.currentGameState == null) {
