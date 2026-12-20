@@ -1,0 +1,138 @@
+<h1 mat-dialog-title>{{(editing ? 'themeEditor.edit' : data.copy ? 'themeEditor.copy' : 'themeEditor.create') | transloco}}</h1>
+<div mat-dialog-content class="workspace">
+  <section class="settings">
+    <fieldset [disabled]="busy">
+      <legend>{{'themeEditor.general' | transloco}}</legend>
+      <label>{{'themeEditor.name' | transloco}}
+        <input type="text" required maxlength="80" [(ngModel)]="design.name" autocomplete="off">
+      </label>
+      <label>{{'themeEditor.title' | transloco}}
+        <input type="text" maxlength="120" placeholder="Sommerfest 2027" [(ngModel)]="design.title" (ngModelChange)="preview()">
+      </label>
+      <div class="row">
+        <label>{{'themeEditor.base' | transloco}}
+          <select [(ngModel)]="design.base" (ngModelChange)="preview()">
+            @for (base of ['studio', 'daylight']; track base) {
+              <option [value]="base">{{'themes.' + base + '.name' | transloco}}</option>
+            }
+          </select>
+        </label>
+        <label>{{'themeEditor.font' | transloco}}
+          <select [(ngModel)]="design.font" (ngModelChange)="preview()">
+            <option [ngValue]="undefined">{{'themeEditor.inherit' | transloco}}</option>
+            <option>Rubik</option><option>Roboto</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    @for (group of groups; track $index) {
+      <details [open]="$first">
+        <summary>{{($first ? 'themeEditor.palette' : 'themeEditor.advanced') | transloco}}</summary>
+        @for (key of group; track key) {
+          <div class="swatch">
+            <label>
+              <input type="color" [ngModel]="design.colors[key] ?? palettes[design.base][key]"
+                     (ngModelChange)="design.colors[key] = $event; preview()">
+              {{'themeEditor.colors.' + key | transloco}}
+            </label>
+            <code>{{design.colors[key] ?? palettes[design.base][key]}}</code>
+            <button type="button" mat-icon-button (click)="reset(key)" [disabled]="!design.colors[key]"
+                    [attr.aria-label]="('themeEditor.reset' | transloco) + ' ' + ('themeEditor.colors.' + key | transloco)">
+              <mat-icon>restart_alt</mat-icon>
+            </button>
+          </div>
+        }
+      </details>
+    }
+    <fieldset [disabled]="busy">
+      <legend>{{'themeEditor.images' | transloco}}</legend>
+      @for (key of images; track key) {
+        <div class="picture">
+          <strong>{{'themeEditor.' + key | transloco}}</strong>
+          @if (missing.includes(key)) {
+            <p class="warning" role="alert">{{'themeEditor.replaceMissing' | transloco}}</p>
+          }
+          @if (urls[key]) {
+            <img [src]="urls[key]" alt="">
+          }
+          <div class="row">
+            <input #file type="file" hidden accept="image/png,image/jpeg,image/webp"
+                   [attr.aria-label]="'themeEditor.' + key | transloco"
+                   (change)="upload(key, file.files[0]); file.value = ''">
+            <button type="button" mat-stroked-button (click)="file.click()">{{'themeEditor.upload' | transloco}}</button>
+            <button type="button" mat-stroked-button (click)="picking = picking === key ? undefined : key">
+              <mat-icon>usb</mat-icon>{{'themeEditor.fromUsb' | transloco}}
+            </button>
+            @if (urls[key] || missing.includes(key)) {
+              <button type="button" mat-button (click)="remove(key)">{{'themeEditor.remove' | transloco}}</button>
+            }
+          </div>
+          @if (picking === key) {
+            <app-storage-locations [usbOnly]="true" (selectedChange)="stick = $event"></app-storage-locations>
+            @if (stick) {
+              <app-media-browser [stick]="stick" (picked)="pick($event)"></app-media-browser>
+            }
+          }
+          @if (urls[key]) {
+            <label>{{'themeEditor.quality' | transloco}}
+              <select [ngModel]="design.quality[key]" (ngModelChange)="upload(key, undefined, $event)">
+                @for (size of ['standard','high','original']; track size) {
+                  <option [value]="size">{{'themeEditor.' + key + 'Size.' + size | transloco}}</option>
+                }
+              </select>
+            </label>
+            @if (key === 'logo') {
+              <label>{{'themeEditor.position' | transloco}}
+                <select [(ngModel)]="design.corner" (ngModelChange)="preview()">
+                  <option [ngValue]="undefined">{{'themeEditor.off' | transloco}}</option>
+                  @for (position of ['column','header','free']; track position) {
+                    <option [value]="position">{{'themeEditor.' + position | transloco}}</option>
+                  }
+                </select>
+              </label>
+            }
+          }
+        </div>
+      }
+      <small>{{'themeEditor.formats' | transloco}}</small>
+    </fieldset>
+    <div [hidden]="editing">
+      <h3>{{'themeEditor.location' | transloco}}</h3>
+      <app-storage-locations [fixedLocation]="editing" [initialId]="data.locationId" (selectedChange)="target = $event"></app-storage-locations>
+    </div>
+    @if (!target?.writable || (editing && target.id !== data.locationId)) {
+      <p class="warning">{{'themeEditor.readOnly' | transloco}}</p>
+    }
+  </section>
+  <section class="monitor">
+    <div class="row">
+      <label>{{'themeEditor.preview' | transloco}}
+        <select [attr.aria-label]="'themeEditor.preview' | transloco" [(ngModel)]="mode" (ngModelChange)="preview()">
+          @for (view of ['waiting','question','podium']; track view) {
+            <option [value]="view">{{'themeEditor.' + view | transloco}}</option>
+          }
+        </select>
+      </label>
+      <label>{{'themeEditor.teams' | transloco}}
+        <select [attr.aria-label]="'themeEditor.teams' | transloco" [(ngModel)]="teams" (ngModelChange)="preview()">
+          <option [ngValue]="2">2</option><option [ngValue]="8">8</option>
+        </select>
+      </label>
+      <button type="button" mat-icon-button (click)="portrait = !portrait" [attr.aria-pressed]="portrait"
+              [attr.aria-label]="'themeEditor.rotate' | transloco"><mat-icon>screen_rotation</mat-icon></button>
+    </div>
+    <div class="monitor-frame" [class.vertical]="portrait">
+      <iframe #frame src="?themePreview=1" [title]="'themeEditor.preview' | transloco" tabindex="-1"></iframe>
+    </div>
+    <small>{{'themeEditor.private' | transloco}}</small>
+    @if (warnings) {
+      <p class="warning" role="status">{{'themeEditor.contrast' | transloco: {colors: warnings} }}</p>
+    }
+  </section>
+</div>
+@if (busy) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+<div mat-dialog-actions align="end">
+  @if (error) { <span role="alert">{{error}}</span> }
+  <button type="button" mat-button [disabled]="saving" [mat-dialog-close]="undefined">{{'common.cancel' | transloco}}</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="!valid" (click)="save()">{{'themeEditor.save' | transloco}}</button>
+</div>

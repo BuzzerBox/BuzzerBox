@@ -1,4 +1,4 @@
-import {NEVER} from 'rxjs';
+import {NEVER, of} from 'rxjs';
 import {EGameStatesMaster} from '../app/master/enums/EGameStatesMaster';
 import {GameService} from '../app/services/game.service';
 
@@ -10,6 +10,7 @@ export function provideTestGame(overrides: Partial<GameService> = {}) {
     getGameName: () => '',
     getGameStateData: () => undefined,
     getTeams: () => [],
+    observeDisplayTheme: () => of({themeId: 'studio'}),
     observeMarkTeamPackets: () => NEVER,
     ...overrides
   };

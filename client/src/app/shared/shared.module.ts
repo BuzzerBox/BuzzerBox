@@ -1,3 +1,4 @@
+import {ConnectComponent} from '../screen/connect/connect.component';
 import {CUSTOM_ELEMENTS_SCHEMA, NgModule} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {TranslocoModule} from '@jsverse/transloco';
@@ -32,6 +33,7 @@ import {DialogConfirmComponent} from './dialog-confirm/dialog-confirm.component'
 
 @NgModule({
     declarations: [
+        ConnectComponent,
         PlayUiComponent,
         ConnectionNoticeComponent,
         TeamCardComponent,
@@ -66,6 +68,7 @@ import {DialogConfirmComponent} from './dialog-confirm/dialog-confirm.component'
         TranslocoModule
     ],
     exports: [
+        ConnectComponent,
         PlayUiComponent,
         TeamCardComponent,
         QuestionPaneComponent,

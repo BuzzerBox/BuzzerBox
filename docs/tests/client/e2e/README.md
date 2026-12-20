@@ -17,3 +17,10 @@ Playwright runs the client and server together with virtual buzzers.
 | [CE0007](CE0007.md) | A different browser can take over an interrupted game and advance it. |
 | [CE0008](CE0008.md) | A local outage takes precedence until the screen reconnects and learns that the master is still missing. |
 | [CE0009](CE0009.md) | Closing the master after the final scores returns the screen to the lobby without an interruption notice. |
+| [CE0010](CE0010.md) | The editor previews a design privately and two audience screens receive it through a quiz. |
+| [CE0011](CE0011.md) | Resuming without a theme stick distinguishes copied and linked images. |
+| [CE0012](CE0012.md) | A template can be exported, deleted, imported and edited before switching to built-in designs. |
+| [CE0013](CE0013.md) | A 4K background supports all three quality modes and can pass through the proxy at original size. |
+| [CE0014](CE0014.md) | A saved game retains its title and uses a replacement logo only when images are linked. |
+| [CE0015](CE0015.md) | The server sends the selected design without teams and restores the previous lobby when setup is cancelled. |
+| [CE0016](CE0016.md) | Saving a theme under a new name copies JPEG and WebP pictures between the box and USB. |

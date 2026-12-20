@@ -32,6 +32,14 @@
             "styles": [
               "src/styles.scss",
               "node_modules/material-icons/iconfont/filled.css",
+              "node_modules/@fontsource/roboto/latin-300.css",
+              "node_modules/@fontsource/roboto/latin-ext-300.css",
+              "node_modules/@fontsource/roboto/latin-400.css",
+              "node_modules/@fontsource/roboto/latin-ext-400.css",
+              "node_modules/@fontsource/roboto/latin-500.css",
+              "node_modules/@fontsource/roboto/latin-ext-500.css",
+              "node_modules/@fontsource/roboto/latin-700.css",
+              "node_modules/@fontsource/roboto/latin-ext-700.css",
               "node_modules/@fontsource/rubik/latin-500.css",
               "node_modules/@fontsource/rubik/latin-700.css"
             ],

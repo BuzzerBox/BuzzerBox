@@ -80,32 +80,14 @@
       }
     }
 
-    <h2>{{'prepare.theme' | transloco}}</h2>
-    <div class="themes" role="radiogroup" [attr.aria-label]="'prepare.theme' | transloco">
-      @for (theme of themes; track theme.id) {
-        <button type="button" class="theme" role="radio" [attr.aria-checked]="theme.id === themeId"
-                [class.selected]="theme.id === themeId" (click)="chooseTheme(theme)">
-          <!-- a small screen in the theme's colors -->
-          <span class="theme-preview" [style.background]="theme.preview.background" aria-hidden="true">
-            <span class="preview-team" [style.background]="theme.preview.surface"
-                  [style.border-top-color]="theme.style === 'show' ? '#4f8ef7' : theme.preview.surface"></span>
-            <span class="preview-question" [style.background]="theme.preview.surface">
-              <span class="preview-line" [style.background]="theme.preview.text"></span>
-              <span class="preview-answer" [style.background]="theme.preview.accent"></span>
-            </span>
-            <span class="preview-team" [style.background]="theme.preview.surface"
-                  [style.border-top-color]="theme.style === 'show' ? '#ffb020' : theme.preview.surface"></span>
-          </span>
-          <span class="theme-name">
-            @if (theme.id === themeId) {
-              <mat-icon>check_circle</mat-icon>
-            }
-            {{'themes.' + theme.id + '.name' | transloco}}
-          </span>
-          <span class="theme-description">{{'themes.' + theme.id + '.description' | transloco}}</span>
-        </button>
-      }
-    </div>
+    <app-theme-picker [gameRef]="ref" [initial]="display" (selected)="chooseTheme($event)"></app-theme-picker>
+    @if (picker?.missing) {
+      <div class="missing-media" role="alert">
+        <p>{{'themeEditor.missing' | transloco: {images: picker.missing} }}</p>
+        <button mat-stroked-button [disabled]="!canStart()" (click)="start()">{{'common.retry' | transloco}}</button>
+        <button mat-button [disabled]="!canStart()" (click)="start(true)">{{'themeEditor.without' | transloco}}</button>
+      </div>
+    }
 
     @if (definition.questions.length === 0) {
       <p class="warning">{{'prepare.noQuestions' | transloco}}</p>

@@ -88,8 +88,7 @@ export function buzzer(board: Page, number: number) {
     .filter({hasText: new RegExp(`^\\s*${number}\\s*$`)});
 }
 
-export async function prepareQuiz({master, screen, board}: Roles, theme = 'Studio') {
-  const views = [master, screen];
+export async function openQuiz({master, screen, board}: Roles) {
   const quizName = `Playwright Beispielquiz ${test.info().testId.slice(-8)}`;
   await test.step('Import the sample quiz and prepare two teams', async () => {
     await Promise.all([master.goto('/master'), screen.goto('/screen'), board.goto('/dev-board')]);
@@ -114,6 +113,15 @@ export async function prepareQuiz({master, screen, board}: Roles, theme = 'Studi
       await checkbox.check();
       await row.getByRole('textbox', {name: 'Teamname'}).fill(name);
     }
+  });
+  return quizName;
+}
+
+export async function prepareQuiz(roles: Roles, theme = 'Studio') {
+  const {master, screen, board} = roles;
+  const views = [master, screen];
+  const quizName = await openQuiz(roles);
+  await test.step('Select the theme and start the quiz', async () => {
     await master.getByRole('radio', {name: new RegExp(`^${theme}`)}).click();
     await master.getByRole('button', {name: /Spiel starten/}).click();
 

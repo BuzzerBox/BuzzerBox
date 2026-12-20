@@ -1,3 +1,4 @@
+import {IThemeSnapshot, IThemeTemplate, IThemeRef, IScreenDesign, ThemeImage, THEME_IMAGES} from '../../../../shared/interfaces/IScreenDesign';
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpErrorResponse, HttpEvent, HttpEventType, HttpHeaders, HttpParams, HttpRequest} from '@angular/common/http';
 import {Observable, Subject} from 'rxjs';
@@ -342,6 +343,43 @@ export class StorageService {
       headers: this.headers(),
       params: new HttpParams().set('path', path)
     }).toPromise();
+  }
+
+  public listThemes(location: IStorageLocation): Promise<IThemeTemplate[]> {
+    return this.http.get<IThemeTemplate[]>(this.url('locations', location.id, 'themes'), {headers: this.headers()}).toPromise();
+  }
+
+  public saveTheme(location: string, design: IScreenDesign, pictures: Partial<Record<ThemeImage, Blob>>,
+                   id?: string): Promise<IThemeTemplate> {
+    const body = new FormData();
+    body.append('design', JSON.stringify(design));
+    for (const key of THEME_IMAGES) {
+      if (pictures[key]) {
+        body.append(key, pictures[key], key);
+      }
+    }
+    const url = this.url('locations', location, 'themes', ...(id ? [id] : []));
+    return this.http.put<IThemeTemplate>(url, body, {headers: this.headers()}).toPromise();
+  }
+
+  public deleteTheme(ref: IThemeRef): Promise<void> {
+    return this.http.delete<void>(this.url('locations', ref.locationId, 'themes', ref.id), {headers: this.headers()}).toPromise();
+  }
+
+  public exportTheme(ref: IThemeRef): Promise<Blob> {
+    return this.http.get(this.url('locations', ref.locationId, 'themes', ref.id, 'archive'),
+      {headers: this.headers(), responseType: 'blob'}).toPromise();
+  }
+
+  public importTheme(location: string, file: File): Promise<IThemeTemplate> {
+    return this.http.post<IThemeTemplate>(this.url('locations', location, 'themes', 'import'), file, {
+      headers: this.headers().set('Content-Type', 'application/octet-stream')
+    }).toPromise();
+  }
+
+  public prepareTheme(ref: IGameRef, snapshot: IThemeSnapshot, copy: boolean, allowMissing: boolean) {
+    return this.http.post<{missing: ThemeImage[], custom?: IThemeSnapshot}>(this.gameUrl(ref, 'theme'),
+      {snapshot, copy, allowMissing}, {headers: this.headers()}).toPromise();
   }
 
   private headers(): HttpHeaders {

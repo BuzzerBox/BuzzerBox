@@ -5,7 +5,7 @@ const areas = {
   CU: ['client/unit', 'client/src'],
   CE: ['client/e2e', 'deploy/e2e/tests'],
   FU: ['firmware/unit', 'firmware/wireless-buzzer/test'],
-  SU: ['server/unit'], SE: ['server/e2e'], FE: ['firmware/e2e'], SHU: ['shared/unit'],
+  SU: ['server/unit', 'server/tests'], SE: ['server/e2e'], FE: ['firmware/e2e'], SHU: ['shared/unit'],
 };
 const root = 'docs/tests';
 const active = new Map();

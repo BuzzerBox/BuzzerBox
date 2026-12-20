@@ -5,7 +5,7 @@ import {ConfigService} from '../../services/config.service';
 import {ScreenThemeHelper} from '../../themes/screen-theme.helper';
 import {BreathHelper} from '../../helper/breath.helper';
 import {TeamColorHelper} from '../../helper/team-color.helper';
-import {IPreviewTeam} from '../../../../../shared/shared';
+import {IDisplayTheme, IPreviewTeam, isSnapshot} from '../../../../../shared/shared';
 
 @Component({
     selector: 'app-connect',
@@ -15,9 +15,11 @@ import {IPreviewTeam} from '../../../../../shared/shared';
 })
 export class ConnectComponent implements OnInit, OnDestroy {
   public isWebsocketConnected = false;
-  // the theme of the screen's last game, until the next one is set up
-  private readonly theme = ScreenThemeHelper.getStored();
-  public readonly isShowStyle = this.theme.style === 'show';
+  public isShowStyle = true;
+  public title?: string;
+  public logoUrl?: string;
+  public background?: string;
+  private displaySubscription: Subscription;
   // the classic theme's spinner: as large as before on big screens, but no more than half of a small one
   public readonly spinnerDiameter = Math.round(Math.min(400, window.innerHeight * 0.5, window.innerWidth * 0.5));
   // how to get to the master, shown to the person hosting while the screen waits
@@ -39,7 +41,7 @@ export class ConnectComponent implements OnInit, OnDestroy {
 
   constructor(private game: GameService) {
     game.useAsScreen();
-    ScreenThemeHelper.apply(this.theme.id);
+    this.displaySubscription = this.game.observeDisplayTheme().subscribe(display => this.applyTheme(display));
     this.isWebsocketConnectedSubscription = this.game.observeIsWebsocketConnected().subscribe(isConnected => {
       if (isConnected && !this.isWebsocketConnected) {
         this.isWebsocketConnected = true;
@@ -56,6 +58,14 @@ export class ConnectComponent implements OnInit, OnDestroy {
     });
   }
 
+  private applyTheme(display: IDisplayTheme): void {
+    this.isShowStyle = ScreenThemeHelper.isShowStyle(display.themeId);
+    this.title = isSnapshot(display.custom) ? display.custom.design.title : undefined;
+    this.logoUrl = ScreenThemeHelper.image(display, 'logo');
+    this.background = ScreenThemeHelper.image(display, 'background');
+    ScreenThemeHelper.apply(display.themeId, display.custom);
+  }
+
   public getTextColor(color: string | undefined): string {
     return color ? TeamColorHelper.getTextColor(color) : 'var(--bb-text)';
   }
@@ -64,6 +74,7 @@ export class ConnectComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.displaySubscription.unsubscribe();
     this.breath?.cancel();
     this.isWebsocketConnectedSubscription.unsubscribe();
     this.teamsSubscription.unsubscribe();

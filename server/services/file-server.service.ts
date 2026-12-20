@@ -31,6 +31,11 @@ export class FileServerService {
             const main = MainExpressService.get().getMain();
             main.use(StorageApiHelper.BASE_PATH, StorageApiService.get().makeRouter());
             main.get(MasterAccessHelper.VERIFY_PATH, this.verifyMasterToken);
+            main.get(serverPath + '/themes/:location/:id/:file', (req, res) => {
+                StorageApiService.get().themes.picture(req.params.location, req.params.id, req.params.file)
+                    .then(data => res.set('X-Content-Type-Options', 'nosniff').type(path.extname(req.params.file)).send(data))
+                    .catch(() => res.sendStatus(404));
+            });
             // the box's games are a folder next to the USB sticks
             main.use(serverPath + '/' + StorageApiHelper.BOX_MEDIA_FOLDER, this.onlyMedia, express.static(StorageService.get().getBoxGamesPath()));
             main.use(serverPath, this.onlyMedia, express.static(localPath)).listen(port, () => {
