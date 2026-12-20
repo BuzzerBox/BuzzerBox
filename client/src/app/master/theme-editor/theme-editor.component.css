@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  max-height: 95dvh;
+  color: #23263a;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) minmax(340px, 3fr);
+  gap: 24px;
+  max-height: none;
+  padding-top: 4px !important;
+}
+
+.settings, .monitor { min-width: 0; }
+.monitor { position: sticky; top: 0; align-self: start; }
+.monitor-frame { overflow: hidden; border-radius: 12px; background: #10132a; aspect-ratio: 16/9; margin: 14px auto 8px; }
+.monitor-frame.vertical { aspect-ratio: 9/16; width: min(100%, 28vh); }
+/* Keep the screen components' minimum font sizes in proportion on a small master display. */
+iframe {
+  display: block;
+  width: 200%;
+  height: 200%;
+  transform: scale(.5);
+  transform-origin: top left;
+  border: 0;
+  pointer-events: none;
+}
+
+legend, summary, h3 { font-weight: 600; font-size: 17px; color: #20233b; }
+summary { cursor: pointer; padding: 12px 0; }
+details { border-bottom: 1px solid #dfe1ea; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset + details, details + fieldset { margin-top: 18px; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; margin-top: 10px; }
+select, input[type=text] {
+  width: 100%; box-sizing: border-box; border: 1px solid #868a99; border-radius: 8px;
+  padding: 10px; background: white; font: inherit; color: #23263a;
+}
+.row, .swatch, .swatch label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row { align-items: end; }
+.row label { flex: 1 1 auto; }
+.swatch label { margin: 0; flex: 1; cursor: pointer; }
+.swatch code { font-size: 13px; }
+input[type=color] { padding: 2px; width: 44px; height: 38px; border: 1px solid #dfe1ea; border-radius: 8px; background: white; cursor: pointer; }
+.picture { padding: 12px; margin: 8px 0; border-radius: 10px; background: #f3f5fa; }
+.picture img { display: block; margin-top: 8px; width: 100%; height: 84px; object-fit: contain; }
+.picture .row { margin-top: 8px; }
+small { display: block; font-size: 13px; line-height: 1.4; }
+.warning { padding: 10px 12px; color: #713e00; background: #fff3da; border-radius: 8px; font-size: 14px; }
+[role=alert] { color: #a42520; margin-right: auto; overflow-wrap: anywhere; }
+@media (max-width: 800px), (max-height: 540px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .monitor { position: static; grid-row: 1; }
+  .monitor-frame { max-width: 480px; }
+}

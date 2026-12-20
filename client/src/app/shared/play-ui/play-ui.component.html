@@ -1,3 +1,9 @@
+@if (background) {
+  <img class="theme-background" [src]="background" (error)="background = undefined" alt="">
+}
+@if (logo && corner === 'header' && !isGameOver) {
+  <img class="corner-logo header" [src]="logo" (error)="logo = undefined" alt="">
+}
 <div class="play-container" [class.below-toolbar]="isMaster" [class.one-team-column]="hasOneTeamColumn()">
   @if (!isGameOver) {
     <app-connection-notice [isMaster]="isMaster" [showStyle]="isShowStyle"></app-connection-notice>
@@ -43,7 +49,10 @@
         </mat-card>
       </div>
     </div>
-    <div class="teams-right-pane">
+    <div class="teams-right-pane" [class.with-logo]="logo && corner === 'column'">
+      @if (logo && corner === 'column') {
+        <img class="corner-logo column" [src]="logo" (error)="logo = undefined" alt="">
+      }
       @if (hasOneTeamColumn()) {
         <!-- the master's one column in the screens' order: their left teams, a divider, then their right ones -->
         @for (team of getScreenLeftTeams(); track team) {
@@ -56,6 +65,9 @@
       }
       @for (team of getScreenRightTeams(); track team) {
         <app-team-card [team]="team" [isMaster]="isMaster"></app-team-card>
+      }
+      @if (logo && showFreeLogo) {
+        <img class="corner-logo free" [src]="logo" (error)="logo = undefined" alt="">
       }
     </div>
   }

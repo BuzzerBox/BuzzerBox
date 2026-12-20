@@ -13,7 +13,9 @@ services:
       args: *app-build
     tmpfs:
       - /srv/storage:uid=1000,gid=1000,mode=0700
-      - /srv/media:mode=0755
+    # The runner can plug and unplug its fixture directory without access to the Docker socket.
+    volumes:
+      - ./artifacts/usb:/srv/media
 
   client:
     build:

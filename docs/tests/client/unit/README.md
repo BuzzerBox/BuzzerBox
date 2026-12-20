@@ -304,3 +304,11 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0294](CU0294.md) | The guard reports an attempt even when RxJS handles the connection error. |
 | [CU0295](CU0295.md) | The guard clears the attempt count after reporting a failed spec. |
 | [CU0296](CU0296.md) | A destroyed GameService stops registering the master on reconnect. |
+| [CU0297](CU0297.md) | A design inherits the base palette and updates derived colors without overwriting result colors. |
+| [CU0298](CU0298.md) | Selecting Classic clears custom CSS properties. |
+| [CU0299](CU0299.md) | Low contrast gives a warning while invalid color values and image paths are refused. |
+| [CU0300](CU0300.md) | Quality settings preserve image proportions and never enlarge small images. |
+| [CU0301](CU0301.md) | Resizing preserves a transparent PNG and invalid image bytes fail decoding. |
+| [CU0302](CU0302.md) | Editing the title and resetting one color leaves the saved template untouched. |
+| [CU0303](CU0303.md) | An edit requires a valid name and write access to the original location. |
+| [CU0304](CU0304.md) | The editor follows its original USB stick through removal, read-only access and reinsertion. |

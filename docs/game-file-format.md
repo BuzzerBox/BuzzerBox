@@ -121,6 +121,28 @@ missing setting means the scoring from before it could be chosen: `double` and `
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old
   scoring, `welcome` no welcome screen, `gradedTeamId` that the marked team's answer isn't graded yet.
 
+## Screen designs
+
+Format 4 states may include `gameState.customTheme`. A missing field keeps the built-in appearance given
+by `themeId`. Existing states require no migration. A design uses Studio or Daylight as its base and stores
+only selected color overrides. Title, font, corner placement and per-image quality are optional settings.
+
+A template lives in `<boxPath>/themes/<id>/` or `<stick>/buzzerbox-themes/<id>/`. The ID is independent
+of its display name. Its `theme.json` contains `version: 1`, `design` and `images`. The image slots
+`logo` and `background` contain SHA-256 filenames ending in `.png`, `.jpeg` or `.webp`.
+The server publishes the manifest after writing the pictures. A `.buzzerbox-theme.tar.gz` file contains
+this manifest and the referenced images at its root. Import gives the template a fresh ID.
+
+- **Save images with the game** is on by default. Pictures are copied into the game's reserved
+  `media/buzzerbox-theme-images/` folder. Copies and game archives include them. A JSON-only bundle
+  does not carry the images.
+- **Linked images** keep `source.locationId` and `source.id` on the snapshot. Resuming resolves the
+  current pictures for those slots from the same template, keeping the title, colors and other design
+  values saved with the game. Keep the stick mounted under the same name when using this mode.
+- Both modes keep paths independent of the host name. A missing image is reported before setup.
+  If the host continues with a missing picture, the waiting screen can use the BuzzerBox logo and the
+  game can use its base colors without the missing picture.
+
 ## Files on a device
 
 Hosts can take games off the box in two ways, both under *Manage games*:

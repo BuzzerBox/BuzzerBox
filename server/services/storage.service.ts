@@ -28,6 +28,7 @@ import {
     IStorageLocation,
     MediaHelper,
     StorageApiHelper,
+    THEME_MEDIA_FOLDER,
     ScoringHelper
 } from '../../shared/shared';
 import {ConfigService} from './config.service';
@@ -152,6 +153,32 @@ export class StorageService {
      */
     public getBoxGamesPath(): string {
         return path.join(path.resolve(this.config.storage.boxPath), 'games');
+    }
+
+    public async themeRoot(locationId: string, write = false): Promise<string> {
+        const {stickRoot, gamesRoot} = write ? await this.getWritableLocation(locationId) : await this.resolveLocation(locationId);
+        return stickRoot ? path.join(stickRoot, 'buzzerbox-themes') : path.join(path.dirname(gamesRoot), 'themes');
+    }
+
+    public async gameThemeRoot(locationId: string, gameName: string, write = false): Promise<string> {
+        const {resolved, dirs} = await this.getExistingGame(locationId, gameName, write);
+        // Keep writes inside the game, including games brought in from removable storage.
+        for (const dir of [resolved.gamesRoot, dirs.root, dirs.media]) {
+            const stats = await fs.lstat(dir).catch(e => {
+                if (e.code !== 'ENOENT') {
+                    throw e;
+                }
+                return null;
+            });
+            if (!stats && dir === dirs.media) {
+                if (write) {
+                    await fs.mkdir(dir);
+                }
+            } else if (!stats?.isDirectory()) {
+                throw new StorageError(400, 'Invalid game media directory');
+            }
+        }
+        return path.join(dirs.media, THEME_MEDIA_FOLDER);
     }
 
     private getUsbPath(): string {
@@ -931,7 +958,7 @@ export class StorageService {
 
     public async listGameMedia(locationId: string, gameName: string, relativePath: string): Promise<IStorageFolder> {
         const {dirs} = await this.getGameMediaRoot(locationId, gameName);
-        const folder = await this.listFolder(dirs.media, relativePath);
+        const folder = await this.listFolder(dirs.media, relativePath, path.join(dirs.media, THEME_MEDIA_FOLDER));
         const usage = await this.readMediaUsage(dirs);
         for (const entry of folder.entries) {
             const usedBy = this.getVersionsShowing(usage, StorageApiHelper.joinPath(folder.path, entry.name));
@@ -1543,6 +1570,9 @@ export class StorageService {
             if (!StorageApiHelper.isValidName(entry.name)) {
                 continue;
             }
+            if (isRoot && entry.name === THEME_MEDIA_FOLDER) {
+                continue;
+            }
             const childPath = StorageApiHelper.joinPath(relativePath, entry.name);
             if (entry.isDirectory()) {
                 const subtree = await this.buildTree(path.join(directory, entry.name), childPath, entry.name);
@@ -1669,6 +1699,9 @@ export class StorageService {
             throw new StorageError(400, 'Invalid path');
         }
         const segments = this.normalizeRelativePath(relativePath).split('/').filter(segment => segment !== '');
+        if (path.basename(root) === StorageApiHelper.GAME_MEDIA_FOLDER && segments[0]?.toLowerCase() === THEME_MEDIA_FOLDER) {
+            throw new StorageError(409, 'Theme images belong to saved games');
+        }
         if (segments.some(segment => !StorageApiHelper.isValidName(segment))) {
             throw new StorageError(400, `Invalid path ${relativePath}`);
         }

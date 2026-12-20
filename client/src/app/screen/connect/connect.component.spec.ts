@@ -15,6 +15,7 @@ describe('ConnectComponent', () => {
     teams = new BehaviorSubject<IPreviewTeam[]>([]);
     const game = {
       useAsScreen: () => undefined,
+      observeDisplayTheme: () => of({themeId: 'studio'}),
       observeIsWebsocketConnected: () => of(true),
       observePreviewTeams: () => teams.asObservable()
     };

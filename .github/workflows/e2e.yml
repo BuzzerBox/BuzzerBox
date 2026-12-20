@@ -30,7 +30,7 @@ on:
         type: choice
         required: true
         default: all
-        options: [all, quiz, connection]
+        options: [all, quiz, connection, themes]
 
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
           docker compose build --print > "$RUNNER_TEMP/e2e-bake.json"
           case "$SUITE" in
             all) command='["npm","test"]' ;;
-            quiz|connection) command="[\"npm\",\"test\",\"--\",\"tests/$SUITE.spec.ts\"]" ;;
+            quiz|connection|themes) command="[\"npm\",\"test\",\"--\",\"tests/$SUITE.spec.ts\"]" ;;
             *) exit 1 ;;
           esac
           cat > "$RUNNER_TEMP/e2e-run.yml" <<EOF

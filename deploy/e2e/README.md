@@ -26,6 +26,21 @@ individual WebSockets at `/ws` while the real server and other devices keep
 running. These tests exercise recovery after a detected disconnect. They do
 not measure how long a WiFi failure takes to detect.
 
+The theme suite uses the real editor, private preview, virtual buzzers and multiple screens. The runner
+generates deterministic PNG fixtures with asymmetric color fields and transparency. It samples the
+rendered PNG screenshot in Chromium, away from antialiased edges, and checks geometry and computed styles.
+The runner creates a simulated stick under `artifacts/usb/`, which is mounted at the server's media root.
+It moves the stick out of view during the test and removes its own fixture directory afterwards.
+Keep this directory free of personal data. No access to host USB devices or the Docker socket is required.
+
+To run this suite alone in a fresh stack from the repository root:
+
+```sh
+docker compose -f deploy/e2e/compose.yml build
+docker compose -f deploy/e2e/compose.yml run --rm playwright npm test -- tests/themes.spec.ts
+docker compose -f deploy/e2e/compose.yml down --remove-orphans
+```
+
 Keep the single worker. The server hosts one game at a time, so each test
 imports its own copy of the quiz and discards any unfinished game afterwards.
 
@@ -52,8 +67,8 @@ older runs of the same PR. Each qualifying push to main runs independently.
 The check is advisory.
 
 Under **Actions → Playwright E2E → Run workflow**, select a branch and choose
-`all` (default), `quiz` (the complete game) or `connection` (interruptions and
-recovery). Manual runs bypass path filters. Each run builds the checked-out
+`all` (default), `quiz` (the complete game), `connection` (interruptions and
+recovery) or `themes` (event designs). Manual runs bypass path filters. Each run builds the checked-out
 revision with Docker Bake using the Compose definitions. Each image has its own
 GitHub Actions build cache. Each game server starts with empty temporary storage.
 

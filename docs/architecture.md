@@ -324,25 +324,49 @@ it (`EQuestionAnswerStates.WAIT_FOR_MEDIA`).
 
 ## Screen themes
 
-The look of the screens is chosen per game when it is prepared, and travels as `IGameState.themeId` (also in
-`ISetupPacket.themeId`), so it is saved with the state and reaches screens that connect later.
+The master chooses the look in *Prepare game*. The built-in ID travels in `ISetupPacket.themeId` and
+`IGameState.themeId`. For an event design this is its base ID. The optional `customTheme` snapshot holds
+the overrides and image references described in [Game file format](game-file-format.md#screen-designs).
 
 - `client/src/app/themes/screen-themes.ts` is the registry: `studio` (dark, the default), `daylight` (light) and
   `classic` (the look from before themes). A missing or unknown ID means the default.
 - `ScreenThemeHelper` resolves a theme and sets `<html data-screen-theme="…">`.
 - `classic` uses the screen components' original `:host(.screen)` CSS.
 - The others are *show* themes: rules under `:host(.screen.show)`, with colors and fonts from `--bb-*` variables in
-  `themes/themes.scss`. They add team colors, the buzz banner, grade flashes and counting points, a crown, A–D answer
+  `themes/design.ts`. They add team colors, the buzz banner, grade flashes and counting points, a crown, A–D answer
   badges, a progress bar, the branded waiting screen and the podium.
 - The waiting screen's logo breathes (`BreathHelper`): for a minute after the screen changes, then it rests. It runs at
   25 frames a second, as Web Animations keyframes sampled from CSS's ease-in-out and held until the next one. A
   running animation makes Chromium draw a whole frame each time; at the display's 60 frames a second, the idle box ran
   at 78 °C. Keep further idle animations on the screens short, or at a low frame rate, for the same reason.
-- **A new show theme** only needs a registry entry and a block of variables.
-- The master stays light in every theme. Before a game, a screen uses the theme of its last game (`localStorage`).
-- The fonts (Rubik and Material Icons) are bundled through `angular.json`, since the box has no internet; don't load
-  fonts from Google. The build puts them in `fonts/`, not `media/`, because a reverse proxy sends `/media*` to the file
-  server.
+- The master stays light. The editor runs the same Connect and Play components in a same-origin frame
+  with a local sample game in place of GameService. Only this frame receives drafts and temporary image URLs.
+  It boots without the router, kiosk controls or WebSocket service.
+- Selecting a design publishes `PREVIEW_TEAMS.display` even with no teams. The server sends the same selection to
+  late arrivals. Cancelling preparation restores the last played design. Setup sends `DATA_FOR_SCREEN.display`
+  and stores the last design in memory until the next game or a server restart. Reconnecting screens get that
+  server state. Images are loaded from the media server. No image bytes travel over the WebSocket.
+- `themes/design.ts` defines both palettes, computes the derived colors and installs defaults under the
+  built-in selectors. Extension styles can still supply their own variables. The editor accepts hex colors
+  and locally bundled fonts. The screen clears inline overrides on return to a built-in theme.
+- Rubik, Roboto and Material Icons are bundled in `angular.json`. Build output uses `fonts/` because
+  a reverse proxy sends `/media*` to the file server.
+
+### Theme storage API
+
+All template operations use the existing master token under `/storage/locations/:location`.
+
+| Method and suffix | Operation |
+| --- | --- |
+| `GET /themes` | Read the templates on the box or a mounted stick |
+| `PUT /themes`, `PUT /themes/:id` | Create or replace a template using multipart field `design` (JSON) and optional `logo` and `background` files |
+| `DELETE /themes/:id` | Delete the selected template |
+| `GET /themes/:id/archive`, `POST /themes/import` | Export a gzip archive or import one as a new independent template |
+| `POST /games/:game/theme` | Check a snapshot, resolve its linked pictures and optionally copy them before starting the game |
+
+The public `/media/themes/:location/:id/:file` endpoint serves content-addressed images. Copied images
+use the usual game media URL. The master offers a retry, another theme or explicit continuation when
+pictures are missing. During play a failed request falls back to the base background or hides the corner logo.
 
 ## Languages
 

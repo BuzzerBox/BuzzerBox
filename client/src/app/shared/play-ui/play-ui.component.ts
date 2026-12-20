@@ -23,6 +23,15 @@ import {EGameStatesMaster} from '../../master/enums/EGameStatesMaster';
 })
 export class PlayUiComponent implements OnInit, OnDestroy {
   @Input() isMaster = false;
+  @Input() preview?: 'question' | 'podium';
+  public background?: string;
+  public logo?: string;
+  public corner?: 'column' | 'header' | 'free';
+  private displaySubscription: Subscription;
+
+  public get showFreeLogo(): boolean {
+    return this.corner === 'free' && this.getScreenRightTeams().length < this.teamRows;
+  }
 
   // the screens scale everything with their size, see the stylesheet
   @HostBinding('class.screen') get isScreen(): boolean {
@@ -60,7 +69,15 @@ export class PlayUiComponent implements OnInit, OnDestroy {
     this.currentQuestion = this.game.getCurrentQuestion();
     if (!this.isMaster) {
       // the theme of this game, for the whole page and the waiting screen after it
-      ScreenThemeHelper.apply(this.game.getGameStateData()?.themeId);
+      this.displaySubscription = this.game.observeDisplayTheme().subscribe(display => {
+        ScreenThemeHelper.apply(display.themeId, display.custom);
+        this.background = ScreenThemeHelper.image(display, 'background');
+        this.corner = display.custom?.design?.corner;
+        this.logo = this.corner && ScreenThemeHelper.image(display, 'logo');
+      });
+      if (this.preview) {
+        return;
+      }
       this.game.setCallbackUpdateCurrentQuestion(this.callbackUpdateCurrentQuestion.bind(this));
       this.game.setCallbackEndGame(this.callbackEndGame.bind(this));
       this.markTeamSubscription = this.game.observeMarkTeamPackets().subscribe(this.onMarkTeamPacket.bind(this));
@@ -78,7 +95,7 @@ export class PlayUiComponent implements OnInit, OnDestroy {
    * The master ends the game in its toolbar, and comes back to the scores when it opens the play page again afterwards
    */
   public get isGameOver(): boolean {
-    return this.isMaster ? this.game.getGameState() === EGameStatesMaster.END : this.isScreenGameOver;
+    return this.preview === 'podium' || (this.isMaster ? this.game.getGameState() === EGameStatesMaster.END : this.isScreenGameOver);
   }
 
   public getTextColor(color: string): string {
@@ -154,6 +171,7 @@ export class PlayUiComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     SubscriptionsHelper.cleanUpSubscriptions(this.setQuestionPacketSubscription, this.markTeamSubscription);
+    this.displaySubscription?.unsubscribe();
     clearTimeout(this.buzzBannerTimeout);
     if (!this.isMaster) {
       document.removeEventListener('keydown', this.keydownListener);

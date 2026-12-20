@@ -19,6 +19,7 @@ export interface IPreviewTeam {
  * or the master leaves.
  */
 export interface IPreviewTeamsPacket extends IGamePacket {
+    display?: import('./IScreenDesign').IDisplayTheme;
     packetType: EPacketTypes.PREVIEW_TEAMS;
     teams: IPreviewTeam[];
 }

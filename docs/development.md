@@ -4,7 +4,7 @@ How to run the BuzzerBox software on your own computer, without a box.
 
 ## What you need
 
-- Node.js 18 or later (the boxes run Node.js 24) and npm
+- Node.js 24 and npm, as on the box. Node.js 22.12 or later in the 22.x series also works for the Docker builds.
 - Chrome, for the client's tests
 - `socat`, only if you want the virtual serial port for the box's analog buzzers
 
@@ -109,11 +109,32 @@ server/media/DevStick/             a stick named "DevStick"
 
 `deploy/test/example-game/Beispielspiel.json` is a small game that you can upload under *Manage games*.
 
+## Designing event screens
+
+Open *New game* or *Continue game*, choose a quiz and select *Create custom theme*. Preview the waiting
+screen, question and podium privately, including portrait orientation and either two or eight sample teams.
+Choose *Save and select* to show the design to guests. *Save as* creates an independent copy on the selected
+storage location. To take a design to another box, use *Export theme* and *Import theme*.
+
+Upload PNG, JPEG or WebP from the master device or select an image from a USB stick on the box. Each input is
+limited to 16 MiB and 40 megapixels. The browser preserves aspect ratio and transparency. Standard fits
+logos into 1024 × 1024 and backgrounds into 1920 × 1080 (rotated for portrait). High doubles both limits.
+Original retains the uploaded bytes. Reopening a saved template loads the previously saved resolution.
+Keep the source file to restore higher resolution later. A low contrast warning allows saving.
+
+For the physical checks tracked in [#197](https://github.com/BuzzerBox/BuzzerBox/issues/197), verify the editor on
+the box touchscreen, legibility on a projector, logo placement with all buzzers occupied, USB removal in both
+image modes and the default waiting screen after a cold restart. Use a game on the box and a theme on USB.
+
 ## Tests and lint
 
 The [test catalog](tests/README.md) links documented test IDs to their procedures, expected results and source files.
 
-There are no server tests. The [Playwright quiz test](../deploy/e2e/README.md) plays a two-question quiz with the
+The server uses Node's test runner for theme storage and archive tests. Run `npm ci` and `npm test` in
+`server/`. The command compiles TypeScript first. Tests use disposable directories, require no running
+server and currently run locally.
+
+The [Playwright quiz test](../deploy/e2e/README.md) plays a two-question quiz with the
 master, an audience screen and the virtual dev board, each in its own browser session, against production builds
 of the server and the client. It needs Docker and runs from the repository root:
 

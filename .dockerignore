@@ -8,6 +8,7 @@
 .claude
 install/.assets/compilations
 server/media
+server/tests
 deploy
 # local dev config: the images create their own from config.dev.json.example
 config.dev.json

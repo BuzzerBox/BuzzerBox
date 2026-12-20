@@ -27,7 +27,6 @@ import {DialogCopyQuestionsComponent} from './dialog-copy-questions/dialog-copy-
 import {FileUploadFormComponent} from './file-upload-form/file-upload-form.component';
 import {MatTreeModule} from '@angular/material/tree';
 import {DragDropModule} from '@angular/cdk/drag-drop';
-import { FileDropEventsDirective } from './file-drop-events.directive';
 import { MediaQuestionDisplayOrderConfigurationComponent } from './media-question-display-order-configuration/media-question-display-order-configuration.component';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatDialogModule} from '@angular/material/dialog';
@@ -45,9 +44,10 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {HomeComponent} from './home/home.component';
 import {LoadGameComponent} from './load-game/load-game.component';
 import {StorageManagerComponent} from './storage-manager/storage-manager.component';
-import {StorageLocationsComponent} from './storage-locations/storage-locations.component';
 import {GameListComponent} from './game-list/game-list.component';
 import {GameImportComponent} from './game-import/game-import.component';
+import {StorageBrowserModule} from './media-browser/storage-browser.module';
+import {ThemePickerComponent} from './theme-editor/theme-picker.component';
 import {PrepareGameComponent} from './prepare-game/prepare-game.component';
 import {DialogCopyMediaComponent} from './dialog-copy-media/dialog-copy-media.component';
 import {DialogEditGameComponent} from './dialog-edit-game/dialog-edit-game.component';
@@ -55,7 +55,6 @@ import {DialogEditStateComponent} from './dialog-edit-state/dialog-edit-state.co
 import {DialogEditMediaComponent} from './dialog-edit-media/dialog-edit-media.component';
 import {TranslocoModule} from '@jsverse/transloco';
 import {LanguageSwitchComponent} from '../i18n/language-switch.component';
-import {MediaBrowserComponent} from './media-browser/media-browser.component';
 import {BoxSettingsComponent} from './box-settings/box-settings.component';
 
 @NgModule({
@@ -68,14 +67,12 @@ import {BoxSettingsComponent} from './box-settings/box-settings.component';
     PlayComponent,
     SelectMediaComponent,
     FileUploadFormComponent,
-    FileDropEventsDirective,
     DialogTeamsComponent,
     UpdateCardComponent,
     WirelessBuzzersComponent,
     HomeComponent,
     LoadGameComponent,
     StorageManagerComponent,
-    StorageLocationsComponent,
     GameListComponent,
     GameImportComponent,
     PrepareGameComponent,
@@ -84,10 +81,11 @@ import {BoxSettingsComponent} from './box-settings/box-settings.component';
     DialogEditGameComponent,
     DialogEditStateComponent,
     DialogEditMediaComponent,
-    MediaBrowserComponent,
     BoxSettingsComponent,
   ],
   imports: [
+    StorageBrowserModule,
+    ThemePickerComponent,
     CommonModule,
     BuzzerColorComponent,
     AsyncPipe,
