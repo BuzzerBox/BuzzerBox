@@ -127,7 +127,7 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0117](CU0117.md) | PrepareGameComponent switches a new game to a wireless buzzer that comes online, until the master chose or changed the teams. |
 | [CU0118](CU0118.md) | PrepareGameComponent continues a game of the box with its buzzers although wireless ones are online. |
 | [CU0119](CU0119.md) | PrepareGameComponent adds a wireless buzzer that turns up, keeping what was entered. |
-| [CU0120](CU0120.md) | PrepareGameComponent starts over when the buzzers came back in another order. |
+| [CU0120](CU0120.md) | PrepareGameComponent keeps wireless names when buzzers return in another order. |
 | [CU0121](CU0121.md) | PrepareGameComponent continues a wireless game with the wireless buzzers, and warns when switching away. |
 | [CU0122](CU0122.md) | PrepareGameComponent shows the colors of the cases and tells which teams share one. |
 | [CU0123](CU0123.md) | PrepareGameComponent names new teams after the color of their buzzer, until the name is changed by hand. |
@@ -312,3 +312,7 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0302](CU0302.md) | Editing the title and resetting one color leaves the saved template untouched. |
 | [CU0303](CU0303.md) | An edit requires a valid name and write access to the original location. |
 | [CU0304](CU0304.md) | The editor follows its original USB stick through removal, read-only access and reinsertion. |
+| [CU0305](CU0305.md) | Team selection and manual exclusions survive type changes and new box IDs. |
+| [CU0306](CU0306.md) | Enter leaves a team field only when its name is valid. |
+| [CU0307](CU0307.md) | Failed setup restores registration after ignoring an intervening press. |
+| [CU0308](CU0308.md) | An accepted reconnect renews empty registration and rejects stale events. |

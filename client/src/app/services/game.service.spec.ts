@@ -9,7 +9,7 @@ import {
   EPacketTypes,
   IAvailableBuzzersPacket,
   IBuzzer,
-  IGamePacket,
+  IGamePacket, ISetTeamRegistration, ITeamBuzzersPressed,
   IDataForScreenPacket,
   IMasterConnectionStatusPacket,
   IGameState,
@@ -375,5 +375,31 @@ describe('GameService', () => {
       ];
       expect(service.mapTeamsToBuzzers(saved).teams).toEqual([]);
     });
+  });
+
+  it('[CU0308] reopens empty registration after acceptance and drops stale presses', () => {
+    service.useAsMaster();
+    const accept = () => receive(PacketHelper.makeResponsePacket(EPacketTypes.REGISTER_MASTER, true));
+    accept();
+    service.setTeamRegistration(true);
+    const phases = () => sent.filter(m => (m as IGamePacket).packetType === EPacketTypes.SET_TEAM_REGISTRATION) as ISetTeamRegistration[];
+    const first = phases()[0].registrationId;
+    reconnects.next();
+    expect(phases().length).toBe(1);
+    accept();
+    const second = phases()[1].registrationId;
+    expect(second).not.toBe(first);
+    const presses: number[] = [];
+    service.teamPresses.subscribe(p => presses.push(p.registrationId));
+    const press = (registrationId: number) => receive({packetType: EPacketTypes.TEAM_BUZZERS_PRESSED,
+      registrationId, buzzerType: 'serial', buzzerIds: ['a']} as ITeamBuzzersPressed);
+    press(first);
+    press(second);
+    service.setTeamRegistration(false);
+    press(second);
+    expect(presses).toEqual([second]);
+    reconnects.next();
+    accept();
+    expect(phases().map(p => p.open)).toEqual([true, true, false]);
   });
 });

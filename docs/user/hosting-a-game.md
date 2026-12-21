@@ -54,7 +54,12 @@ After choosing a game, you prepare it:
 
 1. **Name of the savegame.** The game is saved under this name while you play. It starts with the date and time.
 2. **Buzzers.** A game is played either with the box's **analog buzzers** (the wired ones) or with the **digital
-   buzzers** (the wireless ones), not with both. Tick a buzzer for each team that plays and type its name. A team on a
+   buzzers** (the wireless ones), not with both. New games start with no teams selected. Ask each team to press its
+   buzzer or tick its row yourself. The row lights up and you can type the name directly. Enter leaves a valid name.
+   Later presses leave your typing alone, including the savegame name. If you untick a team, only you can tick it
+   again. Switching back to a buzzer type restores its list. When continuing a game, saved teams keep their points
+   and newcomers start at zero. Registration closes when you click **Start game** or **Continue game**. If you cancel
+   the media warning, ask anyone who pressed during the warning to press again. A team on a
    wireless buzzer with a case color is named after it, like "Blue". At least two teams have to play, and each needs a
    name of its own: while two have the same one, both are marked with "Another team already has this name" (*Ein
    anderes Team hat schon diesen Namen*) and the game can't start. A wireless buzzer that is switched off or asleep is

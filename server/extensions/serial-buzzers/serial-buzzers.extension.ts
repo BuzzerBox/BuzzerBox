@@ -71,6 +71,8 @@ export class SerialBuzzersExtension implements IServerExtension {
             LoggerService.error(`no buzzer for serial byte ${byte}`);
             return;
         }
-        this.host.pressBuzzer(buzzer.id);
+        if (this.host.pressBuzzer(buzzer.id)) {
+            MicroControllerSerialAdapter.sendSerialCommandReleaseLock();
+        }
     }
 }

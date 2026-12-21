@@ -1,3 +1,4 @@
+export {ISetTeamRegistration, ITeamBuzzersPressed} from './interfaces/ITeamRegistration';
 import {IGamePacket} from './interfaces/IGamePacket';
 import {IResponsePacket, TMasterPinRefusal} from './interfaces/IResponsePacket';
 import {IWebSocketMessage} from './interfaces/IWebSocketMessage';

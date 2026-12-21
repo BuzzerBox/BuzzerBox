@@ -2,7 +2,7 @@
 
 [Back to catalog](../../README.md)
 
-Run `npm test` from `server`. Each test uses its own temporary directory.
+Run `npm test` from `server`. Theme tests use temporary directories. Registration tests simulate hardware without opening sockets.
 
 | ID | Summary |
 | --- | --- |
@@ -11,3 +11,6 @@ Run `npm test` from `server`. Each test uses its own temporary directory.
 | [SU0003](SU0003.md) | Invalid requests and writes to a read-only location leave the saved design unchanged. |
 | [SU0004](SU0004.md) | Malformed archives and unexpected archive members cannot create a template. |
 | [SU0005](SU0005.md) | An image write failure preserves the previous manifest and readable logo. |
+| [SU0006](SU0006.md) | Only the current master controls the registration phase. |
+| [SU0007](SU0007.md) | Physical setup presses release the controller once per byte. |
+| [SU0008](SU0008.md) | Wireless presses are ordered and deduplicated within each registration window. |

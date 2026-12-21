@@ -51,6 +51,7 @@ import {
     ISetLanguagePacket,
     ISetActiveExtensionPacket,
     IPreviewTeam,
+    ISetTeamRegistration, ITeamBuzzersPressed,
     IPreviewTeamsPacket,
     ITeam,
     ITeamSetPointsPacket,
@@ -113,6 +114,8 @@ export class GameService {
     private configInvalidReason: string;
     // what the master chose, which the screens follow; unknown until a master registered, and kept across games
     private language: TLanguage | undefined;
+    // The setup state also covers the menu. Only a preparing master opens registration.
+    private registrationId: number | null = null;
     // the teams the master is entering before a game, which the screens show while they wait, see IPreviewTeamsPacket
     private previewTeams: IPreviewTeam[] = [];
     // The last game survives a return to the lobby, but never a server restart.
@@ -308,6 +311,12 @@ export class GameService {
             this.onUpdateMediaStatePacket(packet as IUpdateMediaStatePacket);
         } else if (con !== this.webSocketConnectionMaster) {
             LoggerService.warn(`Ignoring packet ${EPacketTypes[packet.packetType]} since only the master may send it`);
+        } else if (packet.packetType === EPacketTypes.SET_TEAM_REGISTRATION) {
+            const {open, registrationId} = packet as ISetTeamRegistration;
+            if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP && this.activeExtensionId === null
+                && Number.isSafeInteger(registrationId) && typeof open === 'boolean' && (open || registrationId === this.registrationId)) {
+                this.setRegistration(open ? registrationId : null);
+            }
         } else if (packet.packetType === EPacketTypes.SETUP_GAME) {
             this.onSetupGamePackage(packet as ISetupPacket);
         } else if (packet.packetType === EPacketTypes.START_GAME) {
@@ -435,6 +444,7 @@ export class GameService {
         } else if (this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) {
             LoggerService.warn(`Ignoring the mode of ${extensionId ?? 'the quiz'}, since a game is set up`);
         } else if (extensionId !== this.activeExtensionId) {
+            this.setRegistration(null);
             this.activeExtensionId = extensionId;
             LoggerService.log(`The mode is now ${extensionId ?? 'the quiz'}`);
             this.applyScreenMode();
@@ -497,6 +507,11 @@ export class GameService {
     private setNewState(newState: EGameStates): void {
         LoggerService.log(`setting new state: ${EGameStates[newState]}`);
         this.previousStateInAutomaton = this.currentStateInAutomaton;
+        if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP) {
+            // Also discard presses received during the closed start confirmation.
+            this.registrationId = null;
+            UdpBuzzerService.get().discardPendingPresses();
+        }
         this.currentStateInAutomaton = newState;
         // the master can only install updates while setting up
         UpdateService.get().setPolling(newState === EGameStates.WAITING_FOR_SETUP);
@@ -1248,11 +1263,37 @@ export class GameService {
         this.sendToAllScreens<ISetBuzzerLockPacket>(buzzerLockPacket);
     }
 
-    /**
-     * The earliest press that counts wins: buzzers without a team, or ignored ones, don't block the others. Presses
-     * while the buzzers are locked don't count.
-     */
-    private pressBuzzers(buzzerIds: string[]): void {
+    private setRegistration(id: number | null): void {
+        if (id !== this.registrationId) {
+            UdpBuzzerService.get().discardPendingPresses();
+            this.registrationId = id;
+        }
+    }
+
+    private pressBuzzers(buzzerIds: string[]): boolean {
+        // A physical press while the preparing master reconnects must not block the next registration.
+        // A running game with a disconnected master uses LOST_MASTER and retains its lock.
+        if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_MASTER && this.activeExtensionId === null) {
+            return true;
+        }
+        if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP && this.activeExtensionId === null) {
+            if (this.registrationId !== null && buzzerIds.length) {
+                this.sendToMaster<ITeamBuzzersPressed>({
+                    packetType: EPacketTypes.TEAM_BUZZERS_PRESSED,
+                    registrationId: this.registrationId,
+                    buzzerType: BuzzerHelper.getType(buzzerIds[0]),
+                    buzzerIds
+                });
+            }
+            // Even a press during a start confirmation must not leave the controller locked.
+            return true;
+        }
+        this.pressInGame(buzzerIds);
+        return false;
+    }
+
+    // The earliest eligible team wins during play. Ignore locked presses and buzzers without teams.
+    private pressInGame(buzzerIds: string[]): void {
         if (this.isKeypressLocked()) {
             return;
         }

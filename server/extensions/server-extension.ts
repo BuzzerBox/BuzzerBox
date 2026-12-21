@@ -50,10 +50,10 @@ export interface IExtensionHost {
     enableBoxBuzzers(): void;
 
     /**
-     * A buzzer was pressed. The first press that counts marks its team and locks the buzzers; presses while they are
-     * locked, and of buzzers without a team, are ignored.
+     * Returns true before play when the controller must release immediately. During play the first
+     * eligible press locks the buzzers until the regular release.
      */
-    pressBuzzer(buzzerId: string): void;
+    pressBuzzer(buzzerId: string): boolean;
 
     /**
      * The release on the box (e.g. its button) released the buzzers: like the master's release, without a grade. The

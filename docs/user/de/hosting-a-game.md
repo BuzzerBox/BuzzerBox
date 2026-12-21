@@ -58,8 +58,14 @@ Nachdem du ein Spiel gewählt hast, bereitest du es vor:
 1. **Name des Spielstands.** Unter diesem Namen wird das Spiel beim Spielen gespeichert. Er beginnt mit Datum und
    Uhrzeit.
 2. **Buzzer.** Ein Spiel wird entweder mit den **analogen Buzzern** der Box (den kabelgebundenen) oder mit den
-   **digitalen Buzzern** (den Funkbuzzern) gespielt, nicht mit beiden. Hake für jedes Team, das mitspielt, einen Buzzer
-   an und gib seinen Namen ein. Ein Team an einem Funkbuzzer mit Gehäusefarbe wird nach ihr benannt, etwa „Blau“. Es
+   **digitalen Buzzern** (den Funkbuzzern) gespielt, nicht mit beiden. Bei einem neuen Spiel ist noch kein Team ausgewählt.
+   Jedes Team kann sich per Buzzerdruck anmelden. Du kannst es auch selbst anhaken. Die Zeile leuchtet kurz auf.
+   Gib den Teamnamen ein und verlasse das Feld mit Enter. Weitere Anmeldungen unterbrechen deine Eingabe auch beim
+   Spielstandnamen nicht. Ein abgewähltes Team kannst nur du wieder anhaken. Wechselst du zum vorherigen Buzzertyp
+   zurück, erscheint wieder die zugehörige Liste. Beim Fortsetzen behalten die bisherigen Teams ihre Punkte und
+   neue Teams beginnen bei null. Die Anmeldung endet beim Klick auf **Spiel starten** oder **Spiel fortsetzen**.
+   Brichst du die Rückfrage zu fehlenden Medien ab, müssen Teams, die währenddessen gedrückt haben, erneut buzzern.
+   Ein Team an einem Funkbuzzer mit Gehäusefarbe wird nach ihr benannt, etwa „Blau“. Es
    müssen mindestens zwei Teams spielen, und jedes braucht einen eigenen Namen: Solange zwei denselben haben, sind beide
    mit „Ein anderes Team hat schon diesen Namen“ markiert, und das Spiel lässt sich nicht starten. Ein Funkbuzzer, der
    ausgeschaltet ist oder schläft, ist als nicht verbunden markiert, einer mit fast leerem Akku mit einem Batteriesymbol.

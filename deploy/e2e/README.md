@@ -18,6 +18,11 @@ three separate browser sessions. It imports a two-question text-only fixture
 derived from [the example game](../test/example-game/Beispielspiel.json), checks
 the buzzer lock and release, and plays through to a 2–1 result.
 
+The registration tests start with an empty selection or a saved game. They cover
+focus during team entry and theme editing, manual exclusions, reconnection,
+a cancelled media warning and the transition to normal quiz scoring. Physical
+controller checks are tracked in [#197](https://github.com/BuzzerBox/BuzzerBox/issues/197).
+
 The connection tests reuse the quiz across Studio, Daylight and Classic. They
 cover a master returning or handing over to another device, a short reload,
 an interruption while grading, a screen joining late, an isolated screen outage,

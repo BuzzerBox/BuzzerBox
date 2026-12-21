@@ -24,3 +24,7 @@ Playwright runs the client and server together with virtual buzzers.
 | [CE0014](CE0014.md) | A saved game retains its title and uses a replacement logo only when images are linked. |
 | [CE0015](CE0015.md) | The server sends the selected design without teams and restores the previous lobby when setup is cancelled. |
 | [CE0016](CE0016.md) | Saving a theme under a new name copies JPEG and WebP pictures between the box and USB. |
+| [CE0017](CE0017.md) | Virtual teams join without stealing focus and normal scoring follows. |
+| [CE0018](CE0018.md) | Continuing a scored game admits a new team with zero points. |
+| [CE0019](CE0019.md) | Joining preserves theme edits and save name focus across a master reconnect. |
+| [CE0020](CE0020.md) | Cancelling a missing media prompt opens a fresh registration phase. |

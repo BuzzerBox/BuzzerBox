@@ -102,3 +102,10 @@ h2 {
   color: rgba(0, 0, 0, 0.6);
   font-size: 0.9em;
 }
+
+.team-row.buzzed {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+  opacity: 1;
+}

@@ -457,6 +457,12 @@ export class UdpBuzzerService {
         }
     }
 
+    public discardPendingPresses(): void {
+        clearTimeout(this.pressWindowTimer);
+        this.pressWindowTimer = null;
+        this.presses.clear();
+    }
+
     private resolvePresses(): void {
         this.pressWindowTimer = null;
         // a Map keeps the order of arrival, which stays for presses at the same time

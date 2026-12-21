@@ -1,5 +1,5 @@
 <app-toolbar-master [showHomeIcon]="true"></app-toolbar-master>
-<div class="page">
+<div class="page" [attr.inert]="starting ? '' : null">
   @if (error) {
     <p class="error"><mat-icon>error</mat-icon>{{error}}</p>
     <a mat-stroked-button [routerLink]="homeUrl">{{'common.toHome' | transloco}}</a>
@@ -29,6 +29,10 @@
       </mat-button-toggle-group>
       <p class="hint">{{'prepare.buzzerTypeHint' | transloco}}</p>
     }
+    <p class="hint">{{'prepare.join' | transloco}}</p>
+    @if (wrongType) {
+      <p class="warning" role="status">{{(buzzerType === 'udp' ? 'prepare.useWireless' : 'prepare.useBox') | transloco}}</p>
+    }
     @if (dropsSavedTeams()) {
       <p class="warning">{{(buzzerType === 'udp' ? 'prepare.dropsTeams.analog' : 'prepare.dropsTeams.digital') | transloco}}</p>
     }
@@ -40,8 +44,8 @@
       }
     }
     <form [formGroup]="teamsFormGroup">
-      @for (row of rows; track row.controlName) {
-        <div class="team-row" [class.inactive]="!isActive(row)">
+      @for (row of rows; track row) {
+        <div class="team-row" [class.buzzed]="!!row.flash" [class.inactive]="!isActive(row)">
           <mat-checkbox [checked]="isActive(row)" (change)="setActive(row, $event.checked)">
             <app-buzzer-color [color]="getColor(row)" [isCaseColor]="hasCaseColor(row)"></app-buzzer-color>
           {{getBuzzerName(row.buzzer)}}
@@ -54,7 +58,7 @@
           </mat-checkbox>
           <mat-form-field class="team-name">
             <mat-label>{{'common.teamName' | transloco}}</mat-label>
-            <input matInput [formControlName]="row.controlName" [errorStateMatcher]="nameErrorStateMatcher"
+            <input #teamInput matInput (keydown.enter)="finishName($event, row)" [formControlName]="row.controlName" [errorStateMatcher]="nameErrorStateMatcher"
                    (focus)="setEditingRow(row)" (blur)="setEditingRow(null)">
             @if (hasDuplicateName(row)) {
               <mat-error>{{'teams.duplicateName' | transloco}}</mat-error>
@@ -107,6 +111,9 @@
       <p class="warning">{{'prepare.mediaCheckFailed' | transloco: {error: mediaCheckError} }}</p>
     }
 
+    @if (startFailed) {
+      <p class="error" role="alert">{{'prepare.startFailed' | transloco}}</p>
+    }
     <div class="actions">
       <a mat-button [routerLink]="homeUrl">{{'common.cancel' | transloco}}</a>
       <button mat-raised-button color="primary" [disabled]="!canStart()" (click)="start()">

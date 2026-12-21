@@ -10,6 +10,8 @@ describe('PrepareGameComponent', () => {
   let buzzers: IBuzzer[];
   let buzzersSubject: Subject<IBuzzer[]>;
   let component: PrepareGameComponent;
+  let presses: Subject<{buzzerType: string; buzzerIds: string[]}>;
+  let registration: jasmine.Spy;
   // ANALOG_BUZZERS of the box
   let analogBuzzers: boolean;
   // what the screens were sent last, see GameService.previewTeams
@@ -22,7 +24,12 @@ describe('PrepareGameComponent', () => {
 
   const create = (state: IGameInstanceState = null) => {
     buzzersSubject = new Subject<IBuzzer[]>();
+    presses = new Subject();
+    registration = jasmine.createSpy('setTeamRegistration');
     const game = {
+      setTeamRegistration: registration,
+      teamPresses: presses,
+      setupFailed: new Subject(),
       useAsMaster: () => undefined,
       previewTeams: (teams: IPreviewTeam[]) => previewed.push(teams),
       hasAnalogBuzzers: () => analogBuzzers,
@@ -51,6 +58,8 @@ describe('PrepareGameComponent', () => {
   it('[CU0112] shows the active teams on the screens as they are entered, and takes them off when the page is left', fakeAsync(() => {
     buzzers = [box('b0'), box('b1'), box('b2')];
     create();
+    component.setActive(component.rows[0], true);
+    component.setActive(component.rows[1], true);
     tick(1000);
     expect(previewed.at(-1).map(team => team.name)).toEqual(['Team 1', 'Team 2']);
     expect(previewed.at(-1)[0].color).toBe(component.getColor(component.rows[0]));
@@ -76,6 +85,8 @@ describe('PrepareGameComponent', () => {
   it('[CU0113] marks the team whose name is being edited', fakeAsync(() => {
     buzzers = [box('b0'), box('b1')];
     create();
+    component.setActive(component.rows[0], true);
+    component.setActive(component.rows[1], true);
     tick(1000);
     expect(previewed.at(-1).some(team => team.editing)).toBeFalse();
     component.setEditingRow(component.rows[1]);
@@ -98,7 +109,7 @@ describe('PrepareGameComponent', () => {
     create();
     expect(component.canChooseBuzzerType()).toBeFalse();
     expect(rowIds()).toEqual(['b0', 'b1', 'b2']);
-    expect(component.getActiveCount()).toBe(2);
+    expect(component.getActiveCount()).toBe(0);
   });
 
   it('[CU0115] shows the buzzers of one kind only and switches between them', () => {
@@ -108,8 +119,8 @@ describe('PrepareGameComponent', () => {
     // the wireless buzzers are online, so they are the default
     expect(component.buzzerType).toBe('udp');
     expect(rowIds()).toEqual(['udp:01', 'udp:02', 'udp:03']);
-    // the first two of them play, named in order, with their index among all buzzers
-    expect(component.getActiveCount()).toBe(2);
+    // none of them play yet, named in order, with their index among all buzzers
+    expect(component.getActiveCount()).toBe(0);
     expect(component.rows.map(row => row.buzzerIndex)).toEqual([2, 3, 4]);
     expect(component.teamsFormGroup.get(component.rows[0].controlName).value).toBe('Team 1');
     component.chooseBuzzerType('serial');
@@ -160,7 +171,7 @@ describe('PrepareGameComponent', () => {
     expect(component.teamsFormGroup.get(component.rows[0].controlName).value).toBe('Funk');
   });
 
-  it('[CU0120] starts over when the buzzers came back in another order', () => {
+  it('[CU0120] keeps wireless names when buzzers return in another order', () => {
     buzzers = [box('b0'), box('b1'), udp('01'), udp('02')];
     create();
     component.chooseBuzzerType('udp');
@@ -168,7 +179,7 @@ describe('PrepareGameComponent', () => {
     // a restarted server found them the other way round
     changeBuzzers([box('n0'), box('n1'), udp('02'), udp('01')]);
     expect(rowIds()).toEqual(['udp:02', 'udp:01']);
-    expect(component.teamsFormGroup.get(component.rows[0].controlName).value).toBe('Team 1');
+    expect(component.teamsFormGroup.get(component.rows[1].controlName).value).toBe('Funk 01');
   });
 
   it('[CU0121] continues a wireless game with the wireless buzzers, and warns when switching away', () => {
@@ -193,6 +204,8 @@ describe('PrepareGameComponent', () => {
     expect(component.getColor(component.rows[0])).toBe('#1e88e5');
     expect(component.hasCaseColor(component.rows[0])).toBeTrue();
     expect(component.hasCaseColor(component.rows[2])).toBeFalse();
+    component.setActive(component.rows[0], true);
+    component.setActive(component.rows[1], true);
     expect(component.getTeamsWithSameColor()).toEqual(['Blau', 'Blau 2']);
     component.setActive(component.rows[1], false);
     component.setActive(component.rows[2], true);
@@ -235,5 +248,63 @@ describe('PrepareGameComponent', () => {
     buzzers = [box('b0'), {...udp('01'), color: '#fb8c00'}, {...udp('02'), color: '#1e88e5'}];
     create({teams: [{name: 'A', buzzerId: 'udp:01', teamId: 'udp:01', buzzerIndex: 1, points: 3}]} as IGameInstanceState);
     expect(component.rows.map(row => component.teamsFormGroup.get(row.controlName).value)).toEqual(['A', 'Blau']);
+  });
+
+  it('[CU0305] joins a batch once and restores manual exclusions across type changes', fakeAsync(() => {
+    buzzers = [box('a'), box('b'), udp('01')];
+    create();
+    component.chooseBuzzerType('serial');
+    const press = () => presses.next({buzzerType: 'serial', buzzerIds: ['b', 'a', 'b']});
+    const focus = jasmine.createSpy('focus');
+    component['teamInputs'] = {get: index => ({nativeElement: {focus: () => focus(index), select: () => undefined}})} as never;
+    press();
+    expect(focus).toHaveBeenCalledOnceWith(1);
+    expect(component.getActiveCount()).toBe(2);
+    component.teamsFormGroup.get('buzzer1').setValue('Bonn');
+    component.setActive(component.rows[1], false);
+    component.chooseBuzzerType('udp');
+    press();
+    expect(component.wrongType).toBeTrue();
+    expect(component.getActiveCount()).toBe(0);
+    component.chooseBuzzerType('serial');
+    changeBuzzers([box('newA'), box('newB'), udp('01')]);
+    presses.next({buzzerType: 'serial', buzzerIds: ['newB']});
+    expect(component.rows[1].flash).toBeDefined();
+    expect(component.getActiveCount()).toBe(1);
+    expect(component.teamsFormGroup.get('buzzer1').value).toBe('Bonn');
+    tick(3000);
+    expect(component.rows[1].flash).toBeUndefined();
+  }));
+
+  it('[CU0306] Enter leaves only distinct nonblank team names', () => {
+    buzzers = [box('a'), box('b')];
+    create();
+    component.rows.forEach(row => component.setActive(row, true));
+    const blur = jasmine.createSpy('blur');
+    const event = {target: {blur}, preventDefault: jasmine.createSpy()} as unknown as Event;
+    for (const value of ['   ', 'Team 2', 'Bonn']) {
+      component.teamsFormGroup.get('buzzer0').setValue(value);
+      component.finishName(event, component.rows[0]);
+      expect(blur).toHaveBeenCalledTimes(value === 'Bonn' ? 1 : 0);
+    }
+    expect(event.preventDefault).toHaveBeenCalledTimes(3);
+  });
+
+  it('[CU0307] closes before preparation and reopens after a failed start', async () => {
+    buzzers = [box('a'), box('b'), box('c')];
+    create();
+    component.definition = {questions: [{}]} as never;
+    component.picker = {prepare: async () => { throw Error('failed'); }} as never;
+    component.setActive(component.rows[0], true);
+    expect(component.canStart()).toBeFalse();
+    component.setActive(component.rows[1], true);
+    const attempt = component.start();
+    expect(component.starting).toBeTrue();
+    presses.next({buzzerType: 'serial', buzzerIds: ['c']});
+    await attempt;
+    expect(component.getActiveCount()).toBe(2);
+    expect(component.canStart()).toBeTrue();
+    expect(component.startFailed).toBeTrue();
+    expect(registration.calls.allArgs()).toEqual([[true], [false], [true]]);
   });
 });

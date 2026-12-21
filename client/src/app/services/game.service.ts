@@ -56,7 +56,7 @@ import {
   ISetLanguagePacket,
   ISetActiveExtensionPacket,
   IPreviewTeam,
-  IPreviewTeamsPacket,
+  IPreviewTeamsPacket, ISetTeamRegistration, ITeamBuzzersPressed,
   TLanguage,
   BuzzerHelper,
   ModesHelper,
@@ -171,6 +171,20 @@ export class GameService implements OnDestroy {
     return this.displayTheme.asObservable();
   }
 
+  private registrationSequence = 0;
+  private registrationId: number | null = null;
+  public readonly teamPresses = new Subject<ITeamBuzzersPressed>();
+  public readonly setupFailed = new Subject<void>();
+
+  public setTeamRegistration(open: boolean): void {
+    if (!open && this.registrationId === null) {
+      return;
+    }
+    const registrationId = open ? ++this.registrationSequence : this.registrationId;
+    this.registrationId = open ? registrationId : null;
+    this.webSocketService.send<ISetTeamRegistration>({packetType: EPacketTypes.SET_TEAM_REGISTRATION, open, registrationId});
+  }
+
   private previewTeamsSubject = new BehaviorSubject<IPreviewTeam[]>([]);
   private masterConnectedSubject = new BehaviorSubject(true);
   private readonly extensions = inject(CLIENT_EXTENSION_LIST);
@@ -252,10 +266,6 @@ export class GameService implements OnDestroy {
     });
     // the screens follow the master's language; a refused master's packet is ignored
     this.sendLanguage();
-    // the server forgot the teams being entered with the lost connection
-    if (this.previewDisplay || this.previewTeamsSubject.value.length > 0) {
-      this.sendPreviewTeams();
-    }
   }
 
   /**
@@ -553,6 +563,13 @@ export class GameService implements OnDestroy {
       case EPacketTypes.SET_ACTIVE_EXTENSION:
         this.handleSetActiveExtensionPacket(message as ISetActiveExtensionPacket);
         break;
+      case EPacketTypes.TEAM_BUZZERS_PRESSED: {
+        const press = message as ITeamBuzzersPressed;
+        if (this.registrationId !== null && press.registrationId === this.registrationId) {
+          this.teamPresses.next(press);
+        }
+        break;
+      }
       case EPacketTypes.PREVIEW_TEAMS:
         if (this.initedAsScreen) {
           const preview = message as IPreviewTeamsPacket;
@@ -629,6 +646,12 @@ export class GameService implements OnDestroy {
     if (packet.wasSuccessful) {
       this.masterRejection = null;
       this.masterRetryCount = 0;
+      if (this.registrationId !== null) {
+        this.setTeamRegistration(true);
+      }
+      if (this.registrationId !== null || this.previewDisplay || this.previewTeamsSubject.value.length) {
+        this.sendPreviewTeams();
+      }
       if (this.currentGameStateInAutomaton === EGameStatesMaster.STARTING) {
         this.setNewGameState(EGameStatesMaster.MASTER_ACCEPTED);
       }
@@ -719,10 +742,8 @@ export class GameService implements OnDestroy {
       this.setNewGameState(EGameStatesMaster.READY_TO_START);
       this.startGame();
     } else {
-      // TODO: what to do if game setup was not successful?
-      this.teams = null;
-      this.questions = null;
-      this.currentGameState = null;
+      this.clearGameData();
+      this.setupFailed.next();
     }
   }
 
