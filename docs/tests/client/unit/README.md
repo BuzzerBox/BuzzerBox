@@ -312,3 +312,4 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0302](CU0302.md) | Editing the title and resetting one color leaves the saved template untouched. |
 | [CU0303](CU0303.md) | An edit requires a valid name and write access to the original location. |
 | [CU0304](CU0304.md) | The editor follows its original USB stick through removal, read-only access and reinsertion. |
+| [CU0309](CU0309.md) | The picker blocks imports through deletion and refresh and publishes the imported logo after a retry. |

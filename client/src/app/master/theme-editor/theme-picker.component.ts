@@ -74,52 +74,63 @@ export class ThemePickerComponent implements OnInit {
     return template.source.locationId + '/' + template.source.id;
   }
 
-  async refresh(select?: IThemeTemplate): Promise<void> {
-    this.error = '';
+  refresh(select?: IThemeTemplate): Promise<void> {
+    return this.runExclusive(() => this.loadChoices(select));
+  }
+
+  private async runExclusive(action: () => Promise<void>): Promise<void> {
+    if (this.busy) {
+      return;
+    }
     this.busy = true;
+    this.error = '';
     try {
-      this.locations = await this.storage.getLocations();
-      if (!this.locations.some(l => l.id === this.importLocation && l.writable)) {
-        this.importLocation = this.locations.find(l => l.writable)?.id;
-      }
-      const lists = await Promise.all(this.locations.map(async location => {
-        const templates = await this.storage.listThemes(location);
-        return templates.map(template => this.choice(template, StorageService.getLocationLabel(location), this.key(template)));
-      }));
-      const templates = lists.flat();
-      if (this.saved?.custom.source) {
-        // Refresh only linked picture slots, keeping the design from the played game.
-        const saved = this.saved.custom;
-        const source = templates.find(c => c.id === this.key(saved as IThemeTemplate));
-        if (source) {
-          const images = {...saved.images};
-          for (const key of ['logo', 'background'] as const) {
-            if (images[key] && source.custom.images[key]) {
-              images[key] = source.custom.images[key];
-            }
-          }
-          this.saved.custom = {...saved, images};
-          this.saved.logo = imageUrl(this.display(this.saved.custom), 'logo');
-          if (this.current === this.saved && !select) {
-            this.publish();
-          }
-        }
-      }
-      this.choices = [...SCREEN_THEMES, ...(this.saved ? [this.saved] : []), ...templates];
-      const found = this.choices.find(c => c.id === (select ? this.key(select) : this.current.id));
-      if (select && found) {
-        this.choose(found);
-      } else if (found && this.template) {
-        this.current = found;
-        this.publish();
-      } else if (this.current.custom && !found) {
-        // Keep a disconnected source selectable until the host decides how to proceed.
-        this.choices.push(this.current);
-      }
+      await action();
     } catch (e) {
       this.error = StorageService.getErrorMessage(e);
     } finally {
       this.busy = false;
+    }
+  }
+
+  private async loadChoices(select?: IThemeTemplate): Promise<void> {
+    this.locations = await this.storage.getLocations();
+    if (!this.locations.some(l => l.id === this.importLocation && l.writable)) {
+      this.importLocation = this.locations.find(l => l.writable)?.id;
+    }
+    const lists = await Promise.all(this.locations.map(async location => {
+      const templates = await this.storage.listThemes(location);
+      return templates.map(template => this.choice(template, StorageService.getLocationLabel(location), this.key(template)));
+    }));
+    const templates = lists.flat();
+    if (this.saved?.custom.source) {
+      // Refresh only linked picture slots, keeping the design from the played game.
+      const saved = this.saved.custom;
+      const source = templates.find(c => c.id === this.key(saved as IThemeTemplate));
+      if (source) {
+        const images = {...saved.images};
+        for (const key of ['logo', 'background'] as const) {
+          if (images[key] && source.custom.images[key]) {
+            images[key] = source.custom.images[key];
+          }
+        }
+        this.saved.custom = {...saved, images};
+        this.saved.logo = imageUrl(this.display(this.saved.custom), 'logo');
+        if (this.current === this.saved && !select) {
+          this.publish();
+        }
+      }
+    }
+    this.choices = [...SCREEN_THEMES, ...(this.saved ? [this.saved] : []), ...templates];
+    const found = this.choices.find(c => c.id === (select ? this.key(select) : this.current.id));
+    if (select && found) {
+      this.choose(found);
+    } else if (found && this.template) {
+      this.current = found;
+      this.publish();
+    } else if (this.current.custom && !found) {
+      // Keep a disconnected source selectable until the host decides how to proceed.
+      this.choices.push(this.current);
     }
   }
 
@@ -147,23 +158,18 @@ export class ThemePickerComponent implements OnInit {
     });
   }
 
-  async remove(template: IThemeTemplate): Promise<void> {
-    const confirmed = await this.dialog.open(DialogConfirmComponent, {data: {
-      title: t('themeEditor.delete'), message: t('themeEditor.confirmDelete', {name: template.design.name}),
-      confirmText: t('common.delete')
-    }}).afterClosed().toPromise();
-    if (confirmed) {
-      this.busy = true;
-      try {
+  remove(template: IThemeTemplate): Promise<void> {
+    return this.runExclusive(async () => {
+      const confirmed = await this.dialog.open(DialogConfirmComponent, {data: {
+        title: t('themeEditor.delete'), message: t('themeEditor.confirmDelete', {name: template.design.name}),
+        confirmText: t('common.delete')
+      }}).afterClosed().toPromise();
+      if (confirmed) {
         await this.storage.deleteTheme(template.source);
         this.choose(SCREEN_THEMES[0]);
-        await this.refresh();
-      } catch (e) {
-        this.error = StorageService.getErrorMessage(e);
-      } finally {
-        this.busy = false;
+        await this.loadChoices();
       }
-    }
+    });
   }
 
   async download(template: IThemeTemplate): Promise<void> {
@@ -183,15 +189,10 @@ export class ThemePickerComponent implements OnInit {
     if (!file) {
       return;
     }
-    this.busy = true;
-    try {
+    await this.runExclusive(async () => {
       const template = await this.storage.importTheme(this.importLocation, file);
-      await this.refresh(template);
-    } catch (e) {
-      this.error = StorageService.getErrorMessage(e);
-    } finally {
-      this.busy = false;
-    }
+      await this.loadChoices(template);
+    });
   }
 
   async prepare(allowMissing: boolean): Promise<IThemeSnapshot | false | undefined> {
