@@ -104,4 +104,6 @@ export enum EPacketTypes {
     MASTER_ACCESS,
     /** Sent to the screens when the game loses its master or starts again. */
     MASTER_CONNECTION_STATUS,
+    SET_TEAM_REGISTRATION,
+    TEAM_BUZZERS_PRESSED,
 }

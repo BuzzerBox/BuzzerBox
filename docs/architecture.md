@@ -110,6 +110,14 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, questions, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
   page.
+- **Team registration.** In quiz mode only the registered master may open or close a phase with
+  `SET_TEAM_REGISTRATION` (`open`, `registrationId`) during `WAITING_FOR_SETUP`. The menu shares that state.
+  The server sends `TEAM_BUZZERS_PRESSED` (`registrationId`, `buzzerType`, ordered `buzzerIds`) only to that master.
+  UDP retains its acknowledgement and sorting rules. A phase change discards pending groups. Physical box presses
+  release the controller immediately during setup. Virtual presses use the existing browser key setting.
+  A disconnect or takeover clears registration. After acceptance the preparing master opens a new phase, even
+  with no teams, and ignores stale events. Start closes the phase before confirmation. Cancellation opens a fresh
+  phase. During play the first eligible press locks the buzzers as usual.
 - **Teams before the game.** While the master enters the teams on *prepare game*, it sends them as `PREVIEW_TEAMS`
   (`IPreviewTeamsPacket`: the ticked teams with a name, their color, and `editing` for the one whose name field has the
   focus), 300 ms after the last change, and an empty

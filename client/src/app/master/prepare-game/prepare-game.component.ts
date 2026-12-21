@@ -1,6 +1,6 @@
 import {BuzzerNameHelper} from '../../helper/buzzer-name.helper';
 import {t, tn} from '../../i18n/i18n';
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {Component, OnDestroy, OnInit, ViewChild, ViewChildren, ElementRef, QueryList} from '@angular/core';
 import {Router} from '@angular/router';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime} from 'rxjs/operators';
@@ -8,7 +8,7 @@ import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {
   BuzzerHelper,
-  IBuzzer,
+  IBuzzer, ITeamBuzzersPressed,
   IDirectoryTree,
   IDisplayTheme,
   THEME_MEDIA_FOLDER,
@@ -40,6 +40,8 @@ interface ITeamRow {
   controlName: string;
   // the name a new team on it started with, which follows the buzzer's color until it is changed by hand
   defaultName?: string;
+  excluded?: boolean;
+  flash?: ReturnType<typeof setTimeout>;
 }
 
 interface IMissingMedia {
@@ -86,7 +88,13 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   @ViewChild(ThemePickerComponent) picker: ThemePickerComponent;
   public display: IDisplayTheme = {themeId: ScreenThemeHelper.getLastChosen().id};
   private hasChosenTheme = false;
-  private buzzersSubscription: Subscription;
+  @ViewChildren('teamInput') private teamInputs: QueryList<ElementRef<HTMLInputElement>>;
+  private readonly subscriptions = new Subscription();
+  private destroyed = false;
+  private readonly drafts = new Map<string, {control: UntypedFormControl; defaultName?: string; excluded?: boolean}>();
+  public wrongType = false;
+  public startFailed = false;
+  private hintTimer: ReturnType<typeof setTimeout>;
   // the screens show the teams while they are entered, a moment after the last change, see sendPreview()
   private readonly previewChanged = new Subject<void>();
   private previewSubscription: Subscription;
@@ -132,12 +140,17 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         this.display = {themeId: custom.design.base, custom, mediaRoot: media + '/' + THEME_MEDIA_FOLDER};
       }
     }
+    if (this.destroyed) { return; }
     this.initTeams();
     await this.findMissingMedia();
   }
 
   ngOnDestroy(): void {
-    this.buzzersSubscription?.unsubscribe();
+    this.destroyed = true;
+    this.game.setTeamRegistration(false);
+    this.subscriptions.unsubscribe();
+    clearTimeout(this.hintTimer);
+    this.rows.forEach(row => clearTimeout(row.flash));
     this.previewSubscription.unsubscribe();
     this.formSubscription?.unsubscribe();
     // the screens no longer show teams that may not play; a game that was set up shows its own (the server ignores this then)
@@ -220,7 +233,47 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       this.buzzerTypeFixed = true;
     }
     this.updateTeams(this.game.getAvailableBuzzers());
-    this.buzzersSubscription = this.game.observeAvailableBuzzers().subscribe(buzzers => this.updateTeams(buzzers));
+    this.subscriptions.add(this.game.observeAvailableBuzzers().subscribe(buzzers => this.updateTeams(buzzers)));
+    this.subscriptions.add(this.game.teamPresses.subscribe(press => this.join(press)));
+    this.subscriptions.add(this.game.setupFailed.subscribe(() => this.reopen(true)));
+    this.game.setTeamRegistration(true);
+  }
+
+  private join(press: ITeamBuzzersPressed): void {
+    if (this.starting) { return; }
+    if (press.buzzerType !== this.buzzerType) {
+      this.wrongType = true;
+      clearTimeout(this.hintTimer);
+      this.hintTimer = setTimeout(() => this.wrongType = false, 2500);
+      return;
+    }
+    let first: ITeamRow;
+    for (const id of press.buzzerIds) {
+      const row = this.rows.find(r => r.buzzer.id === id);
+      if (!row) { continue; }
+      clearTimeout(row.flash);
+      row.flash = setTimeout(() => row.flash = undefined, 1200);
+      if (!row.excluded && !this.isActive(row)) {
+        this.setActive(row, true);
+        first ??= row;
+      }
+    }
+    // Reactive forms enable the existing input synchronously. Never queue a focus change past a dialog.
+    if (first && !this.editingControlName && !document.activeElement?.matches('.state-name input, .team-name input')
+        && !this.dialog?.openDialogs?.length) {
+      const input = this.teamInputs?.get(this.rows.indexOf(first))?.nativeElement;
+      input?.focus();
+      input?.select();
+    }
+  }
+
+  public finishName(event: Event, row: ITeamRow): void {
+    event.preventDefault();
+    const control = this.teamsFormGroup.get(row.controlName);
+    control.markAsTouched();
+    if (control.valid && !this.hasDuplicateName(row)) {
+      (event.target as HTMLInputElement).blur();
+    }
   }
 
   /**
@@ -239,6 +292,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     if (type === this.buzzerType) {
       return;
     }
+    this.wrongType = false;
     this.buzzerType = type;
     this.clearRows();
     this.updateTeams(this.game.getAvailableBuzzers());
@@ -252,7 +306,18 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     return savedTeam != null && BuzzerHelper.getType(savedTeam.buzzerId) !== this.buzzerType;
   }
 
+  private draftKey(buzzer: IBuzzer, index: number): string {
+    return BuzzerHelper.isUdpBuzzerId(buzzer.id) ? buzzer.id : 'port:' + index;
+  }
+
   private clearRows(): void {
+    for (const row of this.rows) {
+      clearTimeout(row.flash);
+      const control = this.teamsFormGroup.get(row.controlName) as UntypedFormControl;
+      this.teamsFormGroup.removeControl(row.controlName);
+      this.drafts.set(this.draftKey(row.buzzer, row.buzzerIndex), {control, defaultName: row.defaultName, excluded: row.excluded});
+    }
+    this.editingControlName = null;
     this.rows = [];
     this.teamsFormGroup = new UntypedFormGroup({}, {validators: TeamHelper.distinctNamesValidator});
     this.watchTeamsForm();
@@ -283,15 +348,14 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       const team = mapped.teams.find(t => t.buzzerIndex === buzzerIndex);
       let row = this.rows.find(r => r.buzzerIndex === buzzerIndex);
       if (row == null) {
-        const position = this.rows.length;
-        row = {buzzer, buzzerIndex, team, controlName: 'buzzer' + buzzerIndex};
+        const key = this.draftKey(buzzer, buzzerIndex);
+        const draft = this.drafts.get(key);
+        this.drafts.delete(key);
+        row = {buzzer, buzzerIndex, team, controlName: 'buzzer' + buzzerIndex,
+          defaultName: draft?.defaultName, excluded: draft?.excluded};
         this.rows.push(row);
-        // a new team gets its name in updateDefaultNames()
-        const control = new UntypedFormControl(team?.name ?? '', Validators.required);
-        // a continued game keeps its teams; a new one starts with as few as can play, the others are added by hand
-        if (this.isContinuing() ? team == null : position >= this.MIN_TEAMS) {
-          control.disable();
-        }
+        const control = draft?.control ?? new UntypedFormControl(
+          {value: team?.name ?? '', disabled: !team}, [Validators.required, Validators.pattern(/\S/)]);
         this.teamsFormGroup.addControl(row.controlName, control);
       } else if (row.team == null && team != null) {
         // the buzzer of a team of the continued game turned up
@@ -341,6 +405,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
 
   public setActive(row: ITeamRow, active: boolean): void {
     const control = this.teamsFormGroup.get(row.controlName);
+    this.buzzerTypeFixed = true;
+    row.excluded = !active;
     control.markAsDirty();
     if (active) {
       control.enable();
@@ -411,15 +477,10 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   }
 
   public async start(allowMissing = false): Promise<void> {
-    if (!this.canStart() || !await this.confirmMissingMedia()) {
-      return;
-    }
+    if (!this.canStart()) { return; }
     this.starting = true;
-    const custom = await this.picker.prepare(allowMissing);
-    if (custom === false) {
-      this.starting = false;
-      return;
-    }
+    this.startFailed = false;
+    this.game.setTeamRegistration(false);
     const teams: ITeam[] = this.rows
       .filter(row => this.isActive(row))
       .map(row => ({
@@ -439,16 +500,36 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         markedTeamIds: (this.mappedGameState.markedTeamIds ?? []).filter(id => teamIds.includes(id))
       };
     }
-    // the questions without their own config start as the game's defaults for their media say
-    const questions = StorageService.resolveMediaUrls(this.ref, MediaHelper.applyMediaDefaults(this.definition.questions, this.definition.mediaDefaults));
-    await this.game.setupStoredGame(teams, questions, gameState, {
-      locationId: this.ref.location.id,
-      gameName: this.ref.gameName,
-      gameVersion: this.definition.version,
-      stateName: this.isContinuing() ? this.navigation.stateName : this.getStateName()
-    }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom);
-    ScreenThemeHelper.rememberChosen(this.display.themeId);
-    // the server's answer takes the master to the start of the game
+    try {
+      if (!await this.confirmMissingMedia() || this.destroyed) {
+        this.reopen();
+        return;
+      }
+      const custom = await this.picker.prepare(allowMissing);
+      if (custom === false || this.destroyed) {
+        this.reopen();
+        return;
+      }
+      // the questions without their own config start as the game's defaults for their media say
+      const questions = StorageService.resolveMediaUrls(this.ref, MediaHelper.applyMediaDefaults(this.definition.questions, this.definition.mediaDefaults));
+      await this.game.setupStoredGame(teams, questions, gameState, {
+        locationId: this.ref.location.id,
+        gameName: this.ref.gameName,
+        gameVersion: this.definition.version,
+        stateName: this.isContinuing() ? this.navigation.stateName : this.getStateName()
+      }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom);
+      ScreenThemeHelper.rememberChosen(this.display.themeId);
+      // the server's answer takes the master to the start of the game
+    } catch {
+      this.reopen(true);
+    }
+  }
+
+  private reopen(failed = false): void {
+    if (!this.starting || this.destroyed) { return; }
+    this.starting = false;
+    this.startFailed = failed;
+    this.game.setTeamRegistration(true);
   }
 
   /**

@@ -726,6 +726,10 @@
     "buzzers": "Buzzers",
     "analogBuzzers": "Analog buzzers",
     "digitalBuzzers": "Digital buzzers",
+    "join": "Press your buzzer or tick a team to join.",
+    "useWireless": "This game uses wireless buzzers.",
+    "useBox": "This game uses the buzzers on the box.",
+    "startFailed": "Could not start the game. Please try again.",
     "buzzerTypeHint": "A game is played either with the buzzers on the box or with the wireless buzzers.",
     "dropsTeams": {
       "analog": "This savegame was played with the analog buzzers. Its teams and their points are dropped.",

@@ -726,6 +726,10 @@
     "buzzers": "Buzzer",
     "analogBuzzers": "Analoge Buzzer",
     "digitalBuzzers": "Digitale Buzzer",
+    "join": "Zum Anmelden den eigenen Buzzer drücken oder ein Team ankreuzen.",
+    "useWireless": "Für dieses Spiel sind Funkbuzzer ausgewählt.",
+    "useBox": "Für dieses Spiel sind die Buzzer an der Box ausgewählt.",
+    "startFailed": "Das Spiel konnte nicht gestartet werden. Bitte erneut versuchen.",
     "buzzerTypeHint": "Ein Spiel läuft entweder mit den Buzzern an der Box oder mit den Funkbuzzern.",
     "dropsTeams": {
       "analog": "Dieser Spielstand wurde mit den analogen Buzzern gespielt. Seine Teams und ihre Punkte fallen weg.",
