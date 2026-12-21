@@ -316,3 +316,4 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0306](CU0306.md) | Enter leaves a team field only when its name is valid. |
 | [CU0307](CU0307.md) | Failed setup restores registration after ignoring an intervening press. |
 | [CU0308](CU0308.md) | An accepted reconnect renews empty registration and rejects stale events. |
+| [CU0309](CU0309.md) | The picker blocks imports through deletion and refresh and publishes the imported logo after a retry. |

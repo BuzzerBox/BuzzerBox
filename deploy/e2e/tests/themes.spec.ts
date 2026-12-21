@@ -175,8 +175,13 @@ test('[CE0012] round-trips an archive, replaces its logo and restores built-in t
   expect(archive.suggestedFilename()).toMatch(/\.buzzerbox-theme\.tar\.gz$/);
   await button(master, 'Theme löschen').click();
   await button(master.getByRole('dialog'), 'Löschen').click();
+  await expect(master.getByRole('dialog')).toBeHidden();
+  const importButton = button(master, 'Theme importieren');
+  await expect(importButton).toBeEnabled();
   await expect(theme(master, 'Archiv')).toHaveCount(0);
-  await master.locator('app-theme-picker > .tools input[type=file]').setInputFiles(await archive.path());
+  const [chooser] = await Promise.all([master.waitForEvent('filechooser'), importButton.click()]);
+  await chooser.setFiles(await archive.path());
+  await expect(theme(master, 'Archiv')).toBeChecked();
   await expect(screen.locator('.event-title')).toHaveText('Archiv 2027');
   await expect(screen.locator('img.logo')).toHaveJSProperty('naturalWidth', 400);
   await button(master, 'Theme bearbeiten').click();
