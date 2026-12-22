@@ -22,7 +22,8 @@ An extension only talks to the game through the `IExtensionHost` it gets in `sta
 |---|---|
 | `getBoxBuzzers()` | The buzzers of the box: those of `config.json`'s `buzzers`, in its order, with IDs that stay the same while the server runs |
 | `enableBoxBuzzers()` | Offers the box's buzzers to the master. Without it, the master only offers them while browser keypresses are on (`enableBrowserKeypressEvents`, dev and the test environment). |
-| `pressBuzzer(buzzerId)` | A buzzer was pressed. The first press that counts marks its team and locks the buzzers; presses while they are locked, and of buzzers without a team, don't count. |
+| `pressBuzzer(buzzerId)` | The first eligible press marks its team and locks the buzzers. A return value of `true` requests immediate release of the source controller, including an excluded input while play is open. |
+| `onBuzzerLockoutsChanged(callback)` | Receives the complete list of excluded buzzer IDs. Changing this list leaves a current buzz intact. |
 | `releaseFromBox(extensionId)` | The release on the box (its button) released the buzzers, like the master's release |
 | `onLockReleased(callback)` | Called whenever the buzzers are released, with the ID of the extension that released them (from `releaseFromBox`), or `undefined` for the master and the game (a new question, a wrong answer, a reset) |
 | `getBoxSetting(key)` | A setting of `buzzerbox.txt` as the box applied it when the server started |

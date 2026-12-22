@@ -847,10 +847,13 @@
     },
     "scoring": {
       "title": "Scoring",
-      "description": "Double points and deductions for wrong answers",
+      "description": "Double points, deductions and team lockouts",
       "hint": "This is how answers are scored in this game. A savegame keeps what its version said.",
       "doubleAnswer": "Answer graded as double",
       "wrongAnswer": "Wrong answer",
+      "afterWrong": "After a wrong answer",
+      "retry": "All teams may buzz again",
+      "lockOut": "Lock the team out until the next question",
       "double": {
         "none": "Not possible",
         "plusOne": "Points of the question + 1",
@@ -1021,6 +1024,11 @@
     "endGameHint": "End the game and show the winning team",
     "screenSides": "Above it the teams on the left (portrait: top) of the screen, below it those on the right (bottom)",
     "team": {
+      "locked": "Locked out",
+      "unlock": "Unlock",
+      "unlockAll": "Unlock all",
+      "allLocked": "All teams locked out",
+      "lockCount": "{{count}} of {{total}} teams locked out",
       "leads": "In the lead",
       "addPoint": "Add 1 point",
       "removePoint": "Deduct 1 point",
@@ -1067,7 +1075,7 @@
       "imageAlt": "The image for this question"
     },
     "lock": {
-      "releaseHint": "Release the buzzers for all teams",
+      "releaseHint": "Release the current buzz",
       "freeHint": "The buzzers are free; releases them once more anyway",
       "release": "Release buzzers",
       "free": "Buzzers free",
@@ -1077,8 +1085,8 @@
       "grade": "Grade",
       "confirm": {
         "title": "Release the buzzers?",
-        "withTeam": "The answer of {{team}} isn't graded, and all teams can buzz again.",
-        "withoutTeam": "All teams can buzz again.",
+        "withTeam": "The answer from {{team}} will not be graded. Existing team lockouts stay in place.",
+        "withoutTeam": "Existing team lockouts stay in place.",
         "confirm": "Release"
       }
     },
@@ -1153,10 +1161,10 @@
         "red": "This answer lights up red on the screen.",
         "hidden": "The answers are still hidden on the screen.",
         "none": "Without a choice, “Correct” lights up all correct answers.",
-        "noneMulti": "This question has several correct answers. Pick the one the team gave: it lights up, and all teams may buzz again until all are found. Without a choice, “Correct” reveals none of them and ends the question.",
+        "noneMulti": "This question has several correct answers. Pick the one the team gave: it lights up, and the buzzers reopen until all answers are found. Without a choice, “Correct” reveals none of them and ends the question.",
         "goesOn": {
-          "one": "Then all teams may buzz again: {{count}} more correct answer to find.",
-          "other": "Then all teams may buzz again: {{count}} more correct answers to find."
+          "one": "The buzzers reopen. {{count}} more correct answer to find.",
+          "other": "The buzzers reopen. {{count}} more correct answers to find."
         }
       },
       "how": "How was the answer?",
@@ -1166,7 +1174,7 @@
       "double": "Double",
       "laterHint": "Closes the window; the buzzers stay locked and the answer can be graded later with “Grade”",
       "later": "Grade later",
-      "releaseHint": "Releases the buzzers for all teams without awarding points",
+      "releaseHint": "Releases the current buzz without awarding points",
       "release": "Release without grading"
     },
     "confirmEnd": {

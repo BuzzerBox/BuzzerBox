@@ -33,6 +33,12 @@
           <mat-button-toggle [value]="option.key">{{option.label | transloco}}</mat-button-toggle>
         }
       </mat-button-toggle-group>
+      <p class="label">{{'setup.scoring.afterWrong' | transloco}}</p>
+      <mat-button-toggle-group class="lockout-options" [attr.aria-label]="'setup.scoring.afterWrong' | transloco"
+                               [value]="scoring.lockAfterWrongAnswer" (change)="changeScoring({lockAfterWrongAnswer: $event.value})">
+        <mat-button-toggle [value]="false">{{'setup.scoring.retry' | transloco}}</mat-button-toggle>
+        <mat-button-toggle [value]="true">{{'setup.scoring.lockOut' | transloco}}</mat-button-toggle>
+      </mat-button-toggle-group>
     </div>
   </mat-expansion-panel>
 </ng-template>

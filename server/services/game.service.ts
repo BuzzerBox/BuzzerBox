@@ -52,6 +52,7 @@ import {
     ISetActiveExtensionPacket,
     IPreviewTeam,
     ISetTeamRegistration, ITeamBuzzersPressed,
+    ITeamLockoutsChanged, IUnlockTeams,
     IPreviewTeamsPacket,
     ITeam,
     ITeamSetPointsPacket,
@@ -108,9 +109,8 @@ export class GameService {
     private resumesRunningGame = false;
     // whether the game was ended, for its saved state
     private gameFinished = false;
-    // buzzers whose presses don't count in this question (not used yet, see onAnswerSetStatePacket)
-    private ignoredBuzzerIds: string[] = [];
-    private lastBuzzerIdPressed: string;
+    private lockoutRevision = 0;
+    private readonly lockoutCallbacks: ((buzzerIds: string[]) => void)[] = [];
     private configInvalidReason: string;
     // what the master chose, which the screens follow; unknown until a master registered, and kept across games
     private language: TLanguage | undefined;
@@ -253,6 +253,7 @@ export class GameService {
                 this.areBoxBuzzersEnabledByExtension = true;
             },
             pressBuzzer: buzzerId => this.pressBuzzers([buzzerId]),
+            onBuzzerLockoutsChanged: callback => this.lockoutCallbacks.push(callback),
             releaseFromBox: extensionId => this.releaseFromBox(extensionId),
             onLockReleased: callback => {
                 this.lockReleasedCallbacks.push(callback);
@@ -311,6 +312,8 @@ export class GameService {
             this.onUpdateMediaStatePacket(packet as IUpdateMediaStatePacket);
         } else if (con !== this.webSocketConnectionMaster) {
             LoggerService.warn(`Ignoring packet ${EPacketTypes[packet.packetType]} since only the master may send it`);
+        } else if (packet.packetType === EPacketTypes.UNLOCK_TEAMS) {
+            this.onUnlockTeams(packet as IUnlockTeams);
         } else if (packet.packetType === EPacketTypes.SET_TEAM_REGISTRATION) {
             const {open, registrationId} = packet as ISetTeamRegistration;
             if (this.currentStateInAutomaton === EGameStates.WAITING_FOR_SETUP && this.activeExtensionId === null
@@ -598,13 +601,14 @@ export class GameService {
             this.questions = packet.questions;
             // a new game is set up without a game state; a loaded save may lack fields added since it was made
             this.currentGameState = {...this.makeInitialGameState(), ...packet.currentGameState};
-            // a savegame can't lock the buzzers, only a buzzer press can
-            this.currentGameState.setBuzzerLock = this.keypressLocked;
+            // A saved lock from all teams being out is not a pending buzz.
+            this.keypressLocked = !!this.currentGameState.setBuzzerLock && !!this.currentGameState.markedTeamIds?.length;
             // theme, scoring, welcome screen and name; saved with the state, so a continued game keeps them
             if (!isSnapshot(packet.customTheme)) {
                 delete packet.customTheme;
             }
             GameStateHelper.applySetup(this.currentGameState, packet);
+            this.setTeamLockouts(this.currentGameState.lockedOutTeamIds.filter(id => !!this.findTeam(id)));
             const {themeId, customTheme} = this.currentGameState;
             this.lastDisplay = {themeId: themeId ?? 'studio', custom: customTheme};
             if (customTheme && !customTheme.source && packet.storage) {
@@ -836,7 +840,7 @@ export class GameService {
      * teams.
      *
      * A question with several correct answer options (GameStateHelper.isMultiAnswerQuestion) goes on: a correct answer
-     * whose option the master picked reveals only that one and releases the buzzers for all teams, until all correct
+     * whose option the master picked reveals only that one and releases the eligible buzzers, until all correct
      * answers are found. Without a picked option, a correct answer reveals none of them and ends the question.
      */
     private onGradeAnswerPacket(packet: IGradeAnswerPacket): void {
@@ -846,6 +850,12 @@ export class GameService {
             return;
         }
         const scoring = this.currentGameState.scoring;
+        // A late grade must not exclude a team that has already lost its turn, or take another team's buzz.
+        if (scoring?.lockAfterWrongAnswer && (!this.currentGameState.markedTeamIds?.includes(packet.teamId)
+            || this.currentGameState.lockedOutTeamIds?.includes(packet.teamId)
+            || GameStateHelper.isAnswerGraded(this.currentGameState, packet.teamId))) {
+            return;
+        }
         if (!ScoringHelper.isAllowed(packet.result, scoring)) {
             LoggerService.warn(`Ignoring a double grade of team ${packet.teamId}: this game has no double points`);
             return;
@@ -868,7 +878,10 @@ export class GameService {
             && !GameStateHelper.areAllCorrectAnswersActivated(this.currentGameState, question);
         if (!isCorrect || goesOn) {
             this.unmarkAllTeams();
-            this.setKeypressLocked(false);
+            if (packet.result === EGradeResults.WRONG && scoring?.lockAfterWrongAnswer) {
+                // Publish the resulting lock and disable the input before releasing the controller.
+                this.setTeamLockouts([...(this.currentGameState.lockedOutTeamIds ?? []), team.teamId], false);
+            }
             this.releaseHardwareBuzzerLock();
         }
         GameStateHelper.applyGrade(this.currentGameState, packet);
@@ -924,9 +937,14 @@ export class GameService {
         this.teams = newTeams;
         this.applyBuzzerColors(this.teams);
         const isRemoved = (teamId: string) => !newTeams.some(team => team.teamId === teamId);
+        const wasLocked = this.currentGameState.setBuzzerLock;
+        if (this.currentGameState.lockedOutTeamIds?.length) {
+            this.setTeamLockouts(this.currentGameState.lockedOutTeamIds.filter(id => !isRemoved(id)));
+        }
         if ((this.currentGameState.markedTeamIds ?? []).some(isRemoved)) {
             this.unmarkAllTeams();
-            this.setKeypressLocked(false);
+            this.releaseHardwareBuzzerLock();
+        } else if (wasLocked && !this.isKeypressLocked()) {
             this.releaseHardwareBuzzerLock();
         }
         const updateTeamsPacket: IUpdateTeamsPacket = {packetType: EPacketTypes.UPDATE_TEAMS, teams: this.teams};
@@ -969,13 +987,7 @@ export class GameService {
         // once all correct answers are revealed the question is done, so the buzzers stay locked
         if (packet.state === EAnswerStates.ACTIVATE && !GameStateHelper.areAllCorrectAnswersActivated(this.currentGameState, this.getCurrentQuestion())) {
             this.unmarkAllTeams();
-            this.setKeypressLocked(false);
             this.releaseHardwareBuzzerLock();
-            if (this.lastBuzzerIdPressed != null) {
-                // if the answer is wrong an there is a last buzzer press, then ignore it for this round
-                // TODO: shall be configurable, will be done somewhat later
-                // this.ignoredBuzzerIds.push(this.lastBuzzerIdPressed);
-            }
         }
         this.sendToAllScreens(packet);
     }
@@ -984,17 +996,17 @@ export class GameService {
      * Also ends the welcome screen, see IGameState.welcome
      */
     private onSetQuestionPacket(packet: ISetQuestionPacket): void {
-        this.currentGameState.welcome = false;
         const value: number = packet.set;
-        if (value >= 0 && value <= this.questions.length - 1) {
-            this.currentGameState.currentQuestionNumber = value;
+        if (!Number.isInteger(value) || value < 0 || value >= this.questions.length
+            || (!this.currentGameState.welcome && value === this.getCurrentQuestionNumber())) {
+            return;
         }
+        this.currentGameState.welcome = false;
+        this.currentGameState.currentQuestionNumber = value;
         GameStateHelper.resetQuestionProgress(this.currentGameState);
-        // this.setKeypressLocked(false);
-        const lockPacket: ISetBuzzerLockPacket = PacketHelper.makeBuzzerLockPacket(false);
-        this.onSetBuzzerLockPacket(null, lockPacket);
-        this.ignoredBuzzerIds = [];
         this.sendToAllScreens(packet);
+        this.setTeamLockouts([], false);
+        this.releaseHardwareBuzzerLock();
         let questionConfig = PacketHelper.getDefaultMediaState();
         if (this.getCurrentQuestion().initialConfig) {
             questionConfig = this.getCurrentQuestion().initialConfig;
@@ -1036,6 +1048,7 @@ export class GameService {
 
     private onEndGamePacket(packet: IEndGamePacket): void {
         this.setNewState(EGameStates.END);
+        this.notifyBuzzerLockouts([]);
         this.gameFinished = true;
         this.sendToAllScreens(packet);
     }
@@ -1092,12 +1105,10 @@ export class GameService {
         AutosaveService.get().end();
         this.teams = [];
         this.questions = [];
-        this.setKeypressLocked(false)
-        this.releaseHardwareBuzzerLock();
-        this.ignoredBuzzerIds = [];
-        this.lastBuzzerIdPressed = null;
-        this.resumesRunningGame = false;
         this.currentGameState = this.makeInitialGameState();
+        this.notifyBuzzerLockouts([]);
+        this.releaseHardwareBuzzerLock();
+        this.resumesRunningGame = false;
         UdpBuzzerService.get().sendStateToAll();
     }
 
@@ -1110,6 +1121,7 @@ export class GameService {
             },
             mediaVolume: PacketHelper.getDefaultMediaVolume(),
             currentQuestionNumber: 0,
+            lockedOutTeamIds: [],
             markedTeamIds: [],
             loggedAnswers: [],
             activatedAnswers: [],
@@ -1123,8 +1135,7 @@ export class GameService {
             return;
         }
         if (packet.keyCode === ConfigService.get().softReleaseKey) {
-            this.releaseHardwareBuzzerLock();
-            this.unmarkAllTeams();
+            this.releaseFromBox();
             return;
         }
         const buzzer = this.getBoxBuzzers().find(b => b.keyBind === packet.keyCode);
@@ -1147,9 +1158,11 @@ export class GameService {
     /**
      * The release on the box, see IExtensionHost.releaseFromBox
      */
-    private releaseFromBox(extensionId: string): void {
+    private releaseFromBox(extensionId?: string): void {
+        if (!this.currentGameState.markedTeamIds?.length) {
+            return;
+        }
         this.unmarkAllTeams();
-        this.setKeypressLocked(false);
         this.releaseHardwareBuzzerLock(extensionId);
         if (this.isGameSetUp()) {
             AutosaveService.get().changed();
@@ -1158,7 +1171,7 @@ export class GameService {
 
     private setKeypressLocked(locked: boolean): void {
         this.keypressLocked = locked;
-        this.currentGameState.setBuzzerLock = locked;
+        this.currentGameState.setBuzzerLock = this.isKeypressLocked();
         UdpBuzzerService.get().sendStateToAll();
     }
 
@@ -1180,7 +1193,51 @@ export class GameService {
     }
 
     private isKeypressLocked(): boolean {
-        return this.keypressLocked;
+        return this.keypressLocked || (this.teams.length > 0 && this.teams.every(team =>
+            this.currentGameState?.lockedOutTeamIds?.includes(team.teamId)));
+    }
+
+    private onUnlockTeams(packet: IUnlockTeams): void {
+        const {lockoutRevision, lockedOutTeamIds} = this.currentGameState;
+        if (this.currentStateInAutomaton !== EGameStates.PLAYING || !lockedOutTeamIds?.length
+            || packet.lockoutRevision !== lockoutRevision
+            || (packet.teamId !== null && !lockedOutTeamIds.includes(packet.teamId))) {
+            return;
+        }
+        const wasLocked = this.isKeypressLocked();
+        this.setTeamLockouts(packet.teamId === null ? [] : lockedOutTeamIds.filter(id => id !== packet.teamId));
+        if (wasLocked && !this.isKeypressLocked()) {
+            this.releaseHardwareBuzzerLock();
+        }
+    }
+
+    // An unlock changes eligibility only. Grading and moving to a new question also end the current buzz.
+    private setTeamLockouts(ids: string[], keepLocked = this.keypressLocked): void {
+        // A pending radio window belongs to the previous set of eligible teams.
+        UdpBuzzerService.get().discardPendingPresses();
+        this.currentGameState.lockedOutTeamIds = ids;
+        this.currentGameState.lockoutRevision = ++this.lockoutRevision;
+        this.notifyBuzzerLockouts(this.teams.filter(t => ids.includes(t.teamId)).map(t => t.buzzerId));
+        this.setKeypressLocked(keepLocked);
+        const packet: ITeamLockoutsChanged = {
+            packetType: EPacketTypes.TEAM_LOCKOUTS_CHANGED,
+            currentQuestionNumber: this.getCurrentQuestionNumber(),
+            lockoutRevision: this.lockoutRevision,
+            lockedOutTeamIds: ids,
+            setBuzzerLock: this.currentGameState.setBuzzerLock
+        };
+        this.sendToMaster(packet);
+        this.sendToAllScreens(packet);
+    }
+
+    private notifyBuzzerLockouts(ids: string[]): void {
+        for (const callback of this.lockoutCallbacks) {
+            try {
+                callback(ids);
+            } catch (e) {
+                LoggerService.error('An extension failed to update buzzer lockouts', e);
+            }
+        }
     }
 
     private onMarkTeamPacket(packet: IMarkTeamPacket): void {
@@ -1208,6 +1265,7 @@ export class GameService {
 
     private onSetBuzzerLockPacket(con: WebSocketConnection, packet: ISetBuzzerLockPacket, origin?: string): void {
         this.setKeypressLocked(packet.setLock);
+        packet = PacketHelper.makeBuzzerLockPacket(this.isKeypressLocked());
         // it is very likely, that the master already reloaded the page, thus this is null
         this.sendToMaster<ISetBuzzerLockPacket>(packet);
         this.sendToAllScreens<ISetBuzzerLockPacket>(packet);
@@ -1288,27 +1346,26 @@ export class GameService {
             // Even a press during a start confirmation must not leave the controller locked.
             return true;
         }
-        this.pressInGame(buzzerIds);
-        return false;
+        return this.pressInGame(buzzerIds);
     }
 
     // The earliest eligible team wins during play. Ignore locked presses and buzzers without teams.
-    private pressInGame(buzzerIds: string[]): void {
+    private pressInGame(buzzerIds: string[]): boolean {
         if (this.isKeypressLocked()) {
-            return;
+            return false;
         }
         for (const buzzerId of buzzerIds) {
             const team = this.teams.find(t => t.buzzerId === buzzerId);
-            if (team != null && !this.ignoredBuzzerIds.includes(buzzerId)) {
-                this.lastBuzzerIdPressed = buzzerId;
+            if (team != null && !this.currentGameState?.lockedOutTeamIds?.includes(team.teamId)) {
                 this.lockOnTeam(team);
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
                 }
-                return;
+                return false;
             }
         }
-        LoggerService.log(`no team found for buzzers ${buzzerIds.join(', ')}`);
+        // Older analog controllers latch even on a disabled or unassigned input.
+        return true;
     }
 
     /**
@@ -1319,7 +1376,7 @@ export class GameService {
         const team = this.teams.find(t => t.buzzerId === buzzerId);
         return {
             selected: team != null && (this.currentGameState.markedTeamIds ?? []).includes(team.teamId),
-            locked: this.keypressLocked,
+            locked: this.isKeypressLocked() || !!this.currentGameState.lockedOutTeamIds?.includes(team?.teamId),
             game: this.isGameRunning() && this.teams.some(t => BuzzerHelper.isUdpBuzzerId(t.buzzerId))
         };
     }

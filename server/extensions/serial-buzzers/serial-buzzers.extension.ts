@@ -17,6 +17,8 @@ import {SerialPortService} from './serial-port.service';
 export class SerialBuzzersExtension implements IServerExtension {
     public readonly id = 'serial-buzzers';
     private host: IExtensionHost;
+    private disabled: number[] = [];
+    private releaseEchoes: number[] = [];
 
     public start(host: IExtensionHost): void {
         this.host = host;
@@ -36,12 +38,49 @@ export class SerialBuzzersExtension implements IServerExtension {
             return;
         }
         SerialPortService.get().addOnDataInCallback(this.onDataIn.bind(this));
+        SerialPortService.get().onControllerSync(opened => {
+            if (opened) {
+                this.releaseEchoes = [];
+                MicroControllerSerialAdapter.sendSerialCommandEnableAllBuzzers();
+            }
+            this.disableInputs(this.disabled);
+        });
+        host.onBuzzerLockoutsChanged(ids => this.updateLockouts(ids));
         host.onLockReleased(origin => {
             // a release on the box is already known to its microcontroller
             if (origin !== this.id) {
-                MicroControllerSerialAdapter.sendSerialCommandReleaseLock();
+                this.releaseController();
             }
         });
+    }
+
+    private updateLockouts(ids: string[]): void {
+        // The configured byte is written as hex digits (30..39), with zero usually last.
+        const config = ConfigService.get();
+        const disabled = this.host.getBoxBuzzers()
+            .map((buzzer, index) => ids.includes(buzzer.id) ? config.buzzers[index].byte - 30 : -1)
+            .filter(id => id >= 0 && id <= 9);
+        const reset = this.disabled.some(id => !disabled.includes(id));
+        if (reset) {
+            MicroControllerSerialAdapter.sendSerialCommandEnableAllBuzzers();
+        }
+        this.disableInputs(reset ? disabled : disabled.filter(id => !this.disabled.includes(id)));
+        this.disabled = disabled;
+    }
+
+    private disableInputs(ids: number[]): void {
+        for (const id of ids) {
+            MicroControllerSerialAdapter.sendSerialCommandDisableBuzzer(id);
+        }
+    }
+
+    private releaseController(): void {
+        // Classic echoes a soft release with the same 'q' as a button press. Consume each echo once,
+        // even if a browser buzzer has already won. Expire missing echoes after one heartbeat.
+        const now = Date.now();
+        this.releaseEchoes = this.releaseEchoes.filter(deadline => deadline > now);
+        this.releaseEchoes.push(now + ConfigService.get().serial.heartbeatIntervalInMS);
+        MicroControllerSerialAdapter.sendSerialCommandReleaseLock();
     }
 
     private onDataIn(data: Buffer): void {
@@ -61,6 +100,10 @@ export class SerialBuzzersExtension implements IServerExtension {
         // the config writes the bytes as their hex digits, e.g. 0x31 as 31
         const input = Number(byte.toString(16).padStart(2, '0'));
         if (input === config.softReleaseByte) {
+            this.releaseEchoes = this.releaseEchoes.filter(deadline => deadline > Date.now());
+            if (this.releaseEchoes.shift() !== undefined) {
+                return;
+            }
             this.host.releaseFromBox(this.id);
             return;
         }
@@ -72,7 +115,7 @@ export class SerialBuzzersExtension implements IServerExtension {
             return;
         }
         if (this.host.pressBuzzer(buzzer.id)) {
-            MicroControllerSerialAdapter.sendSerialCommandReleaseLock();
+            this.releaseController();
         }
     }
 }

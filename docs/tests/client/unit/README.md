@@ -317,3 +317,6 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0307](CU0307.md) | Failed setup restores registration after ignoring an intervening press. |
 | [CU0308](CU0308.md) | An accepted reconnect renews empty registration and rejects stale events. |
 | [CU0309](CU0309.md) | The picker blocks imports through deletion and refresh and publishes the imported logo after a retry. |
+| [CU0310](CU0310.md) | ScoringHelper accepts a boolean lockout rule and treats missing and false as equivalent. |
+| [CU0311](CU0311.md) | Saved exclusions follow replacement box IDs and stable radio IDs without needing any marks. |
+| [CU0312](CU0312.md) | The screen identifies the locked team separately from the team answering. |

@@ -20,6 +20,10 @@ export const CURRENT_SAVEGAME_VERSION = 3;
 export interface IGameState {
     currentQuestionNumber: number;
     markedTeamIds: string[];
+    /** Only for this question. Missing in older saves. */
+    lockedOutTeamIds?: string[];
+    /** Server revision of the lockouts, to reject stale unlocks even after navigating back. */
+    lockoutRevision?: number;
     loggedAnswers: IAnswer[];
     // the answers of the current question that were revealed; missing in savegames from before it was tracked
     activatedAnswers?: IAnswer[];
@@ -28,6 +32,7 @@ export interface IGameState {
      * there is nothing left to grade. Gone once the team is no longer marked. Missing in states from before it existed.
      */
     gradedTeamId?: string;
+    /** Effective lock, including the case where every participating team is excluded. */
     setBuzzerLock: boolean;
     mediaQuestionState: IMediaQuestionState;
     mediaVolume: IMediaVolume;

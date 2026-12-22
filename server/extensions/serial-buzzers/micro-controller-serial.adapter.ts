@@ -40,4 +40,12 @@ export class MicroControllerSerialAdapter {
   public static sendSerialCommandSetBuzzer(buzzerNumber: number): void {
     this.sendCommand(ConfigService.get().serial.commands.setBuzzer, buzzerNumber);
   }
+
+  public static sendSerialCommandDisableBuzzer(buzzerNumber: number): void {
+    this.sendCommand(ConfigService.get().serial.commands.disableBuzzer, buzzerNumber);
+  }
+
+  public static sendSerialCommandEnableAllBuzzers(): void {
+    this.sendCommand(ConfigService.get().serial.commands.enableAllBuzzers);
+  }
 }

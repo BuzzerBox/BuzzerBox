@@ -2,7 +2,7 @@
 
 [Back to catalog](../../README.md)
 
-Run `npm test` from `server`. Theme tests use temporary directories. Registration tests simulate hardware without opening sockets.
+Run `npm test` from `server`. Theme tests use temporary directories. Registration and lockout tests simulate hardware without opening sockets.
 
 | ID | Summary |
 | --- | --- |
@@ -14,3 +14,10 @@ Run `npm test` from `server`. Theme tests use temporary directories. Registratio
 | [SU0006](SU0006.md) | Only the current master controls the registration phase. |
 | [SU0007](SU0007.md) | Physical setup presses release the controller once per byte. |
 | [SU0008](SU0008.md) | Wireless presses are ordered and deduplicated within each registration window. |
+| [SU0009](SU0009.md) | A wrong grade deducts once and broadcasts the same exclusion to master and screen. |
+| [SU0010](SU0010.md) | Only the current master can lift exclusions for the current revision. |
+| [SU0011](SU0011.md) | Manual releases preserve exclusions and unlocking cannot reopen a graded buzz. |
+| [SU0012](SU0012.md) | Radio input skips excluded teams in timestamp order and expires on navigation. |
+| [SU0013](SU0013.md) | A rename keeps exclusions while a replacement team starts eligible with zero points. |
+| [SU0014](SU0014.md) | Setup deduplicates saved exclusions and clears them for games with the rule off. |
+| [SU0015](SU0015.md) | Serial input filtering, echo handling and resynchronization preserve the active buzz. |

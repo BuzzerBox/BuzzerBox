@@ -8,7 +8,7 @@ export class ScoringHelper {
      * How a game made in the editor starts: no double grade and no deduction. Games saved without a scoring keep the
      * one from before, see complete().
      */
-    public static readonly NEW_GAME_SCORING: IScoring = {doubleAnswer: 'none', wrongAnswer: 'none'};
+    public static readonly NEW_GAME_SCORING: IScoring = {doubleAnswer: 'none', wrongAnswer: 'none', lockAfterWrongAnswer: false};
 
     private constructor() {
     }
@@ -19,7 +19,8 @@ export class ScoringHelper {
     public static complete(scoring: Partial<IScoring> | undefined): IScoring {
         return {
             doubleAnswer: scoring?.doubleAnswer ?? 'double',
-            wrongAnswer: scoring?.wrongAnswer ?? 'questionPoints'
+            wrongAnswer: scoring?.wrongAnswer ?? 'questionPoints',
+            lockAfterWrongAnswer: scoring?.lockAfterWrongAnswer === true
         };
     }
 
@@ -30,9 +31,10 @@ export class ScoringHelper {
         if (typeof scoring !== 'object' || scoring == null || Array.isArray(scoring)) {
             return false;
         }
-        const {doubleAnswer, wrongAnswer, ...rest} = scoring as Record<string, unknown>;
+        const {doubleAnswer, wrongAnswer, lockAfterWrongAnswer, ...rest} = scoring as Record<string, unknown>;
         return Object.keys(rest).length === 0
             && (doubleAnswer === undefined || this.DOUBLE_ANSWER_SCORINGS.includes(doubleAnswer as TDoubleAnswerScoring))
+            && (lockAfterWrongAnswer === undefined || typeof lockAfterWrongAnswer === 'boolean')
             && (wrongAnswer === undefined || this.WRONG_ANSWER_SCORINGS.includes(wrongAnswer as TWrongAnswerScoring));
     }
 
@@ -42,7 +44,8 @@ export class ScoringHelper {
     public static isSame(a: Partial<IScoring> | undefined, b: Partial<IScoring> | undefined): boolean {
         const completeA = this.complete(a);
         const completeB = this.complete(b);
-        return completeA.doubleAnswer === completeB.doubleAnswer && completeA.wrongAnswer === completeB.wrongAnswer;
+        return completeA.doubleAnswer === completeB.doubleAnswer && completeA.wrongAnswer === completeB.wrongAnswer
+            && completeA.lockAfterWrongAnswer === completeB.lockAfterWrongAnswer;
     }
 
     public static isAllowed(result: EGradeResults, scoring: Partial<IScoring> | undefined): boolean {

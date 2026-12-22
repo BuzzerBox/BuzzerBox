@@ -106,6 +106,14 @@ export class PlayUiComponent implements OnInit, OnDestroy {
     return this.game.getTeams();
   }
 
+  public get lockedCount(): number {
+    return this.game.getGameStateData()?.lockedOutTeamIds?.length ?? 0;
+  }
+
+  public unlockAll(): void {
+    this.game.unlockTeams(null);
+  }
+
   /**
    * The master puts up to 4 teams in one column on the right, which leaves the question more width; more teams, and
    * the screens' teams, are split between both sides

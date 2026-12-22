@@ -28,3 +28,13 @@ Playwright runs the client and server together with virtual buzzers.
 | [CE0018](CE0018.md) | Continuing a scored game admits a new team with zero points. |
 | [CE0019](CE0019.md) | Joining preserves theme edits and save name focus across a master reconnect. |
 | [CE0020](CE0020.md) | Cancelling a missing media prompt opens a fresh registration phase. |
+| [CE0021](CE0021.md) | A legacy quiz lets the same team buzz again immediately after a wrong answer. |
+| [CE0022](CE0022.md) | The scoring editor preserves the lockout choice across JSON export and import. |
+| [CE0023](CE0023.md) | An excluded team cannot beat the next eligible team to the buzzer. |
+| [CE0024](CE0024.md) | The last wrong answer keeps the current question locked until the master advances. |
+| [CE0025](CE0025.md) | Individual unlock leaves the other team excluded and keeps both deductions. |
+| [CE0026](CE0026.md) | Unlocking everyone restores both teams on the current question without changing points. |
+| [CE0027](CE0027.md) | Forward and backward navigation both reset the current exclusions. |
+| [CE0028](CE0028.md) | A correct partial answer lets its team retry while earlier exclusions remain. |
+| [CE0029](CE0029.md) | Partial and complete exclusions survive client reloads and resuming a saved game. |
+| [CE0030](CE0030.md) | Individual and collective unlock both preserve deferred grading for the current team. |

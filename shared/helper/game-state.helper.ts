@@ -35,6 +35,8 @@ export class GameStateHelper {
             }
         }
         gameState.scoring = ScoringHelper.complete(setup.scoring ?? gameState.scoring);
+        gameState.lockedOutTeamIds = gameState.scoring.lockAfterWrongAnswer && Array.isArray(gameState.lockedOutTeamIds)
+            ? [...new Set(gameState.lockedOutTeamIds)] : [];
         if (setup.isNewState && setup.currentGameState == null) {
             gameState.welcome = true;
         }
@@ -86,6 +88,7 @@ export class GameStateHelper {
      * Forgets the progress within the question, e.g. when switching to another one
      */
     public static resetQuestionProgress(gameState: IGameState): void {
+        gameState.lockedOutTeamIds = [];
         gameState.markedTeamIds = [];
         gameState.loggedAnswers = [];
         gameState.activatedAnswers = [];

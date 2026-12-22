@@ -14,7 +14,7 @@ function setup() {
     const master = {send: (packet: ITeamBuzzersPressed) => received.push(packet)};
     const game = Object.assign(Object.create(GameService.prototype), {
         webSocketConnectionMaster: master, currentStateInAutomaton: EGameStates.WAITING_FOR_SETUP,
-        activeExtensionId: null, registrationId: null, teams: [], ignoredBuzzerIds: []
+        activeExtensionId: null, registrationId: null, teams: [], currentGameState: {lockedOutTeamIds: []}
     });
     const registration = (registrationId: number, open = true, sender = master) =>
         game.onPacket(sender, null, {packetType: EPacketTypes.SET_TEAM_REGISTRATION, registrationId, open});

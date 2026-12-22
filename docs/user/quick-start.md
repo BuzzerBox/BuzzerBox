@@ -35,7 +35,8 @@ Open **`http://buzzer.box`** in the browser (or `http://10.0.0.5` if that doesn'
 ## 5. Play
 
 - When a team presses its buzzer, all others are locked, and a window asks you to grade the answer: **Correct**
-  (*Richtig*) or **Wrong** (*Falsch*). After a wrong answer, the other teams may buzz again.
+  (*Richtig*) or **Wrong** (*Falsch*). After a wrong answer all teams may try again by default.
+  With [team lockouts](hosting-a-game.md), the team that answered incorrectly sits out this question.
 
   ![The window for grading an answer](images/grade-dialog.png)
 

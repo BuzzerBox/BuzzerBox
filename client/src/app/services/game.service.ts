@@ -57,6 +57,7 @@ import {
   ISetActiveExtensionPacket,
   IPreviewTeam,
   IPreviewTeamsPacket, ISetTeamRegistration, ITeamBuzzersPressed,
+  ITeamLockoutsChanged, IUnlockTeams,
   TLanguage,
   BuzzerHelper,
   ModesHelper,
@@ -516,6 +517,16 @@ export class GameService implements OnDestroy {
       case EPacketTypes.SET_BUZZER_LOCK:
         this.handleSetBuzzerLockPacket(message as ISetBuzzerLockPacket);
         break;
+      case EPacketTypes.TEAM_LOCKOUTS_CHANGED: {
+        const update = message as ITeamLockoutsChanged;
+        const state = this.currentGameState;
+        if (state && state.currentQuestionNumber === update.currentQuestionNumber) {
+          state.lockoutRevision = update.lockoutRevision;
+          state.lockedOutTeamIds = update.lockedOutTeamIds;
+          state.setBuzzerLock = update.setBuzzerLock;
+        }
+        break;
+      }
       case EPacketTypes.RESET_SERVER:
         this.handleResetServerPacket(message as IResetServerPacket);
         break;
@@ -900,16 +911,19 @@ export class GameService implements OnDestroy {
     const copies = (teams ?? []).map(team => ({...team}));
     const savedTeamIds = new Map<ITeam, string>(copies.map(team => [team, team.teamId]));
     const mappedTeams = this.setCurrentBuzzerIdsToTeams(copies);
-    if (gameState?.markedTeamIds == null) {
+    if (!gameState) {
       return {teams: mappedTeams, gameState};
     }
     const newTeamIds = new Map<string, string>();
     mappedTeams.forEach(team => newTeamIds.set(savedTeamIds.get(team), team.teamId));
+    const remap = (ids?: string[]) => Array.isArray(ids) ? ids.filter(id => newTeamIds.has(id)).map(id => newTeamIds.get(id)) : [];
     return {
       teams: mappedTeams,
       gameState: {
         ...gameState,
-        markedTeamIds: gameState.markedTeamIds.filter(id => newTeamIds.has(id)).map(id => newTeamIds.get(id))
+        markedTeamIds: remap(gameState.markedTeamIds),
+        lockedOutTeamIds: remap(gameState.lockedOutTeamIds),
+        gradedTeamId: newTeamIds.get(gameState.gradedTeamId)
       }
     };
   }
@@ -1299,6 +1313,12 @@ export class GameService implements OnDestroy {
 
   public releaseBuzzerLock(): void {
     this.webSocketService.send<ISetBuzzerLockPacket>(PacketHelper.makeBuzzerLockPacket(false));
+  }
+
+  public unlockTeams(teamId: string | null): void {
+    this.webSocketService.send<IUnlockTeams>({
+      packetType: EPacketTypes.UNLOCK_TEAMS, teamId, lockoutRevision: this.currentGameState.lockoutRevision
+    });
   }
 
   /**

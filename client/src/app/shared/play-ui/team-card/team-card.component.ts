@@ -55,6 +55,14 @@ export class TeamCardComponent implements OnInit, DoCheck, OnDestroy {
 
   constructor(private game: GameService) { }
 
+  public get lockedOut(): boolean {
+    return !!this.game.getGameStateData()?.lockedOutTeamIds?.includes(this.team.teamId);
+  }
+
+  public unlock(): void {
+    this.game.unlockTeams(this.team.teamId);
+  }
+
   ngOnInit(): void {
     // after a reload or a master rejoining, show the team that buzzed
     this.isMarked = !!this.game.getGameStateData()?.markedTeamIds?.includes(this.team.teamId);

@@ -10,7 +10,7 @@
     "transpile": "tsc",
     "start": "node dist/server/main.js",
     "startDev": "../scripts/open_serial.sh & npm run transpile && npm run start -- --dev=1",
-    "test": "npm run transpile && node --test dist/server/tests/theme.spec.js dist/server/tests/registration.spec.js"
+    "test": "npm run transpile && node --test dist/server/tests/theme.spec.js dist/server/tests/registration.spec.js dist/server/tests/lockouts.spec.js"
   },
   "keywords": [],
   "author": "Patrick M. Aufdermauer",

@@ -31,7 +31,9 @@ The name of the game and where it is stored, and two settings for the whole game
   media. For example: play the video first, and show the answers after it. Single questions can do it differently.
 - **Scoring** (*Wertung*): what an answer graded as **double** is worth (not possible, the points + 1, or double points),
   and what a **wrong answer** costs (the question's points, 1 point, or nothing). A new game has no double grade and no
-  deduction.
+  deduction. Under **After a wrong answer** choose **Lock the team out until the next question** for
+  one try per team. By default all teams can try again, including in existing games. You can combine
+  this rule with any deduction.
 
 ![The game's settings in the editor: media questions and scoring](images/editor-game.png)
 

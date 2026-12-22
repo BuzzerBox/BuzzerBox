@@ -50,8 +50,7 @@ export interface IExtensionHost {
     enableBoxBuzzers(): void;
 
     /**
-     * Returns true before play when the controller must release immediately. During play the first
-     * eligible press locks the buzzers until the regular release.
+     * True when the controller must release immediately, including a rejected input during open play.
      */
     pressBuzzer(buzzerId: string): boolean;
 
@@ -66,6 +65,9 @@ export interface IExtensionHost {
      * reset) or by an extension, whose ID is the origin (undefined for the others).
      */
     onLockReleased(callback: (origin: string | undefined) => void): void;
+
+    /** The complete set of buzzer IDs disabled for this question, independent of the current buzz. */
+    onBuzzerLockoutsChanged(callback: (buzzerIds: string[]) => void): void;
 
     /**
      * The value of a setting of buzzerbox.txt as the box applied it when the server started (see BoxSettingsService),

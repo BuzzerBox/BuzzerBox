@@ -103,20 +103,31 @@ Knopf für die Buzzer.
 3. Bewerte sie:
    - **Richtig**: Das Team bekommt die Punkte der Frage, und die richtigen Antworten werden gezeigt. Die Buzzer bleiben
      bis zur nächsten Frage gesperrt.
-   - **Falsch**: Je nach Spiel verliert das Team Punkte oder nichts. Die Buzzer werden freigegeben, und die anderen
-     Teams dürfen buzzern.
+   - **Falsch** zieht je nach Einstellung Punkte ab. Alle ungesperrten Teams dürfen wieder buzzern.
    - **Doppelt** oder **Bonus**, wenn das Spiel es erlaubt: die doppelten Punkte, oder die Punkte plus eins.
    - **Später bewerten**: schließt das Fenster. Die Buzzer bleiben gesperrt, und der große Knopf **Bewerten** öffnet es
      wieder.
-   - **Ohne Wertung freigeben**: Niemand bekommt Punkte, und alle Teams dürfen wieder buzzern.
+   - **Ohne Wertung freigeben** vergibt keine Punkte. Alle ungesperrten Teams dürfen wieder buzzern.
 
 ![Die Antwort bewerten: Die Antwort des Teams ist gewählt, und „Richtig“ vergibt den Punkt](../images/grade-dialog.png)
+
+**Ein Versuch pro Team.** Standardmäßig darf auch das Team, das falsch geantwortet hat, erneut buzzern.
+Hast du die Sperre unter [Wertung](creating-games.md) aktiviert, setzt es nach **Falsch** für diese Frage aus.
+Auf der Teamkarte erscheint beim Master und auf der Anzeige ein Schloss mit **Gesperrt**.
+Wähle **Entsperren** auf der Teamkarte oder **Alle entsperren** über der Fragennavigation.
+Einen Punktabzug korrigierst du separat. Antwortet gerade ein anderes Team, behält es das Wort,
+auch nach **Später bewerten**. Eine Buzzerfreigabe hebt keine Teamsperre auf.
+
+Sind alle Teams gesperrt, kannst du die Lösung zeigen, Teams entsperren oder die Frage wechseln.
+Das Spiel wartet auf deine Entscheidung. Vor- und Zurückblättern hebt alle Sperren auf.
+Beim Neuladen und Fortsetzen bleiben sie erhalten. An älteren Boxen kann ein gesperrter Kabelbuzzer
+kurz aufleuchten. Sein Druck zählt trotzdem nicht.
 
 **Fragen mit mehreren richtigen Antworten** (mehr als eine Antwortmöglichkeit als richtig angehakt) gehen nach einer
 richtigen Antwort weiter, bis alle richtigen Antworten gefunden sind:
 
 - Tippe die Antwort an, die das Team gegeben hat, dann **Richtig**: Das Team bekommt seine Punkte, nur diese Antwort
-  leuchtet auf, und die Buzzer werden für alle Teams freigegeben, auch für das Team, das gerade geantwortet hat. Die
+  leuchtet auf, und alle ungesperrten Teams dürfen wieder buzzern, auch das Team, das gerade geantwortet hat. Die
   Anzeige sagt *Es gibt noch weitere richtige Antworten*, ohne wie viele; du siehst, wie viele schon gefunden sind, zum
   Beispiel *2 von 4 Antworten gefunden*. Ist die letzte gefunden,
   bleiben die Buzzer gesperrt wie nach jeder richtigen Antwort.
@@ -127,9 +138,9 @@ Nach **Richtig** zeigt die Anzeige die richtige Antwort und den neuen Punktestan
 
 ![Die Anzeige nach einer richtigen Antwort](../images/screen-correct.jpg)
 
-Der große Knopf in der Mitte kann die Buzzer auch jederzeit **freigeben** (**Buzzer freigeben**), ohne zu bewerten. Bevor
+Der große Knopf in der Mitte kann die Buzzer auch **freigeben** (**Buzzer freigeben**), ohne zu bewerten. Bevor
 die Antwort bewertet ist, fragt er nach, denn die Antwort des Teams bliebe ohne Punkte. Nach **Richtig** zeigt er, dass
-die Antwort des Teams gewertet ist, und gibt ohne Nachfrage frei: Das Team behält seine Punkte, und alle Teams dürfen
+die Antwort des Teams gewertet ist, und gibt ohne Nachfrage frei. Das Team behält seine Punkte und alle ungesperrten Teams dürfen
 wieder buzzern. An einer Box mit kabelgebundenen Buzzern macht ihr Freigabe-Taster dasselbe.
 
 **Punkte von Hand.** Jedes Team hat Knöpfe, um einen Punkt hinzuzufügen oder abzuziehen und um die Punkte der aktuellen

@@ -90,6 +90,13 @@
   margin: 12px 0 4px;
 }
 
+@media (max-width: 760px) {
+  .lockout-options {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .media-defaults-kind h3 {
   margin: 16px 0 0;
 }

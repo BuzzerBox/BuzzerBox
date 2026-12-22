@@ -333,6 +333,22 @@ describe('GameService', () => {
       receive({packetType: EPacketTypes.PRESETUP_AVAILABLE_INFO, availableBuzzers} as IGamePacket);
     };
 
+    it('[CU0311] remaps saved lockouts independently of marks and drops missing buzzers', () => {
+      accept([box('new0'), udp('02')]);
+      const saved = [
+        {name: 'Box', buzzerId: 'old0', teamId: 'old0', buzzerIndex: 0},
+        {name: 'Radio', buzzerId: 'udp:02', teamId: 'udp:02', buzzerIndex: 2}
+      ];
+      const state = {lockedOutTeamIds: ['old0', 'udp:02', 'missing']} as IGameState;
+      const mapped = service.mapTeamsToBuzzers(saved, state);
+      expect(mapped.gameState.lockedOutTeamIds).toEqual(['new0', 'udp:02']);
+      expect(state.lockedOutTeamIds).toEqual(['old0', 'udp:02', 'missing']);
+      const solved = service.mapTeamsToBuzzers(saved, {...state, markedTeamIds: ['old0'], gradedTeamId: 'old0', lockedOutTeamIds: ['udp:02']});
+      expect(solved.gameState.gradedTeamId).toBe('new0');
+      expect(solved.gameState.markedTeamIds).toEqual(['new0']);
+      expect(solved.gameState.lockedOutTeamIds).toEqual(['udp:02']);
+    });
+
     it('[CU0201] takes the buzzers the server found later and tells about them', () => {
       accept([box('b0'), box('b1')]);
       const seen: IBuzzer[][] = [];
