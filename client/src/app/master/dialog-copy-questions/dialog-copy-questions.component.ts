@@ -2,12 +2,13 @@ import {t} from '../../i18n/i18n';
 import {Component, Inject} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {IGameInfo, IQuestion, IStorageLocation, MediaHelper, TMediaKind} from '../../../../../shared/shared';
+import {Rounds, IGameInfo, IQuestion, IStorageLocation, MediaHelper, TMediaKind} from '../../../../../shared/shared';
 import {IGameRef, StorageService} from '../../services/storage.service';
 
 export interface IDialogCopyQuestionsData {
   // the game the questions are added to, whose media get the copies
   game: IGameRef;
+  requireComplete?: boolean;
 }
 
 /**
@@ -30,6 +31,7 @@ export class DialogCopyQuestionsComponent {
   public gameName: string | null = null;
   // the questions of the chosen game's latest version
   public questions: IQuestion[] | null = null;
+  public origins: string[] = [];
   public version: number | null = null;
   public selected = new Set<number>();
   public loading = false;
@@ -71,7 +73,17 @@ export class DialogCopyQuestionsComponent {
     try {
       const definition = await this.storage.getVersion(ref, 'latest');
       if (this.gameName === gameName) {
-        this.questions = definition.questions ?? [];
+        this.origins = [];
+        this.questions = definition.rounds ? Rounds.groups(definition.rounds).flatMap(({round, reserve, tile, questions}) => {
+          let name = round.name;
+          if (reserve) { name += ' · ' + t('rounds.reserve'); }
+          if (round.mode === 'jeopardy' && tile) {
+            name += ' · ' + round.categories.find(c => c.id === tile.categoryId).name
+              + ' · ' + round.levels.find(l => l.id === tile.levelId).value;
+          }
+          this.origins.push(...questions.map(() => name));
+          return questions;
+        }) : definition.questions ?? [];
         this.version = definition.version;
       }
     } catch (e) {
@@ -129,7 +141,13 @@ export class DialogCopyQuestionsComponent {
     this.error = null;
     try {
       const indexes = [...this.selected].sort((a, b) => a - b);
-      const result = await this.storage.copyQuestions(this.data.game, {location: this.location, gameName: this.gameName}, this.version, indexes);
+      if (this.data.requireComplete && indexes.some(i => Rounds.problem(this.questions[i], false))) {
+        this.error = t('rounds.copyIncomplete');
+        return;
+      }
+      const selection = this.origins.length ? indexes.map(i => this.questions[i].id) : indexes;
+      const result = await this.storage.copyQuestions(this.data.game, {location: this.location, gameName: this.gameName},
+        this.version, selection);
       if (result.missingMedia.length) {
         this.snackBar.open(t('copyQuestions.missingMedia', {media: result.missingMedia.join(', ')}), t('common.ok'), {duration: 8000});
       }

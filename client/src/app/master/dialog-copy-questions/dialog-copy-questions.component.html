@@ -32,7 +32,7 @@
         <li>
           <mat-checkbox [checked]="selected.has(i)" (change)="toggle(i)">
             <span class="number">{{i + 1}}.</span>
-            <span class="text">{{question.text}}</span>
+            <span class="text">@if (origins[i]) { <small>{{origins[i]}} · </small> }{{question.text}}</span>
             @if (getMediaIcon(question); as icon) {
               <mat-icon class="media-icon">{{icon}}</mat-icon>
             }

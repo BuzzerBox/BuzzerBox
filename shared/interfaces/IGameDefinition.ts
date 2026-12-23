@@ -4,11 +4,11 @@ import {IGameState, IMediaQuestionDefaults, IQuestion, IScoring, ITeam} from '..
  * The format of game, state and bundle files; the savegames from before (CURRENT_SAVEGAME_VERSION) had teams,
  * questions and progress in one file
  */
-export const CURRENT_GAME_FORMAT_VERSION = 4;
+export const CURRENT_GAME_FORMAT_VERSION = 5;
 
 /**
  * One version of a game: its questions. The latest version is a draft until a game is started with it (playedAt):
- * saving it in the editor again overwrites it. After that it never changes, and saving adds a new version, so a state
+ * editing it updates the draft unless it would become unplayable. After that it never changes, and saving adds a new version, so a state
  * always plays the questions it was started with.
  */
 export interface IGameDefinition {
@@ -31,7 +31,9 @@ export interface IGameDefinition {
      * The media of the questions (mediaDetails.fileSrc and slides) are paths relative to the game's media folder, with
      * "/" between folders
      */
-    questions: IQuestion[];
+    rounds: import('./IRound').IRound[];
+    /** Read only at the legacy boundary. */
+    questions?: IQuestion[];
     /**
      * How media questions start, for each kind of media, unless a question has its own initialConfig. Versions saved
      * before it existed have an initialConfig in every media question.

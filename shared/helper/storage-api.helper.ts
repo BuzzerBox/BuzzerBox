@@ -21,14 +21,14 @@
  *                                                                      move deletes the original; within the same
  *                                                                      location move renames it; → IGameInfo of the copy
  * - GET    {BASE_PATH}/locations/:id/games/:game/versions/:version   → IGameDefinition; :version can be "latest"
- * - POST   {BASE_PATH}/locations/:id/games/:game/versions            ← {questions, mediaDefaults?, scoring?, ext?, baseVersion?};
+ * - POST   {BASE_PATH}/locations/:id/games/:game/versions            ← {rounds, mediaDefaults?, scoring?, ext?, baseVersion?};
  *                                                                      → IGameVersionInfo & {unchanged, overwritten} of
  *                                                                      the saved version, or of the latest if nothing
  *                                                                      changed. It overwrites the latest version if that
  *                                                                      is a draft and baseVersion, the version the
- *                                                                      questions were edited from; else it adds one
+ *                                                                      questions were edited from, unless playability is lost
  * - DELETE {BASE_PATH}/locations/:id/games/:game/versions/:version   only versions without states
- * - POST   {BASE_PATH}/locations/:id/games/:game/copy-questions      ← {fromLocation, fromGame, fromVersion, indexes};
+ * - POST   {BASE_PATH}/locations/:id/games/:game/copy-questions      ← {fromLocation, fromGame, fromVersion, questionIds};
  *                                                                      copies the media of these questions of another
  *                                                                      game (or this one) into this game's media;
  *                                                                      → IQuestionCopyResult. Media that are there

@@ -38,3 +38,12 @@ Playwright runs the client and server together with virtual buzzers.
 | [CE0028](CE0028.md) | A correct partial answer lets its team retry while earlier exclusions remain. |
 | [CE0029](CE0029.md) | Partial and complete exclusions survive client reloads and resuming a saved game. |
 | [CE0030](CE0030.md) | Individual and collective unlock both preserve deferred grading for the current team. |
+| [CE0031](CE0031.md) | The host confirms a round change and opens buzzing separately while scores carry over. |
+| [CE0032](CE0032.md) | Reload and saved resume both restore the intermission. |
+| [CE0033](CE0033.md) | Incomplete reserve questions stay in the editor and out of play and media checks. |
+| [CE0034](CE0034.md) | The board editor saves unfinished pools and links directly to the missing solution. |
+| [CE0035](CE0035.md) | Copying, moving and removing a category preserve every pool question. |
+| [CE0036](CE0036.md) | Changing a populated round mode twice keeps a single copy of each question. |
+| [CE0037](CE0037.md) | The version selector keeps an unplayed classic version available beside a mixed draft. |
+| [CE0038](CE0038.md) | A previously saved classic game can resume beside a newer Jeopardy draft. |
+| [CE0039](CE0039.md) | Transferring a board preserves pools and reports missing image and slideshow paths. |

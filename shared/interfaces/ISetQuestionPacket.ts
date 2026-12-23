@@ -3,7 +3,11 @@ import {IGamePacket, EPacketTypes} from '../shared';
 export interface ISetQuestionPacket extends IGamePacket {
     packetType: EPacketTypes.SET_QUESTION;
     /**
-     * If a number is sent, then it the question with that ID shall be set
+     * Local destination index, checked against targetId in the active round.
      */
     set: number;
+    targetId?: string;
+    /** Screens receive the public question only when it opens. */
+    screenQuestion?: import('./IRound').IStoredQuestion;
+    state?: import('./IGameState').IGameState;
 }

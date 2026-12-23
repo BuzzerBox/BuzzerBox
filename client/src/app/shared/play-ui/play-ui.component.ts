@@ -1,3 +1,4 @@
+import {t} from '../../i18n/i18n';
 import {Component, HostBinding, Input, OnDestroy, OnInit} from '@angular/core';
 import {GameService} from '../../services/game.service';
 import {
@@ -63,10 +64,11 @@ export class PlayUiComponent implements OnInit, OnDestroy {
   // kept to remove the very same listener again
   private readonly keydownListener = (event: KeyboardEvent) => this.handleKeyboardEvent(event);
 
-  constructor(private game: GameService, private dialog: MatDialog) { }
+  constructor(public game: GameService, private dialog: MatDialog) { }
 
   ngOnInit(): void {
     this.currentQuestion = this.game.getCurrentQuestion();
+    if (!this.preview) { this.game.setCallbackUpdateCurrentQuestion(this.callbackUpdateCurrentQuestion.bind(this)); }
     if (!this.isMaster) {
       // the theme of this game, for the whole page and the waiting screen after it
       this.displaySubscription = this.game.observeDisplayTheme().subscribe(display => {
@@ -78,7 +80,6 @@ export class PlayUiComponent implements OnInit, OnDestroy {
       if (this.preview) {
         return;
       }
-      this.game.setCallbackUpdateCurrentQuestion(this.callbackUpdateCurrentQuestion.bind(this));
       this.game.setCallbackEndGame(this.callbackEndGame.bind(this));
       this.markTeamSubscription = this.game.observeMarkTeamPackets().subscribe(this.onMarkTeamPacket.bind(this));
       // There is some angular directive to achieve the binding of a listener (@HostListener) but it is not possible to remove that binding
@@ -168,17 +169,27 @@ export class PlayUiComponent implements OnInit, OnDestroy {
     return this.game.hasNextQuestion();
   }
 
+  get betweenRounds(): boolean {
+    return this.game.getGameStateData()?.phase === 'intermission';
+  }
+
+  advanceRound(name: string): void {
+    if (window.confirm(t('rounds.confirm', {name}))) { this.game.advanceRound(); }
+  }
+
   public endGame(): void {
     DialogConfirmEndingGameComponent.confirmAndEndGame(this.dialog, this.game);
   }
 
   // TODO implement this as observable instead of this callback fizzle
   private callbackUpdateCurrentQuestion(): void {
+    this.buzzBanner = null;
     this.currentQuestion = this.game.getCurrentQuestion();
   }
 
   ngOnDestroy(): void {
     SubscriptionsHelper.cleanUpSubscriptions(this.setQuestionPacketSubscription, this.markTeamSubscription);
+    if (!this.preview) { this.game.setCallbackUpdateCurrentQuestion(null); }
     this.displaySubscription?.unsubscribe();
     clearTimeout(this.buzzBannerTimeout);
     if (!this.isMaster) {

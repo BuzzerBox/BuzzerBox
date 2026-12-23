@@ -31,9 +31,14 @@
   @if (bundle) {
     <div class="details">
       <p>
-        {{(bundle.game.questions.length === 1 ? 'import.questions.one' : 'import.questions.other') | transloco: {count: bundle.game.questions.length} }}
+        {{(questionCount === 1 ? 'import.questions.one' : 'import.questions.other') | transloco: {count: questionCount} }}
+        @if (reserveCount) { · {{'rounds.reserve' | transloco}} {{reserveCount}} }
+        @if (startBlock) { · {{('rounds.' + startBlock) | transloco}} }
         @if (bundle.state) {
+          @if (bundle.game.rounds.length > 1) { · {{roundName}} }
+          @if (bundle.state.gameState.phase === 'intermission') { · {{'rounds.pause' | transloco}} } @else {
           {{'import.withState' | transloco: {teams: bundle.state.teams.length, question: bundle.state.gameState.currentQuestionNumber + 1} }}
+          }
         }
       </p>
       <form class="name" (ngSubmit)="import()">

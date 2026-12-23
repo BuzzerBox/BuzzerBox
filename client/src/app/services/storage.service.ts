@@ -221,10 +221,10 @@ export class StorageService {
    * if it is a draft and they were edited from it (baseVersion), else as a new version. The extensions' data
    * (IGameDefinition.ext) of the version it was edited from is saved again as it was.
    */
-  public saveVersion(ref: IGameRef, questions: IQuestion[], mediaDefaults: IMediaQuestionDefaults, scoring?: Partial<IScoring>,
+  public saveVersion(ref: IGameRef, rounds: import('../../../../shared/shared').IRound[], mediaDefaults: IMediaQuestionDefaults, scoring?: Partial<IScoring>,
                      ext?: Record<string, unknown>, baseVersion?: number | null): Promise<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}> {
     return this.http.post<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}>(this.gameUrl(ref, 'versions'),
-      {questions, mediaDefaults, scoring, ext, baseVersion: baseVersion ?? undefined}, {headers: this.headers()}).toPromise();
+      {rounds, mediaDefaults, scoring, ext, baseVersion: baseVersion ?? undefined}, {headers: this.headers()}).toPromise();
   }
 
   /**
@@ -232,9 +232,10 @@ export class StorageService {
    * @param version the version they are from; null for the latest
    * @param indexes of the questions in that version
    */
-  public async copyQuestions(ref: IGameRef, from: IGameRef, version: number | null, indexes: number[]): Promise<IQuestionCopyResult> {
+  public async copyQuestions(ref: IGameRef, from: IGameRef, version: number | null, indexes: number[] | string[]): Promise<IQuestionCopyResult> {
     const result = await this.http.post<IQuestionCopyResult>(this.gameUrl(ref, 'copy-questions'),
-      {fromLocation: from.location.id, fromGame: from.gameName, fromVersion: version, indexes}, {headers: this.headers()}).toPromise();
+      {fromLocation: from.location.id, fromGame: from.gameName, fromVersion: version,
+        ...(typeof indexes[0] === 'string' ? {questionIds: indexes} : {indexes})}, {headers: this.headers()}).toPromise();
     this.gameMediaChangedSubject.next(ref);
     return result;
   }

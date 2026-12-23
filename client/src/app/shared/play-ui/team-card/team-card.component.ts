@@ -118,6 +118,7 @@ export class TeamCardComponent implements OnInit, DoCheck, OnDestroy {
    * What the current question is worth
    */
   public getQuestionPoints(): number {
+    if (this.game.getGameStateData()?.phase === 'intermission') { return 1; }
     return GameService.getQuestionPoints(this.game.getCurrentQuestion());
   }
 

@@ -21,3 +21,11 @@ Run `npm test` from `server`. Theme tests use temporary directories. Registratio
 | [SU0013](SU0013.md) | A rename keeps exclusions while a replacement team starts eligible with zero points. |
 | [SU0014](SU0014.md) | Setup deduplicates saved exclusions and clears them for games with the rule off. |
 | [SU0015](SU0015.md) | Serial input filtering, echo handling and resynchronization preserve the active buzz. |
+| [SU0016](SU0016.md) | A mixed draft preserves the last playable version even before its first game. |
+| [SU0017](SU0017.md) | Loading and resuming a played format 4 game leaves its original definition untouched. |
+| [SU0018](SU0018.md) | Invalid boards, duplicate IDs and unknown modes or formats fail validation. |
+| [SU0019](SU0019.md) | Archive and question transfers include protected media from pools and reserves. |
+| [SU0020](SU0020.md) | Round transitions block buzzers and reject invalid, duplicate and delayed commands. |
+| [SU0021](SU0021.md) | The server checks the stored version before accepting a shortened setup. |
+| [SU0022](SU0022.md) | Mixed archives and JSON preserve stable progress when the local version number changes. |
+| [SU0023](SU0023.md) | Replacing the master during asynchronous validation prevents the previous setup from starting. |

@@ -8,6 +8,10 @@ The box opens its own WiFi and needs no internet. The person hosting joins that 
 a browser, and runs the game from there. The TV on the box's HDMI port shows the *screen*. The first team to press its
 buzzer locks out the others, and the game master grades the answer.
 
+A quiz can include several classic rounds with a shared score. The [editor](docs/user/creating-games.md)
+also saves draft Jeopardy boards with a separate question pool for each tile. Only versions made
+entirely of complete classic rounds can be played.
+
 **Website:** [buzzerbox.github.io](https://buzzerbox.github.io/)
 
 <table>

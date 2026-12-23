@@ -7,7 +7,7 @@ Each test definition has one entry. A parameterized test may produce multiple re
 | --- | --- | --- |
 | [Client unit](client/unit/README.md) | CU | Angular components, services and helpers |
 | [Client end-to-end](client/e2e/README.md) | CE | Browser sessions interacting through the game server |
-| [Server unit](server/unit/README.md) | SU | Theme storage and archive handling in temporary directories |
+| [Server unit](server/unit/README.md) | SU | Game and theme storage, archive transfers, scoring, buzzers and round transitions |
 | [Firmware unit](firmware/unit/README.md) | FU | Wireless buzzer logic on a host computer |
 
 Search for the ID in test names or reports.

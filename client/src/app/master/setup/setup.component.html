@@ -44,7 +44,7 @@
 </ng-template>
 
 <app-toolbar-master [showHomeIcon]="true"></app-toolbar-master>
-<mat-horizontal-stepper linear="true">
+<mat-horizontal-stepper linear="true" (selectionChange)="$event.selectedIndex === 2 && checkMedia()">
   <mat-step [completed]="ref !== null">
     <ng-template matStepLabel>{{'setup.step.game' | transloco}}</ng-template>
     @if (loading) {
@@ -92,12 +92,109 @@
       </div>
     }
   </mat-step>
-  <mat-step [stepControl]="questionsFormGroup" [label]="'setup.step.questions' | transloco">
-    <!--    <ng-template [ngIf]="showQuestions">-->
-    <!--    <ng-template>-->
-    <form #questionForm [formGroup]="questionsFormGroup" id="questionForm" (input)="onQuestionsChanged()" (change)="onQuestionsChanged()">
-      <!--    <form #questionForm [formGroup]="testObs | async" id="questionForm">-->
-      <mat-accordion class="example-headers-align" cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+  <mat-step [completed]="canSave" [label]="'rounds.list' | transloco">
+    <div class="rounds" [attr.inert]="saving ? '' : null">
+      <nav [attr.aria-label]="'rounds.list' | transloco">
+        @for (r of editor.rounds; track r.id; let i = $index) {
+          <button type="button" class="round-tab" [attr.aria-current]="editor.round === r" (click)="openGroup(r)">
+            <strong>{{i + 1}} · {{r.name}}</strong>
+            <span>{{('rounds.' + r.mode + 'Mode') | transloco}} · {{roundSummary(r)}}</span>
+          </button>
+        }
+        <button mat-stroked-button (click)="addRound(false)">+ {{'rounds.classicMode' | transloco}}</button>
+        <button mat-stroked-button (click)="addRound(true)">+ Jeopardy</button>
+      </nav>
+      <div class="round-actions">
+        <label>{{'rounds.name' | transloco}}
+          <input [value]="editor.round.name" (input)="editor.round.name = $any($event.target).value; onQuestionsChanged()">
+        </label>
+        <button mat-button [disabled]="editor.round === editor.rounds[0]" (click)="reorderRound(-1)">↑ {{'rounds.earlier' | transloco}}</button>
+        <button mat-button [disabled]="editor.round === editor.rounds.at(-1)" (click)="reorderRound(1)">↓ {{'rounds.later' | transloco}}</button>
+        <button mat-button (click)="changeRound(false)">{{'rounds.switch' | transloco}}</button>
+        <button mat-button [disabled]="editor.rounds.length < 2" (click)="changeRound(true)">{{'rounds.delete' | transloco}}</button>
+      </div>
+      @if (editor.board; as board) {
+        <p class="draft-note">{{'rounds.jeopardy' | transloco}}</p>
+        <div class="board-scroll">
+          <table class="pool-grid">
+            <thead>
+              <tr>
+                <th scope="col">{{'setup.question.points' | transloco}}</th>
+                @for (column of board.categories; track column.id; let i = $index) {
+                  <th scope="col">
+                    <input [attr.aria-label]="('rounds.category' | transloco) + ' ' + (i + 1)" [value]="column.name"
+                      (input)="column.name = $any($event.target).value; onQuestionsChanged()">
+                    <div class="axis">
+                      <button [disabled]="$first" [attr.aria-label]="'rounds.earlier' | transloco" (click)="updateAxis('categories', i, -1)">←</button>
+                      <button [disabled]="board.categories.length === 1" [attr.aria-label]="'rounds.removeColumn' | transloco" (click)="updateAxis('categories', i)">×</button>
+                      <button [disabled]="$last" [attr.aria-label]="'rounds.later' | transloco" (click)="updateAxis('categories', i, 1)">→</button>
+                    </div>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (level of board.levels; track level.id; let i = $index) {
+                <tr>
+                  <th scope="row">
+                    <input type="number" min="1" step="1" [attr.aria-label]="('rounds.level' | transloco) + ' ' + (i + 1)"
+                      [value]="level.value" (change)="level.value = $any($event.target).valueAsNumber; onQuestionsChanged()">
+                    <div class="axis">
+                      <button [disabled]="$first" [attr.aria-label]="'rounds.earlier' | transloco" (click)="updateAxis('levels', i, -1)">↑</button>
+                      <button [disabled]="board.levels.length === 1" [attr.aria-label]="'rounds.removeRow' | transloco" (click)="updateAxis('levels', i)">×</button>
+                      <button [disabled]="$last" [attr.aria-label]="'rounds.later' | transloco" (click)="updateAxis('levels', i, 1)">↓</button>
+                    </div>
+                  </th>
+                  @for (column of board.categories; track column.id) {
+                    @let tile = editor.tile(column.id, level.id);
+                    <td>
+                      <button class="pool" [id]="'tile-' + tile.id" [class.active]="editor.group?.tile === tile"
+                        [class.empty]="!tile.questions.length" (click)="openGroup(board, tile)">
+                        <span class="cdk-visually-hidden">{{column.name}} · {{level.value}}</span>
+                        <strong>{{tile.questions.length || ('rounds.empty' | transloco)}}</strong>
+                        @if (tileErrors(tile); as n) { <span>{{'rounds.errors' | transloco: {count: n} }}</span> }
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <button mat-button (click)="updateAxis('categories')">+ {{'rounds.category' | transloco}}</button>
+        <button mat-button (click)="updateAxis('levels')">+ {{'rounds.level' | transloco}}</button>
+      } @else {
+        <button mat-stroked-button (click)="openGroup(editor.round)">{{'rounds.active' | transloco}}</button>
+      }
+      <button mat-stroked-button (click)="openGroup(editor.round, undefined, true)">
+        {{'rounds.reserve' | transloco}} ({{editor.round.unassignedQuestions.length}})
+      </button>
+      @if (editor.structuralError) { <p class="error" role="alert">{{'rounds.structure' | transloco}}</p> }
+      @if (editor.group; as group) {
+        <div class="round-actions">
+          <h3>{{editor.label(group)}}</h3>
+          @if (group.tile) { <button mat-button (click)="closePool()">{{'rounds.close' | transloco}}</button> }
+          @if (editor.selected.size) {
+            <label>{{'rounds.to' | transloco}}
+              <select #target>
+                @for (dest of editor.groups; track dest.questions; let i = $index) {
+                  <option [value]="i">{{editor.label(dest)}}</option>
+                }
+              </select>
+            </label>
+            <button mat-flat-button (click)="transfer(+target.value, false)">{{'rounds.move' | transloco}}</button>
+            <button mat-stroked-button (click)="transfer(+target.value, true)">{{'rounds.copy' | transloco}}</button>
+          }
+        </div>
+        @if (!questionFormGroupNames.length) {
+          <button mat-button (click)="addQuestionToFormGroup()">{{'setup.question.add' | transloco}}</button>
+          <button mat-button (click)="openCopyQuestionsDialog()">{{'copyQuestions.open' | transloco}}</button>
+        }
+      }
+    </div>
+    <form #questionForm [formGroup]="questionsFormGroup" id="questionForm" [attr.inert]="saving ? '' : null" (input)="onFormEdit($event)" (change)="onFormEdit($event)">
+      @if (editor.group) {
+      <mat-accordion class="example-headers-align"  cdkDropList (cdkDropListDropped)="dropQuestion($event)">
         @for (questionFormGroupName of questionFormGroupNames; track questionFormGroupName; let i = $index) {
           <mat-expansion-panel hideToggle [expanded]="step === i" (opened)="setStep(i)" cdkDrag>
             <mat-expansion-panel-header>
@@ -118,10 +215,11 @@
                       }
                     </span>
                   }
-                  <span class="panel-header-info">{{getPointsText(questionFormGroupName)}}</span>
-                  <mat-icon class="valid-icon" [class.green-icon]="questionsFormGroup.controls[questionFormGroupName]?.valid"
-                            [title]="(questionsFormGroup.controls[questionFormGroupName]?.valid ? 'setup.question.complete' : 'setup.question.incomplete') | transloco">
-                    {{questionsFormGroup.controls[questionFormGroupName]?.valid ? 'check_circle' : 'radio_button_unchecked'}}
+                  @if (!editor.group.tile) { <span class="panel-header-info">{{getPointsText(questionFormGroupName)}}</span> }
+                  @let complete = isComplete(questionFormGroupName);
+                  <mat-icon class="valid-icon" [class.green-icon]="complete"
+                            [title]="(complete ? 'setup.question.complete' : 'setup.question.incomplete') | transloco">
+                    {{complete ? 'check_circle' : 'radio_button_unchecked'}}
                   </mat-icon>
                   <button mat-icon-button type="button" (click)="removeQuestion(i, $event)" [title]="'setup.question.delete' | transloco">
                     <mat-icon>delete</mat-icon>
@@ -131,6 +229,15 @@
             </mat-expansion-panel-header>
 
             <div class="question-card" [formGroupName]="questionFormGroupName">
+              @if (getQuestionFormGroup(questionFormGroupName).get('origin').value; as origin) {
+                <p class="hint">{{'rounds.origin' | transloco}} · {{origin}}</p>
+              }
+              <div class="round-actions">
+                <label><input type="checkbox" data-select-question [checked]="editor.selected.has(getQuestionFormGroup(questionFormGroupName).get('id').value)"
+                  (change)="selectQuestion(questionFormGroupName, $any($event.target).checked)"> {{'rounds.select' | transloco}}</label>
+                <button mat-button type="button" [disabled]="$first" (click)="moveQuestion(i,-1)">↑ {{'rounds.earlier' | transloco}}</button>
+                <button mat-button type="button" [disabled]="$last" (click)="moveQuestion(i,1)">↓ {{'rounds.later' | transloco}}</button>
+              </div>
               <section class="question-section">
                 <h4 class="section-title">{{'common.question' | transloco}}</h4>
                 <div class="question-row">
@@ -138,18 +245,20 @@
                     <mat-label>{{'setup.question.text' | transloco}}</mat-label>
                     <textarea matInput formControlName="text" cdkTextareaAutosize cdkAutosizeMinRows="1"></textarea>
                   </mat-form-field>
+                  @if (!editor.group.tile) {
                   <mat-form-field class="points">
                     <mat-label>{{'setup.question.points' | transloco}}</mat-label>
                     <input matInput type="number" min="1" step="1" formControlName="points">
                     <mat-error>{{'setup.question.pointsError' | transloco}}</mat-error>
                   </mat-form-field>
+                  }
                 </div>
               </section>
 
               <section class="question-section">
                 <div class="section-header">
                   <h4 class="section-title">{{'common.answers' | transloco}}</h4>
-                  <mat-slide-toggle formControlName="answersVisible" (change)="applyShowAnswersState(questionFormGroupName, $event.checked)">{{'setup.question.showAnswers' | transloco}}</mat-slide-toggle>
+                  <mat-slide-toggle formControlName="answersVisible" (change)="applyShowAnswersState(questionFormGroupName, $event.checked); onQuestionsChanged()">{{'setup.question.showAnswers' | transloco}}</mat-slide-toggle>
                 </div>
                 @if (getQuestionFormGroup(questionFormGroupName).get('answersVisible').value) {
                   <div class="answers" formGroupName="answers">
@@ -158,7 +267,7 @@
                                       [class.correct-answer]="isCorrectAnswer(questionFormGroupName, answerIndex)">
                         <mat-label>{{'setup.question.answer' | transloco: {number: answerIndex + 1} }}</mat-label>
                         <input matInput formControlName="text">
-                        <mat-checkbox matSuffix formControlName="isCorrect" class="correct-checkbox" [title]="'setup.question.correctAnswer' | transloco"
+                        <mat-checkbox matSuffix formControlName="isCorrect" (change)="onQuestionsChanged()" class="correct-checkbox" [title]="'setup.question.correctAnswer' | transloco"
                                       [attr.aria-label]="'setup.question.answerIsCorrect' | transloco: {number: answerIndex + 1}"></mat-checkbox>
                         @if (canRemoveAnswer(questionFormGroupName)) {
                           <button mat-icon-button matSuffix type="button" class="remove-answer" (click)="removeAnswer(questionFormGroupName, answerIndex)"
@@ -205,6 +314,13 @@
               </section>
 
               <section class="question-section">
+                @if (!getQuestionFormGroup(questionFormGroupName).get('answersVisible').value &&
+                    (editor.group.tile || editor.group.reserve || getQuestionFormGroup(questionFormGroupName).get('solution').value)) {
+                  <mat-form-field class="notes">
+                    <mat-label>{{'rounds.solution' | transloco}}</mat-label>
+                    <textarea matInput formControlName="solution"></textarea>
+                  </mat-form-field>
+                }
                 <h4 class="section-title">{{'setup.question.notesTitle' | transloco}}</h4>
                 <mat-form-field class="notes">
                   <mat-label>{{'setup.question.notes' | transloco}}</mat-label>
@@ -220,26 +336,38 @@
           </mat-expansion-panel>
         }
       </mat-accordion>
-      <!--<button mat-raised-button (click)="addQuestionToFormGroup()">Frage hinzufügen</button>-->
+      }
+
 
       <div>
         <button mat-button matStepperPrevious>{{'common.back' | transloco}}</button>
-        <button mat-button matStepperNext [disabled]="!questionsFormGroup.valid">{{'common.next' | transloco}}</button>
+        <button mat-button matStepperNext [disabled]="!canSave">{{'common.next' | transloco}}</button>
       </div>
     </form>
   <!--    </ng-template>-->
 </mat-step>
 <mat-step>
   <ng-template matStepLabel>{{'setup.step.save' | transloco}}</ng-template>
-  <p [innerHTML]="(getNumberOfQuestions() === 1 ? 'setup.save.summary.one' : 'setup.save.summary.other') | transloco: {count: getNumberOfQuestions()}"></p>
+  <p [innerHTML]="(editor.count === 1 ? 'setup.save.summary.one' : 'setup.save.summary.other') | transloco: {count: editor.count}"></p>
+  @if (editor.block) { <p class="draft-note">{{('rounds.' + editor.block) | transloco}}</p> }
+  @for (issue of editor.issues; track $index) {
+    <div><button mat-button (click)="showIssue(issue.group, issue.index)">{{editor.label(issue.group)}}
+      @if (issue.index >= 0) { · {{'setup.question.number' | transloco: {number: issue.index + 1} }} }
+      · {{('rounds.error_' + issue.error) | transloco}}</button></div>
+  }
+  @if (mediaWarning) { <p class="error">{{mediaWarning}}</p> }
+  @for (item of missing; track $index) {
+    <div><button mat-button (click)="showIssue(item.group, item.index)">{{editor.label(item.group)}} ·
+      {{'setup.question.number' | transloco: {number: item.index + 1} }} · {{'common.mediaMissing' | transloco}} · {{item.path}}</button></div>
+  }
   @if (saveError) {
     <p class="error"><mat-icon>error</mat-icon>{{saveError}}</p>
   }
   <div>
     <button mat-button matStepperPrevious>{{'common.back' | transloco}}</button>
-    <button mat-raised-button color="primary" [disabled]="saving || !questionsFormGroup.valid" (click)="saveGame()">{{'setup.save.save' | transloco}}</button>
+    <button mat-raised-button color="primary" [disabled]="!canSave" (click)="saveGame()">{{'setup.save.save' | transloco}}</button>
     @if (savedVersion !== null) {
-      <button mat-button (click)="playSavedVersion()"><mat-icon>play_arrow</mat-icon> {{'setup.save.play' | transloco: {version: savedVersion} }}</button>
+      <button mat-button [disabled]="!!editor.block" (click)="playSavedVersion()"><mat-icon>play_arrow</mat-icon> {{'setup.save.play' | transloco: {version: savedVersion} }}</button>
       <a mat-button [routerLink]="managerUrl">{{'setup.toManager' | transloco}}</a>
     }
   </div>

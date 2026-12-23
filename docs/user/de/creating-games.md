@@ -10,11 +10,10 @@ Wähle oben in *Spiele verwalten* den **Speicherort**: die **BuzzerBox** selbst 
 Ein Spiel hat dort alles in einem Ordner: seine Fragen, seine Spielstände und seine Medien. So lässt sich ein ganzes
 Spiel in einem Zug verschieben oder kopieren.
 
-Ein Spiel hat **Versionen**. Die neueste Version ist ein **Entwurf**, bis ein Spiel mit ihr begonnen wird: Speichern im
-Editor aktualisiert den Entwurf. Wurde ein Spiel mit ihr begonnen, ändert sie sich nie mehr, und beim Speichern entsteht
-eine neue Version (wieder ein Entwurf). Ein Spielstand spielt immer die Version weiter, mit der er begonnen wurde. Du
-kannst ein Spiel also ändern, während ein Spielstand davon halb gespielt ist, und der Spielstand bleibt davon
-unberührt.
+Die neueste **Version** ist bis zum ersten Spiel ein **Entwurf**. Beim Speichern aktualisierst
+du ihn normalerweise direkt. Würde deine Änderung eine spielbare Version unspielbar machen,
+legt die Box automatisch eine neue Version an. Bereits gespielte Versionen bleiben unverändert.
+Jeder Spielstand behält die Version, mit der er begonnen wurde.
 
 ## Der Editor
 
@@ -38,7 +37,25 @@ Der Name des Spiels und wo es gespeichert wird, und zwei Einstellungen für das 
 
 ![Die Einstellungen des Spiels im Editor: Medienfragen und Wertung](../images/editor-game.png)
 
-### 2. Fragen
+### 2. Runden und Fragen
+
+Ein neues Quiz beginnt mit einer klassischen Runde. Gib ihr einen Namen und füge bei Bedarf
+weitere Runden hinzu. Die Reihenfolge oben bestimmt die Spielreihenfolge. Jede klassische
+Runde braucht zum Start mindestens eine vollständige aktive Frage.
+
+**Jeopardy** lässt sich als Entwurf vorbereiten. Das Raster beginnt mit fünf Kategorien und fünf
+Wertstufen von 100 bis 500 Punkten. Passe die Spalten und Zeilen an. Öffne eine Kachel und
+füge ihrem Pool passende Fragen hinzu. Du bestimmst die Schwierigkeit. So kannst du etwa fünf
+Fragen für Geschichte mit 300 Punkten und sechs für Technik mit 200 Punkten vorbereiten.
+Der Wert kommt von der Zeile. Trage bei offenen Fragen die **Lösung** ein. Bei Auswahlfragen
+markierst du die richtigen Antworten. Notizen und Lösungen sieht nur die Spielleitung.
+
+Über **Frage auswählen** und das Ziel kannst du mehrere Fragen kopieren oder verschieben.
+**Nicht zugeordnet** ist die Ablage der Runde. Beim Moduswechsel landen nach Bestätigung
+alle Fragen dort, beim Entfernen einer Zeile oder Spalte nur deren Fragen. Das Löschen einer
+ganzen Runde entfernt auch deren Ablage. Ordne Fragen aus der Ablage gezielt wieder zu.
+Bei einem klassischen Spiel nennt die Vorbereitung die Anzahl der ausgelassenen Fragen.
+Fehlende Medien in der Ablage stören den Start nicht.
 
 Jede Frage hat:
 
@@ -53,7 +70,7 @@ Jede Frage hat:
 
 **Frage hinzufügen** hängt eine am Ende an. Ziehe eine Frage an ihrem Griff, um sie zu verschieben, und lösche sie mit
 dem Papierkorb (*Rückgängig* holt sie zurück). Einer Frage, die mit *Noch unvollständig* markiert ist, fehlt noch der
-Text, eine Antwort oder eine richtige Antwort, und das Spiel lässt sich erst speichern, wenn sie vollständig ist.
+Text, eine Antwort oder eine richtige Antwort. Vervollständige aktive klassische Fragen vor dem Speichern.
 
 **Fragen aus anderem Spiel** fügt Fragen hinzu, die du schon gemacht hast: Wähle, wo das andere Spiel gespeichert ist,
 und das Spiel, hak seine Fragen an (oder *Alle*) und **übernimm** sie. Sie kommen mit ihren Antworten, Punkten, Notizen
@@ -66,9 +83,10 @@ Fragen zu behalten.
 
 ### 3. Speichern
 
-**Spiel speichern** aktualisiert den Entwurf, den du bearbeitest, oder speichert eine neue Version, wenn mit der Version
-schon ein Spiel begonnen wurde (der Editor sagt unter dem Namen des Spiels, was davon). Hat sich nichts geändert, bleibt
-das Spiel bei seiner Version. **Version … spielen** startet es dann sofort; ab dann ist sie kein Entwurf mehr.
+**Spiel speichern** übernimmt auch leere Kacheln und unfertige Fragen in Pools oder in der
+Ablage. Die Hinweise führen direkt zur betroffenen Stelle. Ohne Änderungen bleibt die Version
+gleich. Sobald eine Jeopardy-Runde enthalten ist, bleibt die gesamte Version für den Start
+gesperrt. Wähle im Versionsmenü eine frühere klassische Version, um sie zu spielen.
 
 ## Medien
 

@@ -293,3 +293,8 @@ button.nav-button.mat-mdc-button-base:disabled {
     margin: 0 calc(var(--u) * 0.6);
   }
 }
+
+.round-label { text-align: center; font-weight: 600; padding: .3em; }
+.round-break { margin: auto; padding: 1em; text-align: center; overflow-wrap: anywhere; }
+.round-break h1 { font-size: clamp(1.7rem, 4vw, 4rem); line-height: 1.15; }
+.round-break p { font-size: 1.2em; }

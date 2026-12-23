@@ -1,3 +1,4 @@
+import {Rounds, IClassicRound} from '../../../../../shared/shared';
 import {BuzzerNameHelper} from '../../helper/buzzer-name.helper';
 import {t, tn} from '../../i18n/i18n';
 import {Component, OnDestroy, OnInit, ViewChild, ViewChildren, ElementRef, QueryList} from '@angular/core';
@@ -126,6 +127,8 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       if (this.navigation.stateName != null) {
         this.state = await this.storage.getState(this.ref, this.navigation.stateName);
       }
+      const block = Rounds.startBlock(definition.rounds);
+      if (block) { this.error = t('rounds.' + block); return; }
       this.definition = definition;
     } catch (e) {
       this.error = StorageService.getErrorMessage(e);
@@ -204,7 +207,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       node.children?.forEach(collect);
     };
     collect(tree);
-    this.missingMedia = MediaHelper.findMissingMedia(this.definition.questions, existing);
+    this.missingMedia = MediaHelper.findMissingMedia(Rounds.assigned(this.definition.rounds), existing);
   }
 
   public getMissingQuestionNumbers(): string {
@@ -457,17 +460,31 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     return StorageService.getLocationText(this.ref.location);
   }
 
+  get reserveCount(): number {
+    return this.definition?.rounds ? Rounds.reserveCount(this.definition.rounds) : 0;
+  }
+
+  get assignedCount(): number {
+    return this.definition?.rounds ? Rounds.assigned(this.definition.rounds).length : this.definition?.questions?.length ?? 0;
+  }
+
+  get activeRound(): IClassicRound {
+    const rounds = this.definition.rounds as IClassicRound[];
+    return rounds.find(r => r.id === this.state?.gameState?.currentRoundId) ?? rounds[0];
+  }
+
   public getProgress(): string {
-    const questionCount = this.definition.questions.length;
+    const questionCount = this.state ? this.activeRound.questions.length : this.assignedCount;
     if (this.state == null) {
       return tn('prepare.progress.new', questionCount);
     }
     const current = Math.min((this.state.gameState?.currentQuestionNumber ?? 0) + 1, questionCount);
-    return t(this.state.finished ? 'prepare.progress.finished' : 'prepare.progress.continue', {current, total: questionCount});
+    if (this.state.gameState.phase === 'intermission') { return this.activeRound.name + ' · ' + t('rounds.pause'); }
+    return (this.definition.rounds.length > 1 ? this.activeRound.name + ' · ' : '') + t(this.state.finished ? 'prepare.progress.finished' : 'prepare.progress.continue', {current, total: questionCount});
   }
 
   public canStart(): boolean {
-    return this.definition != null && this.definition.questions.length > 0 && this.teamsFormGroup.valid
+    return this.definition != null && this.assignedCount > 0 && (!this.definition.rounds || !Rounds.startBlock(this.definition.rounds)) && this.teamsFormGroup.valid
       && this.getActiveCount() >= this.MIN_TEAMS && (this.isContinuing() || this.stateName.valid && !!this.getStateName())
       && !this.starting && !this.picker?.busy;
   }
@@ -493,7 +510,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     let gameState: IGameState | undefined;
     if (this.mappedGameState != null) {
       const teamIds = teams.map(team => team.teamId);
-      const lastQuestion = Math.max(0, this.definition.questions.length - 1);
+      const lastQuestion = Math.max(0, this.activeRound.questions.length - 1);
       gameState = {
         ...this.mappedGameState,
         currentQuestionNumber: Math.min(this.mappedGameState.currentQuestionNumber ?? 0, lastQuestion),
@@ -513,13 +530,15 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         return;
       }
       // the questions without their own config start as the game's defaults for their media say
-      const questions = StorageService.resolveMediaUrls(this.ref, MediaHelper.applyMediaDefaults(this.definition.questions, this.definition.mediaDefaults));
+      const mediaBase = StorageService.getGameMediaUrl(this.ref, '') + '/';
+      const rounds = Rounds.playable(this.definition, mediaBase);
+      const questions = rounds.find(r => r.id === this.activeRound.id).questions;
       await this.game.setupStoredGame(teams, questions, gameState, {
         locationId: this.ref.location.id,
         gameName: this.ref.gameName,
         gameVersion: this.definition.version,
         stateName: this.isContinuing() ? this.navigation.stateName : this.getStateName()
-      }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom);
+      }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom, rounds, mediaBase);
       ScreenThemeHelper.rememberChosen(this.display.themeId);
       // the server's answer takes the master to the start of the game
     } catch {

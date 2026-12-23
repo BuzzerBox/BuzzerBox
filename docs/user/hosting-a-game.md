@@ -144,8 +144,10 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
 
 ### Questions and answers on the screen
 
-- **Previous question** and **Next question** (*Nächste Frage*) move between the questions. After the last question,
-  **End game** (*Spiel beenden*) takes its place.
+- **Previous question** and **Next question** move within a round. Confirm **Next round** to
+  leave the current round permanently. The next round name and scores appear on both displays.
+  Teams keep their points. Buzzers stay locked, including after a saved resume, until you press
+  **Start round** to open the first question. **End game** appears after the final round.
 - The question and its answers can be shown or hidden on the screen. Tap them to show them. A question may start with
   them hidden, or show them only after its video, audio or slideshow, depending on how the game was made.
 - The question and its answers are in one box, **Question & answers** (*Frage & Antworten*).

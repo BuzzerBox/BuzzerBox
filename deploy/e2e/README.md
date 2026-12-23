@@ -18,6 +18,17 @@ three separate browser sessions. It imports a two-question text-only fixture
 derived from [the example game](../test/example-game/Beispielspiel.json), checks
 the buzzer lock and release, and plays through to a 2–1 result.
 
+The [round tests](../../docs/tests/client/e2e/CE0031.md) cover scoring across rounds, intermission,
+reconnect and reserves. The [editor tests](../../docs/tests/client/e2e/CE0034.md) cover draft boards,
+pool transfers, version protection and archive and JSON transfers. To run both groups on their own,
+use a dedicated project and clean up that same project afterwards.
+
+```sh
+docker compose -p buzzui-rounds -f deploy/e2e/compose.yml build
+docker compose -p buzzui-rounds -f deploy/e2e/compose.yml run --rm playwright npm test -- tests/rounds.spec.ts tests/round-editor.spec.ts
+docker compose -p buzzui-rounds -f deploy/e2e/compose.yml down
+```
+
 The [lockout tests](../../docs/tests/client/e2e/CE0021.md) use the unchanged sample for legacy
 behavior and derived copies with a one-point deduction and team lockouts. They cover editing and
 reimporting the scoring rule, exclusions on both displays, individual and collective unlocking,

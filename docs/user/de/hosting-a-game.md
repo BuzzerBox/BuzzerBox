@@ -153,8 +153,11 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 
 ### Fragen und Antworten auf der Anzeige
 
-- **Vorherige Frage** und **Nächste Frage** wechseln zwischen den Fragen. Nach der letzten Frage steht dort
-  **Spiel beenden**.
+- **Vorherige Frage** und **Nächste Frage** wechseln innerhalb einer Runde. Bestätige am Ende
+  **Nächste Runde**, um die Runde endgültig abzuschließen. Teams und Punkte bleiben erhalten.
+  Die Anzeige zeigt den Namen der nächsten Runde und den Zwischenstand. Die Buzzer bleiben
+  gesperrt, auch nach einer Unterbrechung. **Runde starten** öffnet die erste Frage und gibt die
+  Buzzer frei. Nach der letzten Runde erscheint **Spiel beenden**.
 - Die Frage und ihre Antworten lassen sich auf der Anzeige zeigen oder verbergen. Tippe sie an, um sie zu zeigen. Je
   nachdem, wie das Spiel erstellt wurde, beginnt eine Frage mit verborgenen Antworten oder zeigt sie erst nach ihrem
   Video, Audio oder ihrer Bildserie.

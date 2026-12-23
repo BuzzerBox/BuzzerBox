@@ -1,3 +1,5 @@
+import {IClassicRound, ISetRound, Rounds, classicRules} from '../../shared/shared';
+import {isEqual} from 'lodash';
 import {IDisplayTheme, THEME_MEDIA_FOLDER, isSnapshot} from '../../shared/interfaces/IScreenDesign';
 import {StorageApiHelper} from '../../shared/helper/storage-api.helper';
 import {WebSocketConnection} from "../objects/web-socket-connection";
@@ -103,6 +105,9 @@ export class GameService {
     private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromScreens: boolean}>();
     private teams: ITeam[] = [];
     private questions: IQuestion[] = [];
+    private rounds: IClassicRound[] = [];
+    private checkingSetup = false;
+    private continued = false;
     private currentGameState: IGameState;
     private keypressLocked = false;
     // whether the master that rejoined left a game that was already running, so starting it again continues it
@@ -301,6 +306,14 @@ export class GameService {
             return;
         }
         // the "sub" will be unsubscribed in the onRegisterMasterPacket
+        const navigating = packet.packetType === EPacketTypes.SET_QUESTION || packet.packetType === EPacketTypes.SET_ROUND;
+        const questionAction = [EPacketTypes.GRADE_ANSWER, EPacketTypes.ANSWER_SET_STATE, EPacketTypes.MARK_TEAM,
+            EPacketTypes.UPDATE_MEDIA_STATE, EPacketTypes.SET_BUZZER_LOCK, EPacketTypes.UNLOCK_TEAMS].includes(packet.packetType);
+        if (this.currentGameState?.currentRoundId && (navigating || questionAction)) {
+            if (this.currentStateInAutomaton !== EGameStates.PLAYING
+                || !Rounds.matches(this.currentGameState, packet.navigation)
+                || (questionAction && this.currentGameState.phase !== 'question')) { return; }
+        }
         if (packet.packetType === EPacketTypes.REGISTER_MASTER) {
             this.onRegisterMasterPacket(con, sub, packet as IRegisterMasterPacket);
         } else if (packet.packetType === EPacketTypes.REGISTER_SCREEN) {
@@ -321,13 +334,15 @@ export class GameService {
                 this.setRegistration(open ? registrationId : null);
             }
         } else if (packet.packetType === EPacketTypes.SETUP_GAME) {
-            this.onSetupGamePackage(packet as ISetupPacket);
+            void this.checkSetup(con, packet as ISetupPacket);
         } else if (packet.packetType === EPacketTypes.START_GAME) {
             this.onStartGamePacket(packet as IStartGamePacket);
         } else if (packet.packetType === EPacketTypes.TEAM_SET_POINTS) {
             this.onTeamSetPointsPacket(packet as ITeamSetPointsPacket);
         } else if (packet.packetType === EPacketTypes.ANSWER_SET_STATE) {
             this.onAnswerSetStatePacket(packet as IAnswerSetStatePacket);
+        } else if (packet.packetType === EPacketTypes.SET_ROUND) {
+            this.onSetRound(packet as ISetRound);
         } else if (packet.packetType === EPacketTypes.SET_QUESTION) {
             this.onSetQuestionPacket(packet as ISetQuestionPacket);
         } else if (packet.packetType === EPacketTypes.END_GAME) {
@@ -567,6 +582,58 @@ export class GameService {
         });
     }
 
+    private async checkSetup(con: WebSocketConnection, packet: ISetupPacket): Promise<void> {
+        if (this.checkingSetup || this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) { return; }
+        this.checkingSetup = true;
+        try {
+            const ref = packet.storage;
+            if (ref) {
+                const storage = StorageService.get();
+                await storage.withVersionLock(async () => {
+                    const game = await storage.getVersion(ref.locationId, ref.gameName, String(ref.gameVersion));
+                    if (!packet.rounds || Rounds.startBlock(game.rounds)) { throw new Error('Unplayable version'); }
+                    const root = ref.locationId === StorageApiHelper.BOX_LOCATION_ID ? '/' + StorageApiHelper.BOX_MEDIA_FOLDER
+                        : '/' + ref.locationId.slice(StorageApiHelper.USB_LOCATION_ID_PREFIX.length) + '/' + StorageApiHelper.GAMES_FOLDER_ON_USB;
+                    const path = StorageApiHelper.encodePath(StorageApiHelper.getGameMediaPath(root, ref.gameName)) + '/';
+                    const base = new URL(packet.mediaBase);
+                    if (!['http:', 'https:'].includes(base.protocol) || !base.pathname.endsWith(path)) { throw new Error('Invalid media base'); }
+                    const rounds = Rounds.playable(game, packet.mediaBase);
+                    if (!isEqual(JSON.parse(JSON.stringify(rounds)), packet.rounds) || !ScoringHelper.isSame(packet.scoring,
+                        game.scoring ?? packet.currentGameState?.scoring)) { throw new Error('Reload changed game'); }
+                    if (!packet.isNewState) {
+                        const saved = await storage.getState(ref.locationId, ref.gameName, ref.stateName);
+                        if (saved.gameVersion !== game.version || !packet.currentGameState
+                            || !Rounds.matches(saved.gameState, Rounds.context(packet.currentGameState))
+                            || saved.gameState.phase !== packet.currentGameState.phase) { throw new Error('Reload state'); }
+                    } else if (packet.currentGameState) { throw new Error('Unexpected state'); }
+                    packet.rounds = rounds;
+                    this.acceptSetup(con, packet);
+                });
+            } else {
+                if (!packet.rounds) { throw new Error('Reload master'); }
+                Rounds.validate(packet.rounds);
+                if (Rounds.startBlock(packet.rounds) || Rounds.reserveCount(packet.rounds)) { throw new Error('Invalid rounds'); }
+                this.acceptSetup(con, packet);
+            }
+        } catch (e) {
+            LoggerService.warn('Rejected setup: ' + e);
+            if (con === this.webSocketConnectionMaster) {
+                this.sendToMaster(PacketHelper.makeResponsePacket(EPacketTypes.SETUP_GAME, false, 'Reload game'));
+            }
+        } finally { this.checkingSetup = false; }
+    }
+
+    private acceptSetup(con: WebSocketConnection, packet: ISetupPacket): void {
+        if (con !== this.webSocketConnectionMaster || this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) { return; }
+        const state = packet.currentGameState;
+        if (state) {
+            state.currentQuestionNumber = Rounds.index(state, packet.rounds);
+            state.welcome = state.phase === 'welcome';
+        }
+        packet.questions = packet.rounds.find(r => r.id === state?.currentRoundId)?.questions ?? packet.rounds[0].questions;
+        this.onSetupGamePackage(packet);
+    }
+
     private onSetupGamePackage(packet: ISetupPacket): void {
         if (this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) {
             return;
@@ -598,6 +665,8 @@ export class GameService {
             this.previewDisplay = undefined;
             this.teams = packet.teams;
             this.applyBuzzerColors(this.teams);
+            this.rounds = packet.rounds;
+            this.continued = !!packet.currentGameState;
             this.questions = packet.questions;
             // a new game is set up without a game state; a loaded save may lack fields added since it was made
             this.currentGameState = {...this.makeInitialGameState(), ...packet.currentGameState};
@@ -608,6 +677,8 @@ export class GameService {
                 delete packet.customTheme;
             }
             GameStateHelper.applySetup(this.currentGameState, packet);
+            if (!packet.currentGameState) { Rounds.init(this.currentGameState, this.rounds, 'welcome'); }
+            if (this.currentGameState.phase !== 'question') { this.keypressLocked = true; }
             this.setTeamLockouts(this.currentGameState.lockedOutTeamIds.filter(id => !!this.findTeam(id)));
             const {themeId, customTheme} = this.currentGameState;
             this.lastDisplay = {themeId: themeId ?? 'studio', custom: customTheme};
@@ -691,7 +762,7 @@ export class GameService {
                         packetType: EPacketTypes.NEW_MASTER_ACCEPTED,
                         serverState: EGameStates.WAITING_FOR_START,
                         teams: this.teams,
-                        questions: this.questions,
+                        rounds: this.rounds, questions: this.questions,
                         currentGameState: this.currentGameState,
                         availableBuzzers: this.getAvailableBuzzers()
                     })
@@ -807,9 +878,9 @@ export class GameService {
             this.sendMasterConnectionStatus(true);
         }
         this.sendToMaster<IResponsePacket>(PacketHelper.makeResponsePacket(packet.packetType, isLegal));
-        if (isLegal && isRejoin && this.currentGameState.mediaQuestionState) {
+        if (isLegal && (isRejoin || this.continued) && this.currentGameState.mediaQuestionState) {
             this.onUpdateMediaStatePacket(PacketHelper.makeMediaStatePacketFromQuestionState(this.currentGameState.mediaQuestionState));
-        } else if (isLegal && this.currentGameState.welcome) {
+        } else if (isLegal && this.currentGameState.phase !== 'question') {
             // the welcome screen comes first: nobody may buzz yet, and the first question's media waits for it, see
             // onSetQuestionPacket()
             this.onSetBuzzerLockPacket(null, PacketHelper.makeBuzzerLockPacket(true));
@@ -862,7 +933,7 @@ export class GameService {
         }
         const question = this.getCurrentQuestion();
         const isCorrect = packet.result !== EGradeResults.WRONG;
-        team.points = (team.points ?? 0) + ScoringHelper.getPointsChange(packet.result, question?.points ?? 1, scoring);
+        team.points = (team.points ?? 0) + classicRules.score(this.currentGameState, question, packet.result);
         const pointsPacket: ITeamSetPointsPacket = {packetType: EPacketTypes.TEAM_SET_POINTS, teamId: team.teamId, points: team.points};
         this.sendToMaster<ITeamSetPointsPacket>(pointsPacket);
         this.sendToAllScreens<ITeamSetPointsPacket>(pointsPacket);
@@ -995,38 +1066,55 @@ export class GameService {
     /**
      * Also ends the welcome screen, see IGameState.welcome
      */
+    private onSetRound(packet: ISetRound): void {
+        const state = this.currentGameState;
+        const i = this.rounds.findIndex(r => r.id === state.currentRoundId);
+        const next = this.rounds[i + 1];
+        if (i < 0 || !next || next.id !== packet.targetId || state.phase !== 'question'
+            || !classicRules.isLast(state.currentQuestionNumber, this.questions.length)) { return; }
+        state.roundProgress[i].completed = true;
+        state.currentRoundId = next.id;
+        state.phase = 'intermission';
+        state.currentQuestionNumber = 0;
+        this.questions = next.questions;
+        this.publishNavigation({packetType: EPacketTypes.SET_ROUND, targetId: next.id});
+    }
+
     private onSetQuestionPacket(packet: ISetQuestionPacket): void {
-        const value: number = packet.set;
-        if (!Number.isInteger(value) || value < 0 || value >= this.questions.length
-            || (!this.currentGameState.welcome && value === this.getCurrentQuestionNumber())) {
-            return;
+        const value = packet.set;
+        const state = this.currentGameState;
+        const starting = state.welcome || state.phase === 'intermission';
+        if (!this.questions[value] || (starting ? value !== 0 :
+            !classicRules.canMove(state.currentQuestionNumber, value, this.questions.length))) { return; }
+        if (state.currentRoundId) {
+            if (packet.targetId !== this.questions[value].id) { return; }
+            state.roundProgress.find(p => p.roundId === state.currentRoundId).currentQuestionId = packet.targetId;
+            state.phase = 'question';
         }
-        this.currentGameState.welcome = false;
-        this.currentGameState.currentQuestionNumber = value;
-        GameStateHelper.resetQuestionProgress(this.currentGameState);
-        this.sendToAllScreens(packet);
-        this.setTeamLockouts([], false);
-        this.releaseHardwareBuzzerLock();
-        let questionConfig = PacketHelper.getDefaultMediaState();
-        if (this.getCurrentQuestion().initialConfig) {
-            questionConfig = this.getCurrentQuestion().initialConfig;
+        state.welcome = false;
+        state.currentQuestionNumber = value;
+        this.publishNavigation({packetType: EPacketTypes.SET_QUESTION, set: value, targetId: packet.targetId});
+    }
+
+    private publishNavigation(packet: ISetQuestionPacket | ISetRound): void {
+        const state = this.currentGameState;
+        const paused = state.phase === 'intermission';
+        GameStateHelper.resetQuestionProgress(state);
+        state.navigationRevision = (state.navigationRevision ?? 0) + 1;
+        state.mediaQuestionState = (!paused && this.getCurrentQuestion()?.initialConfig) || PacketHelper.getDefaultMediaState();
+        state.setBuzzerLock = paused;
+        packet.state = state;
+        this.sendToMaster(packet);
+        if (packet.packetType === EPacketTypes.SET_QUESTION) {
+            this.sendToAllScreens<ISetQuestionPacket>({...packet, screenQuestion: this.screenQuestion(this.getCurrentQuestion())});
+        } else {
+            this.sendToAllScreens(packet);
         }
-        this.currentGameState.mediaQuestionState = questionConfig;
-        const mediaPacket: IUpdateMediaStatePacket = PacketHelper.makeMediaStatePacket(questionConfig.mediaState, questionConfig.questionState, questionConfig.answerState);
-        this.onUpdateMediaStatePacket(mediaPacket);
+        this.setTeamLockouts([], paused);
+        if (!paused) { this.releaseHardwareBuzzerLock(); }
+        this.onUpdateMediaStatePacket(PacketHelper.makeMediaStatePacketFromQuestionState(state.mediaQuestionState));
     }
 
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasPreviousQuestion(): boolean {
-        return this.getCurrentQuestionNumber() > 0;
-    }
-
-    // TODO move it to some shared class/helper since it is used in the frontend as well
-    private hasNextQuestion(): boolean {
-        return this.getCurrentQuestionNumber() < this.questions.length - 1;
-    }
-
-    // TODO move it to some shared class/helper since it is used in the frontend as well
     private getCurrentQuestionNumber(): number {
         return this.currentGameState.currentQuestionNumber;
     }
@@ -1078,14 +1166,21 @@ export class GameService {
         })
     }
 
+    private screenQuestion(q: IQuestion) {
+        return {id: q.id, text: q.text, show: q.show, points: q.points, answers: q.show ? q.answers : [],
+            mediaDetails: q.mediaDetails, initialConfig: q.initialConfig};
+    }
+
     private makeInitDataForScreen(): IDataForScreenPacket {
         return {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
             display: this.lastDisplay,
             masterConnected: this.currentStateInAutomaton !== EGameStates.LOST_MASTER && !this.resumesRunningGame,
             teams: this.teams,
-            // the notes are for the game master only
-            questions: this.questions.map(({notes, ...question}) => question),
+            // Keep the question count for the UI, but reveal only the current question on a screen.
+            rounds: this.rounds?.map(r => ({id: r.id, mode: 'classic', name: r.name, unassignedQuestions: [],
+                questions: r.questions.map(q => this.currentGameState?.phase === 'question' && q.id === this.getCurrentQuestion()?.id
+                    ? this.screenQuestion(q) : {id: q.id, text: '', show: false, answers: []})})),
             gameState: this.currentGameState
         }
     }
@@ -1105,6 +1200,7 @@ export class GameService {
         AutosaveService.get().end();
         this.teams = [];
         this.questions = [];
+        this.rounds = [];
         this.currentGameState = this.makeInitialGameState();
         this.notifyBuzzerLockouts([]);
         this.releaseHardwareBuzzerLock();
@@ -1193,7 +1289,7 @@ export class GameService {
     }
 
     private isKeypressLocked(): boolean {
-        return this.keypressLocked || (this.teams.length > 0 && this.teams.every(team =>
+        return this.currentGameState?.phase === 'intermission' || this.currentGameState?.phase === 'welcome' || this.keypressLocked || (this.teams.length > 0 && this.teams.every(team =>
             this.currentGameState?.lockedOutTeamIds?.includes(team.teamId)));
     }
 
@@ -1221,6 +1317,7 @@ export class GameService {
         this.setKeypressLocked(keepLocked);
         const packet: ITeamLockoutsChanged = {
             packetType: EPacketTypes.TEAM_LOCKOUTS_CHANGED,
+            ...(this.currentGameState.currentRoundId ? {navigation: Rounds.context(this.currentGameState)} : {}),
             currentQuestionNumber: this.getCurrentQuestionNumber(),
             lockoutRevision: this.lockoutRevision,
             lockedOutTeamIds: ids,
@@ -1356,7 +1453,7 @@ export class GameService {
         }
         for (const buzzerId of buzzerIds) {
             const team = this.teams.find(t => t.buzzerId === buzzerId);
-            if (team != null && !this.currentGameState?.lockedOutTeamIds?.includes(team.teamId)) {
+            if (team != null && classicRules.mayBuzz(this.currentGameState, team.teamId)) {
                 this.lockOnTeam(team);
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();
