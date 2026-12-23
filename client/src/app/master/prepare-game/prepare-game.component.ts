@@ -497,7 +497,9 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       gameState = {
         ...this.mappedGameState,
         currentQuestionNumber: Math.min(this.mappedGameState.currentQuestionNumber ?? 0, lastQuestion),
-        markedTeamIds: (this.mappedGameState.markedTeamIds ?? []).filter(id => teamIds.includes(id))
+        markedTeamIds: (this.mappedGameState.markedTeamIds ?? []).filter(id => teamIds.includes(id)),
+        lockedOutTeamIds: (this.mappedGameState.lockedOutTeamIds ?? []).filter(id => teamIds.includes(id)),
+        gradedTeamId: teamIds.includes(this.mappedGameState.gradedTeamId) ? this.mappedGameState.gradedTeamId : undefined
       };
     }
     try {

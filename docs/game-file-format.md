@@ -70,10 +70,11 @@ Every JSON file is written atomically (a temporary file, then a rename) and is a
 | `mediaDefaults` | How media questions start, by media kind: `image`, `playable` (video and audio) or `slideshow`. |
 | `scoring.doubleAnswer` | `none` (no "double" grade), `plusOne` (points + 1) or `double` (twice the points). |
 | `scoring.wrongAnswer` | `questionPoints` (minus the question's points), `one` (minus 1) or `none`. |
+| `scoring.lockAfterWrongAnswer` | Boolean. With `true`, a wrong grade excludes that team for the current question. Missing or `false` allows another try. |
 
-A game created in the editor starts with `{"doubleAnswer": "none", "wrongAnswer": "none"}`. A missing `scoring` or a
-missing setting means the scoring from before it could be chosen: `double` and `questionPoints`
-(`ScoringHelper.complete`). A version with unknown scoring settings is refused.
+New games start with `{"doubleAnswer": "none", "wrongAnswer": "none", "lockAfterWrongAnswer": false}`.
+`ScoringHelper.complete` fills missing settings independently with the legacy defaults `double`,
+`questionPoints` and `false`. A version with unknown scoring settings is refused.
 
 `IMediaQuestionState` uses the numeric enums of `shared/enums/`:
 
@@ -120,6 +121,9 @@ missing setting means the scoring from before it could be chosen: `double` and `
 - `gameState` is `IGameState` (`shared/interfaces/IGameState.ts`), the same object the server sends to screens. Fields
   that are missing in older states mean: `activatedAnswers` none, `themeId` the default theme, `scoring` the old
   scoring, `welcome` no welcome screen, `gradedTeamId` that the marked team's answer isn't graded yet.
+- `gameState.lockedOutTeamIds` lists the teams excluded for this question. Older saves have none.
+  Remap their IDs like the marked teams when continuing. The server assigns a fresh `lockoutRevision`
+  on setup. Both fields are optional in format 4 and require no migration.
 
 ## Screen designs
 

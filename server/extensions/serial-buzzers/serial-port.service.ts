@@ -17,7 +17,8 @@ export class SerialPortService {
     private static instance: SerialPortService;
     private onDataInCallbacks: SerialPortDataInCallback[];
     private onErrorCallbacks: SerialPortErrorCallback[];
-    private serialPortConnection;
+    private serialPortConnection: SerialPort;
+    private onSync: (opened: boolean) => void;
 
     private constructor() {
         this.onDataInCallbacks = [];
@@ -32,6 +33,7 @@ export class SerialPortService {
             baudRate: ConfigService.get().serial.baudRate
         });
         this.serialPortConnection.on('error', this.onError.bind(this));
+        this.serialPortConnection.on('open', () => this.onSync?.(true));
         this.serialPortConnection.on('data', this.onDataIn.bind(this))
         // the microcontroller treats every eol byte as a heartbeat and shows a lost connection
         // (the dot on the 7-segment display) when none arrives for 6 s
@@ -39,10 +41,17 @@ export class SerialPortService {
     }
 
     private sendHeartbeat(): void {
-        // skip while the port is closed, so a missing port doesn't log an error every interval
         if (this.serialPortConnection.isOpen) {
             this.write(Buffer.from([ConfigService.get().serial.eol]));
+            this.onSync?.(false);
+        } else if (!this.serialPortConnection.opening && !this.serialPortConnection.closing) {
+            // Retry unplugged ports at the heartbeat rate. Avoid logging a missing port every two seconds.
+            this.serialPortConnection.open(() => {});
         }
+    }
+
+    public onControllerSync(callback: (opened: boolean) => void): void {
+        this.onSync = callback;
     }
 
     public static get(): SerialPortService {
@@ -82,7 +91,10 @@ export class SerialPortService {
     }
 
     public write(buffer: Buffer): void {
-        this.serialPortConnection?.write(buffer);
+        // Never queue stale release/disable commands across a reconnect.
+        if (this.serialPortConnection?.isOpen) {
+            this.serialPortConnection.write(buffer);
+        }
     }
 
 }

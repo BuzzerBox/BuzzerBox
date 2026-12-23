@@ -1,4 +1,4 @@
-<button mat-flat-button class="buzzer-lock" [class.locked]="isLocked()" (click)="release()"
+<button mat-flat-button class="buzzer-lock" [class.locked]="isLocked()" [disabled]="allLockedOut()" (click)="release()"
         [title]="(isLocked() ? 'play.lock.releaseHint' : 'play.lock.freeHint') | transloco">
   <mat-icon>{{isLocked() ? 'lock' : 'lock_open'}}</mat-icon>
   <span class="labels">

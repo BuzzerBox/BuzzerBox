@@ -18,6 +18,23 @@ three separate browser sessions. It imports a two-question text-only fixture
 derived from [the example game](../test/example-game/Beispielspiel.json), checks
 the buzzer lock and release, and plays through to a 2–1 result.
 
+The [lockout tests](../../docs/tests/client/e2e/CE0021.md) use the unchanged sample for legacy
+behavior and derived copies with a one-point deduction and team lockouts. They cover editing and
+reimporting the scoring rule, exclusions on both displays, individual and collective unlocking,
+deferred grading, multiple correct answers, question changes, reloads and saved games.
+Run just these scenarios in a separate Compose project from the repository root.
+
+```sh
+docker compose -p buzzui-lockouts -f deploy/e2e/compose.yml build
+docker compose -p buzzui-lockouts -f deploy/e2e/compose.yml run --rm playwright npm test -- tests/lockouts.spec.ts
+docker compose -p buzzui-lockouts -f deploy/e2e/compose.yml down
+```
+
+Run one suite at a time because the host artifact and simulated USB directories are shared.
+The [server tests](../../docs/tests/server/unit/SU0015.md) simulate serial frames and controller
+reconnects. Physical checks on both generations of firmware belong in
+[#197](https://github.com/BuzzerBox/BuzzerBox/issues/197).
+
 The registration tests start with an empty selection or a saved game. They cover
 focus during team entry and theme editing, manual exclusions, reconnection,
 a cancelled media warning and the transition to normal quiz scoring. Physical

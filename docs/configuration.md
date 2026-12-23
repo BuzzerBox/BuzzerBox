@@ -76,6 +76,8 @@ Read by the extension `serial-buzzers` (see [extensions](extensions.md)), like `
 | `serial.address` | `/dev/ttyS0` | The port, the GPIO UART on a box. |
 | `serial.baudRate` | `115200` | |
 | `serial.commands.softRelease` | `1` | The command that releases the box's lock. |
+| `serial.commands.disableBuzzer` | `3` | Disable a single physical input (numeric ID 0–9) on compatible controllers. |
+| `serial.commands.enableAllBuzzers` | `4` | Enable all inputs without releasing the current buzz. |
 | `serial.commands.setBuzzer` | `2` | The command that lights up one buzzer; its parameter is the buzzer. |
 | `serial.stuffingBit` | `0` | The second byte of a command without a parameter. |
 | `serial.eol` | `255` | The byte that ends every command. |

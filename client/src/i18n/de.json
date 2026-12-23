@@ -847,10 +847,13 @@
     },
     "scoring": {
       "title": "Wertung",
-      "description": "Doppelte Punkte und Abzüge für falsche Antworten",
+      "description": "Doppelte Punkte, Punktabzug und Teamsperren",
       "hint": "So werden die Antworten in diesem Spiel bewertet. Ein Spielstand behält, was in seiner Version galt.",
       "doubleAnswer": "Doppelt bewertete Antwort",
       "wrongAnswer": "Falsche Antwort",
+      "afterWrong": "Nach einer falschen Antwort",
+      "retry": "Alle Teams dürfen erneut buzzern",
+      "lockOut": "Team bis zur nächsten Frage sperren",
       "double": {
         "none": "Nicht möglich",
         "plusOne": "Punkte der Frage + 1",
@@ -1021,6 +1024,11 @@
     "endGameHint": "Beende das Spiel und zeige das gewinnende Team an",
     "screenSides": "Darüber die Teams links (hochkant: oben) auf der Anzeige, darunter die rechts (unten)",
     "team": {
+      "locked": "Gesperrt",
+      "unlock": "Entsperren",
+      "unlockAll": "Alle entsperren",
+      "allLocked": "Alle Teams gesperrt",
+      "lockCount": "{{count}} von {{total}} Teams gesperrt",
       "leads": "Führt",
       "addPoint": "1 Punkt hinzufügen",
       "removePoint": "1 Punkt abziehen",
@@ -1067,7 +1075,7 @@
       "imageAlt": "Das Bild zu dieser Frage"
     },
     "lock": {
-      "releaseHint": "Die Buzzer für alle Teams freigeben",
+      "releaseHint": "Den aktuellen Buzz freigeben",
       "freeHint": "Die Buzzer sind frei; gibt sie trotzdem noch einmal frei",
       "release": "Buzzer freigeben",
       "free": "Buzzer frei",
@@ -1077,8 +1085,8 @@
       "grade": "Bewerten",
       "confirm": {
         "title": "Buzzer freigeben?",
-        "withTeam": "Die Antwort von {{team}} wird nicht bewertet, und alle Teams können wieder buzzern.",
-        "withoutTeam": "Alle Teams können wieder buzzern.",
+        "withTeam": "Die Antwort von {{team}} bleibt ohne Wertung. Bestehende Teamsperren bleiben erhalten.",
+        "withoutTeam": "Bestehende Teamsperren bleiben erhalten.",
         "confirm": "Freigeben"
       }
     },
@@ -1153,10 +1161,10 @@
         "red": "Diese Antwort leuchtet auf der Anzeige rot auf.",
         "hidden": "Die Antworten sind auf der Anzeige noch verborgen.",
         "none": "Ohne Auswahl leuchten bei „Richtig“ alle richtigen Antworten auf.",
-        "noneMulti": "Diese Frage hat mehrere richtige Antworten. Wähle die, die das Team gegeben hat: Sie leuchtet auf, und alle Teams dürfen wieder buzzern, bis alle gefunden sind. Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.",
+        "noneMulti": "Diese Frage hat mehrere richtige Antworten. Wähle die, die das Team gegeben hat: Sie leuchtet auf und die Buzzer werden wieder freigegeben, bis alle Antworten gefunden sind. Ohne Auswahl deckt „Richtig“ keine auf und beendet die Frage.",
         "goesOn": {
-          "one": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antwort ist zu finden.",
-          "other": "Danach dürfen alle Teams wieder buzzern: Noch {{count}} richtige Antworten sind zu finden."
+          "one": "Die Buzzer werden wieder freigegeben. Noch {{count}} richtige Antwort ist zu finden.",
+          "other": "Die Buzzer werden wieder freigegeben. Noch {{count}} richtige Antworten sind zu finden."
         }
       },
       "how": "Wie war die Antwort?",
@@ -1166,7 +1174,7 @@
       "double": "Doppelt",
       "laterHint": "Schließt das Fenster; die Buzzer bleiben gesperrt und die Antwort kann später über „Bewerten“ bewertet werden",
       "later": "Später bewerten",
-      "releaseHint": "Gibt die Buzzer für alle Teams frei, ohne Punkte zu vergeben",
+      "releaseHint": "Gibt den aktuellen Buzz ohne Wertung frei",
       "release": "Ohne Wertung freigeben"
     },
     "confirmEnd": {

@@ -32,7 +32,9 @@ Der Name des Spiels und wo es gespeichert wird, und zwei Einstellungen für das 
   erst das Video abspielen und die Antworten danach zeigen. Einzelne Fragen können es anders machen.
 - **Wertung**: was eine als **doppelt** bewertete Antwort wert ist (nicht möglich, die Punkte + 1 oder doppelte
   Punkte), und was eine **falsche Antwort** kostet (die Punkte der Frage, 1 Punkt oder nichts). Ein neues Spiel hat
-  keine doppelte Wertung und keinen Abzug.
+  keine doppelte Wertung und keinen Abzug. Unter **Nach einer falschen Antwort** kannst du
+  **Team bis zur nächsten Frage sperren** auswählen. Standardmäßig dürfen alle Teams erneut buzzern,
+  auch in bestehenden Spielen. Du kannst die Sperre mit jedem Punktabzug kombinieren.
 
 ![Die Einstellungen des Spiels im Editor: Medienfragen und Wertung](../images/editor-game.png)
 

@@ -1,4 +1,5 @@
-<mat-card class="team-card" [class.marked]="isMarked" [class.dimmed]="isShowStyle && isDimmed()"
+<mat-card class="team-card" [class.marked]="isMarked" [class.dimmed]="isShowStyle && isDimmed() && !lockedOut"
+          [class.locked-out]="lockedOut"
           [class.grade-correct]="grade === 'correct'" [class.grade-wrong]="grade === 'wrong'">
   @if (isShowStyle && isLeader()) {
     <mat-icon class="crown" [attr.aria-label]="'play.team.leads' | transloco">emoji_events</mat-icon>
@@ -21,6 +22,12 @@
       }
     }
   </mat-card-content>
+  @if (lockedOut) {
+    <span class="lockout"><mat-icon>lock</mat-icon>{{'play.team.locked' | transloco}}</span>
+    @if (isMaster) {
+      <button mat-stroked-button class="unlock" (click)="unlock()">{{'play.team.unlock' | transloco}}</button>
+    }
+  }
   @if (isMaster) {
     <mat-card-actions>
       <button mat-flat-button class="points-button add" (click)="addPoint()" [attr.aria-label]="'play.team.addPoint' | transloco">+1</button>

@@ -19,6 +19,12 @@
   flex: 0 0 15%;
 }
 
+/* Keep the question controls in reach even with ten cards and individual unlock buttons. */
+.below-toolbar .teams-left-pane,
+.below-toolbar .teams-right-pane {
+  overflow-y: auto;
+}
+
 .questions-pane {
   flex: 0 0 70%;
   position: relative;
@@ -85,6 +91,16 @@ button.begin-game {
 
 button.begin-game mat-icon {
   margin-right: 8px;
+}
+
+.lockout-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+  font-weight: 600;
+  padding: 6px 8px;
 }
 
 /* the buzzer button sits in the middle, between the question navigation */

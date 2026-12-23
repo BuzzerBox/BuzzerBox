@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {expect, test as base, type Page} from '@playwright/test';
+import {expect, test as base, type FileChooser, type Page} from '@playwright/test';
 
 export const firstQuestion = 'Wie heißt die Hauptstadt von Australien?';
 export const secondQuestion = 'Welches dieser Tiere ist ein weiblicher Löwe?';
@@ -89,27 +89,43 @@ export function buzzer(board: Page, number: number) {
     .filter({hasText: new RegExp(`^\\s*${number}\\s*$`)});
 }
 
-export async function openPreparation({master, screen, board}: Roles, missingMedia = false) {
+export type QuizVariant = 'default' | 'lockout' | 'multi';
+
+export async function uploadQuiz(master: Page, name: string, file: Parameters<FileChooser['setFiles']>[0]) {
+  const [chooser] = await Promise.all([
+    master.waitForEvent('filechooser'),
+    master.getByRole('button', {name: /Spiel hochladen/}).click(),
+  ]);
+  await chooser.setFiles(file);
+  await master.locator('input[name=gameName]').fill(name);
+  await master.getByRole('button', {name: 'Importieren', exact: true}).click();
+  await expect(master.getByText(`„${name}“ wurde importiert`)).toBeVisible();
+}
+
+export async function openPreparation({master, screen, board}: Roles, missingMedia = false, variant: QuizVariant = 'default') {
   const quizName = `Playwright Beispielquiz ${test.info().testId.slice(-8)}`;
   await test.step('Import the sample quiz and open preparation', async () => {
     await Promise.all([master.goto('/master'), screen.goto('/screen'), board.goto('/dev-board')]);
     await expect(master).toHaveURL(/\/master\/home$/);
     await master.getByRole('link', {name: /^Spiele verwalten/}).click();
-    const [chooser] = await Promise.all([
-      master.waitForEvent('filechooser'),
-      master.getByRole('button', {name: /Spiel hochladen/}).click(),
-    ]);
     const fixture = path.join(__dirname, 'fixtures', 'Beispielquiz.json');
-    if (missingMedia) {
+    if (missingMedia || variant !== 'default') {
       const bundle = JSON.parse(await readFile(fixture, 'utf8'));
-      bundle.game.questions[0].mediaDetails = {fileSrc: 'missing.png'};
-      await chooser.setFiles({name: 'sample.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle))});
+      if (missingMedia) {
+        bundle.game.questions[0].mediaDetails = {fileSrc: 'missing.png'};
+      }
+      if (variant !== 'default') {
+        bundle.game.scoring = {...bundle.game.scoring, lockAfterWrongAnswer: true, wrongAnswer: 'one'};
+      }
+      if (variant === 'multi') {
+        const question = bundle.game.questions[1];
+        question.text = 'Welche dieser Tiere sind Großkatzen?';
+        question.answers[0].isCorrect = true;
+      }
+      await uploadQuiz(master, quizName, {name: 'sample.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle))});
     } else {
-      await chooser.setFiles(fixture);
+      await uploadQuiz(master, quizName, fixture);
     }
-    await master.locator('input[name=gameName]').fill(quizName);
-    await master.getByRole('button', {name: 'Importieren', exact: true}).click();
-    await expect(master.getByText(`„${quizName}“ wurde importiert`)).toBeVisible();
 
     await master.locator('a.home-link').click();
     await master.getByRole('link', {name: /^Neues Spiel/}).click();
@@ -120,9 +136,9 @@ export async function openPreparation({master, screen, board}: Roles, missingMed
   return quizName;
 }
 
-export async function openQuiz(roles: Roles) {
+export async function openQuiz(roles: Roles, variant: QuizVariant = 'default') {
   const {master} = roles;
-  const quizName = await openPreparation(roles);
+  const quizName = await openPreparation(roles, false, variant);
   await test.step('Prepare two teams manually', async () => {
     for (const [number, name] of [[1, red], [2, blue]] as const) {
       const checkbox = master.getByRole('checkbox', {name: new RegExp(`Buzzer ${number}$`)});
@@ -134,10 +150,10 @@ export async function openQuiz(roles: Roles) {
   return quizName;
 }
 
-export async function prepareQuiz(roles: Roles, theme = 'Studio') {
+export async function prepareQuiz(roles: Roles, theme = 'Studio', variant: QuizVariant = 'default') {
   const {master, screen, board} = roles;
   const views = [master, screen];
-  const quizName = await openQuiz(roles);
+  const quizName = await openQuiz(roles, variant);
   await test.step('Select the theme and start the quiz', async () => {
     await master.getByRole('radio', {name: new RegExp(`^${theme}`)}).click();
     await master.getByRole('button', {name: /Spiel starten/}).click();

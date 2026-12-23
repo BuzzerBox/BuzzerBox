@@ -22,6 +22,11 @@ export class BuzzerLockComponent {
     return !!this.game.getGameStateData()?.setBuzzerLock;
   }
 
+  public allLockedOut(): boolean {
+    const count = this.game.getGameStateData()?.lockedOutTeamIds?.length;
+    return !!count && count === this.game.getTeams().length;
+  }
+
   /**
    * The team that buzzed, if exactly one is marked
    */

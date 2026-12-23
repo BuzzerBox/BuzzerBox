@@ -33,6 +33,13 @@
               </button>
             </mat-card-actions>
           } @else if (isMaster) {
+            @if (lockedCount) {
+              <div class="lockout-controls">
+                <span role="status">{{(lockedCount === getTeams().length ? 'play.team.allLocked' : 'play.team.lockCount')
+                  | transloco: {count: lockedCount, total: getTeams().length} }}</span>
+                <button mat-flat-button color="primary" (click)="unlockAll()"><mat-icon>lock_open</mat-icon>{{'play.team.unlockAll' | transloco}}</button>
+              </div>
+            }
             <mat-card-actions class="master-actions">
               <button mat-flat-button class="nav-button" [disabled]="!hasPreviousQuestion()" (click)="getPreviousQuestion()" [title]="'play.previousQuestionHint' | transloco"><mat-icon>chevron_left</mat-icon>{{'play.previousQuestion' | transloco}}</button>
               <span class="spacer"></span>

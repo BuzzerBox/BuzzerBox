@@ -98,20 +98,29 @@ middle for the buzzers.
 3. Grade it:
    - **Correct** (*Richtig*): the team gets the question's points, and the correct answers are shown. The buzzers stay
      locked until the next question.
-   - **Wrong** (*Falsch*): depending on the game, the team loses points or nothing. The buzzers are released, and the
-     other teams may buzz.
+   - **Wrong** (*Falsch*) applies the configured deduction, if any. Any eligible team can then buzz.
    - **Double** (*Doppelt*) or **Bonus**, if the game allows it: twice the points, or the points plus one.
    - **Grade later** (*Später bewerten*): closes the window. The buzzers stay locked, and the big button **Grade**
      (*Bewerten*) opens it again.
-   - **Release without grading** (*Ohne Wertung freigeben*): nobody gets points, and all teams may buzz again.
+   - **Release without grading** (*Ohne Wertung freigeben*) awards no points. Eligible teams can buzz again.
 
 ![Grading the answer: the team's answer is chosen, and "Correct" awards the point](images/grade-dialog.png)
+
+**One try per team.** By default even a team that answered incorrectly may try again. If you enabled
+lockouts under [Scoring](creating-games.md), **Wrong** excludes that team for the rest of the question.
+Its card shows a lock and **Locked out** on the master and screen. Choose **Unlock** on its card or
+**Unlock all** above the question controls. Correct any point deduction separately. If another team is
+answering, it keeps its turn even after **Grade later**. Releasing a buzz never clears team lockouts.
+
+If every team is out, you can reveal the answer, unlock teams or change questions. The game waits
+for you. Going forward or back clears exclusions. Reloading or resuming the game keeps them.
+On older boxes an excluded wired buzzer may flash briefly. Its press does not count.
 
 **Questions with several correct answers** (more than one answer option ticked as correct) go on after a correct
 answer, until all correct answers are found:
 
 - Tap the answer the team gave, then **Correct**: the team gets its points, only that answer lights up, and the
-  buzzers are released for all teams, also for the team that just answered. The screen says *There are more correct answers
+  buzzers reopen for eligible teams, including the team that just answered. The screen says *There are more correct answers
   to find*, without how many; you see how many have been found, for example *2 of 4 answers found*. Once the last one is found, the buzzers stay locked as after any correct answer.
 - **Correct** without tapping an answer: the team gets its points and the screen shows that the answer was correct,
   but none of the answers lights up. The buzzers stay locked and the question ends.
@@ -120,9 +129,9 @@ After **Correct**, the screen shows the correct answer and the new score:
 
 ![The screen after a correct answer](images/screen-correct.jpg)
 
-The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) at any time, without grading. Before
+The big button in the middle also **releases the buzzers** (*Buzzer freigeben*) without grading. Before
 the answer is graded, it asks first, since the team's answer would go without points. After **Correct** it says that
-the team's answer counted, and releases without asking: the team keeps its points, and all teams may buzz again. On a
+the team's answer counted and releases without asking. The team keeps its points and eligible teams may buzz again. On a
 box with wired buzzers, its release button does the same.
 
 **Points by hand.** Each team has buttons to add or deduct a point, and to award the points of the current question,

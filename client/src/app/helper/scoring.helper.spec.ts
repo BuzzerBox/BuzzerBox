@@ -2,12 +2,12 @@ import {EGradeResults, ScoringHelper} from '../../../../shared/shared';
 
 describe('ScoringHelper', () => {
   it('[CU0038] scores as before the settings existed when a game has none', () => {
-    expect(ScoringHelper.complete(undefined)).toEqual({doubleAnswer: 'double', wrongAnswer: 'questionPoints'});
-    expect(ScoringHelper.complete({doubleAnswer: 'none'})).toEqual({doubleAnswer: 'none', wrongAnswer: 'questionPoints'});
+    expect(ScoringHelper.complete(undefined)).toEqual({doubleAnswer: 'double', wrongAnswer: 'questionPoints', lockAfterWrongAnswer: false});
+    expect(ScoringHelper.complete({doubleAnswer: 'none'})).toEqual({doubleAnswer: 'none', wrongAnswer: 'questionPoints', lockAfterWrongAnswer: false});
   });
 
   it('[CU0039] starts new games without a double grade or deduction', () => {
-    expect(ScoringHelper.NEW_GAME_SCORING).toEqual({doubleAnswer: 'none', wrongAnswer: 'none'});
+    expect(ScoringHelper.NEW_GAME_SCORING).toEqual({doubleAnswer: 'none', wrongAnswer: 'none', lockAfterWrongAnswer: false});
     expect(ScoringHelper.isAllowed(EGradeResults.DOUBLE, ScoringHelper.NEW_GAME_SCORING)).toBeFalse();
     expect(ScoringHelper.getPointsChange(EGradeResults.WRONG, 3, ScoringHelper.NEW_GAME_SCORING)).toBe(0);
   });
@@ -32,6 +32,13 @@ describe('ScoringHelper', () => {
     expect(ScoringHelper.isAllowed(EGradeResults.DOUBLE, {doubleAnswer: 'plusOne'})).toBeTrue();
     expect(ScoringHelper.isAllowed(EGradeResults.DOUBLE, {doubleAnswer: 'none'})).toBeFalse();
     expect(ScoringHelper.isAllowed(EGradeResults.WRONG, {doubleAnswer: 'none'})).toBeTrue();
+  });
+
+  it('[CU0310] accepts only a boolean lockout setting and compares it with the legacy default', () => {
+    expect(ScoringHelper.isValid({lockAfterWrongAnswer: true})).toBeTrue();
+    expect(ScoringHelper.isValid({lockAfterWrongAnswer: 'false'})).toBeFalse();
+    expect(ScoringHelper.isSame(undefined, {lockAfterWrongAnswer: false})).toBeTrue();
+    expect(ScoringHelper.isSame(undefined, {lockAfterWrongAnswer: true})).toBeFalse();
   });
 
   it('[CU0043] compares the scoring, also with missing settings', () => {

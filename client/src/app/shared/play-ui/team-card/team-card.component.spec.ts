@@ -60,6 +60,19 @@ describe('TeamCardComponent', () => {
   const otherCard = (): HTMLElement => fixture.nativeElement.querySelector('.other .team-card');
   const text = (): string => fixture.nativeElement.textContent;
 
+  it('[CU0312] distinguishes a locked team from the team currently answering', () => {
+    gameState.lockedOutTeamIds = ['A'];
+    gameState.markedTeamIds = ['B'];
+    fixture.detectChanges();
+    expect(card().classList.contains('locked-out')).toBeTrue();
+    expect(card().querySelector('.lockout mat-icon').textContent).toBe('lock');
+    expect(card().querySelector('.unlock')).toBeNull();
+    expect(otherCard().querySelector('.lockout')).toBeNull();
+    gameState.lockedOutTeamIds = [];
+    fixture.detectChanges();
+    expect(card().querySelector('.lockout')).toBeNull();
+  });
+
   describe('on the master', () => {
     const udp = (more: Partial<IBuzzer>): IBuzzer =>
       ({id: 'udp:14:2B:2F:AF:8F:DC', keyBind: '', byteBind: '', type: 'udp', online: true, ...more});

@@ -16,4 +16,6 @@ export type TWrongAnswerScoring = 'questionPoints' | 'one' | 'none';
 export interface IScoring {
     doubleAnswer: TDoubleAnswerScoring;
     wrongAnswer: TWrongAnswerScoring;
+    /** Missing on older games, which always let every team try again. */
+    lockAfterWrongAnswer?: boolean;
 }

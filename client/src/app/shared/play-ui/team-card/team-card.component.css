@@ -23,6 +23,42 @@
   background-color: aqua;
 }
 
+.lockout {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: .3em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lockout mat-icon {
+  font-size: 1em;
+  width: 1em;
+  height: 1em;
+}
+
+.unlock {
+  align-self: center;
+  margin-top: 6px;
+}
+
+:host(.screen) .team-card.locked-out {
+  filter: brightness(.8);
+}
+
+:host(.screen) .locked-out .lockout {
+  font-size: min(13cqh, 9cqw);
+}
+
+:host(.screen) .locked-out mat-card-title {
+  font-size: min(14cqh, 10cqw);
+}
+
+:host(.screen) .locked-out mat-card-content p {
+  font-size: min(24cqh, 22cqw);
+}
+
 /*
  * Master: the teams' colors as on the screens (show themes), so the master finds a team at a glance: a stripe on top,
  * and the team that buzzed filled with its color rather than the classic screens' aqua

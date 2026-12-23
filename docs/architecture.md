@@ -126,7 +126,7 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   or the master's connection closes (then it sends the screens an empty list; a master that registers again sends the
   teams again). The screens' waiting page (`screen/connect`) shows them; the show themes highlight the team being edited.
 - **Playing.** `SET_QUESTION`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
-  `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
+  `UNLOCK_TEAMS`, `TEAM_LOCKOUTS_CHANGED`, `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
   (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.
 - **Losing the master.** If the master's connection closes during a game, the server goes to `LOST_MASTER` and keeps
   the game. When that device comes back (it sends the same `masterId`, kept across reloads), it gets
@@ -162,11 +162,26 @@ The server maps every input (below) to a team's buzzer and handles the lock itse
    question, clear it. A wrong one unmarks the team and releases the lock for the others.
    A question with several correct answer options (`GameStateHelper.isMultiAnswerQuestion`) goes on instead: a
    correct answer whose option the master picked reveals only that option, unmarks the team and releases the lock for
-   all teams, until all correct answers are revealed; a correct answer without a picked option reveals none of them and
+   eligible teams, until all correct answers are revealed; a correct answer without a picked option reveals none of them and
    keeps the lock. While some are left, the screens say that there are more to find and the master shows how many
    were found, e.g. "2 of 4 answers found" (`QuestionPaneComponent.getFoundAnswersText`).
 4. Releasing from the master (`SET_BUZZER_LOCK` with `setLock: false`) also unmarks the team, like the release button
    on the box (the *soft release*).
+
+### Team lockouts
+
+With `scoring.lockAfterWrongAnswer` enabled, grading an answer as wrong adds its team to
+`IGameState.lockedOutTeamIds` before releasing the buzz. Revealing an option or grading a correct
+partial answer creates no lockout. Server-side input handling skips excluded teams even in a batch
+of simultaneous radio presses. The first eligible press wins. Wireless state reports the effective
+lock for each buzzer. A question change discards any pending radio window and clears all exclusions.
+
+The general lock and the list of excluded teams are independent. If no team is eligible, the effective
+lock stays set until a team becomes eligible again. A release only ends the current buzz. The active
+master can send `UNLOCK_TEAMS` with a team ID or explicit `null` for all and the current lockout
+revision. The server ignores stale revisions and broadcasts the complete list, revision, question number
+and effective lock in `TEAM_LOCKOUTS_CHANGED`. Scores, a pending grade and a solved question are
+unaffected by unlocking. Rejoining clients and saved games use the same question state.
 
 ## Buzzer input
 
@@ -183,6 +198,19 @@ and releases the microcontroller's lock whenever the buzzers are released anywhe
   stuffingBit, eol]`: `setBuzzer` (2) with the buzzer to light up, `softRelease` (1) to release the lock.
 - **Heartbeat:** the server sends a lone `eol` byte (255) every `serial.heartbeatIntervalInMS`. If none arrives for 6 s,
   the box shows a lost connection (the dot of its 7-segment display).
+
+With [BuzzerBox-Pro #29](https://github.com/BuzzerBox/BuzzerBox-Pro/issues/29), `03 ID FF` disables
+an input and `04 00 FF` enables all inputs. ID is the numeric digit 0–9 decoded from the configured
+ASCII byte. The server disables a newly excluded team before soft release. Removing an exclusion
+enables all inputs and immediately disables those still excluded, without releasing a live buzz.
+Opening the port performs the same sync. Each heartbeat repeats only current disables, covering a
+controller reboot with the port still open. Ending or resetting the game clears hardware exclusions.
+
+Older controllers can latch and light a disabled buzzer briefly. The server rejects the press and
+immediately releases that controller if play is open. Classic sends `q` for both a physical release
+and a soft release. Each pending software release consumes one echo for at most a heartbeat interval.
+The protocol has no sequence IDs, so a missing echo and a physical release within that window can
+be indistinguishable.
 
 `ANALOG_BUZZERS=no` in `buzzerbox.txt` turns all of this off (through `/etc/buzzerbox/box.conf`, read by
 `BoxSettingsService`): the extension then leaves the port alone, and the server offers none of the box's buzzers

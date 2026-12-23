@@ -38,7 +38,8 @@ Es kann immer nur ein Gerät die Spielleitung sein; der Fernseher ist schon die 
 ## 5. Spielen
 
 - Wenn ein Team seinen Buzzer drückt, sind alle anderen gesperrt, und ein Fenster fragt dich, wie die Antwort war:
-  **Richtig** oder **Falsch**. Nach einer falschen Antwort dürfen die anderen Teams wieder buzzern.
+  **Richtig** oder **Falsch**. Nach einer falschen Antwort dürfen standardmäßig alle Teams wieder buzzern.
+  Bei aktivierter [Teamsperre](hosting-a-game.md) setzt das Team für diese Frage aus.
 
   ![Das Fenster zum Bewerten einer Antwort](../images/grade-dialog.png)
 
