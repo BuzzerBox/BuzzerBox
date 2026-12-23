@@ -26,7 +26,7 @@
             <span matListItemMeta class="item-actions">
               <!-- a split button: the main part starts the latest version, the arrow offers all versions -->
               <span class="split-button">
-                <button mat-flat-button color="primary" [class.split-main]="game.versions.length > 1" (click)="startNew(game)">
+                <button mat-flat-button color="primary" [class.split-main]="game.versions.length > 1" [disabled]="!!getLatest(game)?.startBlock" (click)="startNew(game)">
                   <mat-icon>play_arrow</mat-icon> {{'games.begin' | transloco}}
                 </button>
                 @if (game.versions.length > 1) {
@@ -37,7 +37,7 @@
                   <!-- in the same block as its trigger, which can't see template references of other blocks -->
                   <mat-menu #versionMenu="matMenu" xPosition="before" class="version-menu">
                     @for (version of game.versions; track version.version) {
-                      <button mat-menu-item (click)="startNew(game, version.version)" [matTooltip]="isBroken(version) ? getBrokenHint(version) : ''">
+                      <button mat-menu-item [disabled]="!!version.startBlock" (click)="startNew(game, version.version)" [matTooltip]="isBroken(version) ? getBrokenHint(version) : ''">
                         <mat-icon [class.broken-icon]="isBroken(version)">{{isBroken(version) ? 'broken_image' : 'history'}}</mat-icon>
                         <span class="version-item">
                           <span>{{'common.version' | transloco: {version: version.version} }}</span>
@@ -45,6 +45,7 @@
                           @if (version.version === game.latestVersion) {
                             <span class="badge">{{'games.latest' | transloco}}</span>
                           }
+                          @if (version.startBlock) { <span class="badge">{{('rounds.' + version.startBlock) | transloco}}</span> }
                           @if (version.isDraft) {
                             <span class="badge draft" [matTooltip]="'games.draftHint' | transloco">{{'games.draft' | transloco}}</span>
                           }
@@ -84,7 +85,7 @@
               }
             </span>
             <span matListItemMeta class="item-actions">
-              <button mat-flat-button color="primary" (click)="continueState(entry.game, entry.state)">
+              <button mat-flat-button color="primary" [disabled]="entry.state.invalid" (click)="continueState(entry.game, entry.state)">
                 <mat-icon>{{entry.state.finished ? 'replay' : 'play_arrow'}}</mat-icon> {{(entry.state.finished ? 'games.reopen' : 'games.continue') | transloco}}
               </button>
             </span>
@@ -180,7 +181,8 @@
                         @if (version.version === game.latestVersion) {
                           <span class="badge">{{'games.latest' | transloco}}</span>
                         }
-                        @if (version.isDraft) {
+                        @if (version.startBlock) { <span class="badge">{{('rounds.' + version.startBlock) | transloco}}</span> }
+                          @if (version.isDraft) {
                           <span class="badge draft" [matTooltip]="'games.draftHint' | transloco">{{'games.draft' | transloco}}</span>
                         }
                         @if (isBroken(version)) {

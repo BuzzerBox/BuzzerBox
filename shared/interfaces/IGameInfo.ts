@@ -4,6 +4,10 @@ export interface IGameVersionInfo {
     version: number;
     savedAt: string;
     questionCount: number;
+    reserveCount?: number;
+    roundCount?: number;
+    startBlock?: 'jeopardy' | 'incomplete' | 'invalid';
+    incompleteCount?: number;
     /**
      * How many states play this version; a version with states can't be deleted
      */
@@ -29,6 +33,10 @@ export interface IGameStateInfo {
     updatedAt: string;
     finished: boolean;
     currentQuestionNumber: number;
+    roundName?: string;
+    roundQuestions?: number;
+    intermission?: boolean;
+    invalid?: boolean;
     teams: {name: string, points: number}[];
 }
 

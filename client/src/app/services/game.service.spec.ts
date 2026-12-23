@@ -6,7 +6,7 @@ import { GameService } from './game.service';
 import {WebSocketService} from './web-socket.service';
 import {EGameStatesMaster} from '../master/enums/EGameStatesMaster';
 import {
-  EPacketTypes,
+  EPacketTypes, Rounds, ISetRound, ISetQuestionPacket,
   IAvailableBuzzersPacket,
   IBuzzer,
   IGamePacket, ISetTeamRegistration, ITeamBuzzersPressed,
@@ -417,5 +417,41 @@ describe('GameService', () => {
     reconnects.next();
     accept();
     expect(phases().map(p => p.open)).toEqual([true, true, false]);
+  });
+
+  it('[CU0321] changes rounds only after server confirmation and ignores delayed navigation', async () => {
+    service.useAsMaster();
+    const first = Rounds.legacy([{text: 'First', answers: [], show: false}]);
+    const second = {...first, id: 'second', name: 'Final', questions: [{...first.questions[0], id: 'q2', text: 'Next'}]};
+    const rounds = [first, second];
+    const state = {markedTeamIds: []} as IGameState;
+    Rounds.init(state, rounds, 'question');
+    await service.setupGame([], first.questions, state, false, undefined, false, undefined, undefined, undefined, rounds);
+    service.advanceRound();
+    const request = sent.at(-1) as ISetRound;
+    expect(request.targetId).toBe('second');
+    expect(request.navigation).toEqual(Rounds.context(state));
+    expect(service.activeRound).toBe(first);
+    const pause = structuredClone(state);
+    pause.roundProgress[0].completed = true;
+    pause.currentRoundId = 'second';
+    pause.phase = 'intermission';
+    pause.navigationRevision = 1;
+    const confirmation = {...request, state: pause};
+    receive(confirmation);
+    expect(service.activeRound).toBe(second);
+    service.beginGame();
+    const start = sent.at(-1) as ISetQuestionPacket;
+    expect(start.targetId).toBe('q2');
+    expect(service.getGameStateData().phase).toBe('intermission');
+    const active = structuredClone(pause);
+    active.phase = 'question';
+    active.roundProgress[1].currentQuestionId = 'q2';
+    active.navigationRevision++;
+    receive({...start, state: active} as ISetQuestionPacket);
+    receive(confirmation);
+    expect(service.getGameStateData().phase).toBe('question');
+    expect(service.hasPreviousQuestion()).toBeFalse();
+    expect(service.getCurrentQuestion().text).toBe('Next');
   });
 });

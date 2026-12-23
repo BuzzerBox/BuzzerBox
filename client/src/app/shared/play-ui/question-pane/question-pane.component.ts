@@ -552,12 +552,14 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
         correctAnswersLeft: this.correctAnswersThatAreLeft
       }
     });
+    const revision = this.game.getGameStateData()?.navigationRevision;
     this.gradeDialogRef = dialogRef;
     dialogRef.afterClosed().subscribe(result => {
       if (this.gradeDialogRef === dialogRef) {
         this.gradeDialogRef = null;
         this.gradeDialogTeamId = null;
       }
+      if (revision !== this.game.getGameStateData()?.navigationRevision) { return; }
       // closing it without a grade (or because the team is no longer marked) leaves everything as it is
       if (result === RELEASE_WITHOUT_GRADE) {
         this.game.releaseBuzzerLock();

@@ -98,11 +98,12 @@ export class GameListComponent implements OnChanges {
       return t('games.summary.unsaved');
     }
     const latest = game.versions[0];
-    return tn('games.summary', game.states.length, {version: latest.version, questions: tn('games.questionCount', latest.questionCount)});
+    return (latest.startBlock ? t('rounds.' + latest.startBlock) + ' · ' : '') + tn('games.summary', game.states.length, {version: latest.version, questions: tn('games.questionCount', latest.questionCount)});
   }
 
   public getVersionDetails(version: IGameVersionInfo): string {
-    return tn('games.versionDetails', version.stateCount, {
+    return (version.roundCount > 1 ? t('rounds.total', {count: version.roundCount}) + ' · ' : '')
+      + (version.reserveCount ? t('rounds.reserve') + ' ' + version.reserveCount + ' · ' : '') + tn('games.versionDetails', version.stateCount, {
       questions: tn('games.questionCount', version.questionCount),
       date: FormatHelper.formatDateTime(version.savedAt)
     });
@@ -113,10 +114,12 @@ export class GameListComponent implements OnChanges {
   }
 
   public getStateDetails(game: IGameInfo, state: IGameStateInfo): string {
-    const questionCount = this.getQuestionCount(game, state.gameVersion);
+    if (state.invalid) { return t('rounds.invalid'); }
+    if (state.intermission) { return state.roundName + ' · ' + t('rounds.pause'); }
+    const questionCount = state.roundQuestions ?? this.getQuestionCount(game, state.gameVersion);
     const date = FormatHelper.formatDateTime(state.updatedAt);
     return state.finished ? t('games.state.finished', {date})
-      : t('games.state.progress', {current: Math.min(state.currentQuestionNumber + 1, questionCount), total: questionCount, date});
+      : (state.roundName ? state.roundName + ' · ' : '') + t('games.state.progress', {current: Math.min(state.currentQuestionNumber + 1, questionCount), total: questionCount, date});
   }
 
   public formatDate(isoDate: string): string {
@@ -127,6 +130,7 @@ export class GameListComponent implements OnChanges {
    * Starts a new state, with the latest version unless another one is given
    */
   public startNew(game: IGameInfo, version = game.latestVersion): void {
+    if (this.getVersion(game, version)?.startBlock) { return; }
     this.prepare({locationId: this.location.id, gameName: game.name, gameVersion: version});
   }
 
@@ -150,6 +154,7 @@ export class GameListComponent implements OnChanges {
   }
 
   public continueState(game: IGameInfo, state: IGameStateInfo): void {
+    if (state.invalid) { return; }
     this.prepare({locationId: this.location.id, gameName: game.name, gameVersion: state.gameVersion, stateName: state.name});
   }
 

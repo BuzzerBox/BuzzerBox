@@ -1,5 +1,8 @@
+import {v4 as uuid} from 'uuid';
+import {RoundEditor} from './round-editor';
+import {IDirectoryTree, IQuestionGroup, IRound, ITile, Rounds, IStoredQuestion} from '../../../../../shared/shared';
 import {t, tn} from '../../i18n/i18n';
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, HostListener, OnInit, ViewChild} from '@angular/core';
 import {Router} from '@angular/router';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {AbstractControl, UntypedFormControl, UntypedFormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
@@ -25,6 +28,151 @@ import {baseUrlMaster, pathsMaster} from '../paths-master';
     standalone: false
 })
 export class SetupComponent implements OnInit {
+  readonly editor = new RoundEditor();
+  dirty = false;
+  private initialBlank?: string;
+  missing: {group: IQuestionGroup, index: number, path: string}[] = [];
+  mediaWarning = '';
+  private checkRevision = 0;
+
+  async checkMedia(): Promise<void> {
+    const revision = ++this.checkRevision;
+    this.missing = [];
+    this.mediaWarning = '';
+    if (!this.ref || !Rounds.all(this.editor.rounds).some(q => q.mediaDetails)) { return; }
+    try {
+      const tree = await this.storage.getGameMediaTree(this.ref);
+      if (revision !== this.checkRevision) { return; }
+      const paths = new Set<string>();
+      const visit = (node: IDirectoryTree) => {
+        paths.add(node.path);
+        node.children?.forEach(visit);
+      };
+      visit(tree);
+      this.missing = this.editor.groups.flatMap(group => MediaHelper.findMissingMedia(group.questions, paths)
+        .map(item => ({group, index: item.questionNumber - 1, path: item.path})));
+    } catch (e) {
+      if (revision === this.checkRevision) { this.mediaWarning = StorageService.getErrorMessage(e); }
+    }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  warnOnReload(event: BeforeUnloadEvent): void {
+    if (this.dirty) { event.preventDefault(); event.returnValue = true; }
+  }
+
+  canLeave(): boolean {
+    return !this.saving && (!this.dirty || window.confirm(t('rounds.leave')));
+  }
+
+  private flush(): void {
+    const group = this.editor.group;
+    if (!group || !this.questionsFormGroup) { return; }
+    const questions = this.buildSetupQuestionsObject().filter(q => q.id !== this.initialBlank ||
+      q.text || q.solution || q.notes || q.points || q.mediaDetails || q.answers.some(a => a.text || a.isCorrect));
+    group.questions.splice(0, group.questions.length, ...questions);
+  }
+
+  private renderGroup(): void {
+    this.initQuestionsFormControls(this.editor.group?.questions ?? []);
+  }
+
+  openGroup(round: IRound, tile?: ITile, reserve = false): void {
+    this.flush();
+    this.editor.open(round, tile, reserve);
+    this.renderGroup();
+  }
+
+  showIssue(group: IQuestionGroup, index: number): void {
+    this.openGroup(group.round, group.tile, group.reserve);
+    this.step = Math.max(index, 0);
+    this.stepper.selectedIndex = 1;
+  }
+
+  closePool(): void {
+    const tile = this.editor.group?.tile;
+    this.openGroup(this.editor.round);
+    if (tile) { document.getElementById('tile-' + tile.id)?.focus(); }
+  }
+
+  addRound(board: boolean): void {
+    this.flush();
+    this.editor.add(board);
+    this.renderGroup();
+    this.onQuestionsChanged();
+  }
+
+  changeRound(remove: boolean): void {
+    this.flush();
+    const count = Rounds.all([this.editor.round]).length;
+    if ((remove || count) && !window.confirm(t(remove ? 'rounds.deleteConfirm' : 'rounds.switchConfirm', {count}))) { return; }
+    if (remove) { this.editor.remove(); } else { this.editor.switchMode(); }
+    this.renderGroup();
+    this.onQuestionsChanged();
+  }
+
+  reorderRound(delta: number): void {
+    const index = this.editor.rounds.indexOf(this.editor.round);
+    moveItemInArray(this.editor.rounds, index, index + delta);
+    this.onQuestionsChanged();
+  }
+
+  updateAxis(axis: 'categories' | 'levels', index?: number, delta = 0): void {
+    this.flush();
+    const board = this.editor.board;
+    if (index != null && !delta) {
+      const id = board[axis][index].id;
+      const count = board.tiles.filter(tile => [tile.levelId, tile.categoryId].includes(id))
+        .reduce((n, tile) => n + tile.questions.length, 0);
+      if (count && !window.confirm(t('rounds.axisConfirm', {count}))) { return; }
+    }
+    const previous = this.editor.group;
+    this.editor.changeAxis(axis, index, delta);
+    if (previous !== this.editor.group) { this.renderGroup(); }
+    this.onQuestionsChanged();
+  }
+
+  roundSummary(round: IRound): string {
+    const count = Rounds.assigned([round]).length;
+    const errors = this.editor.issues.filter(issue => issue.group.round === round).length;
+    return tn('games.questionCount', count) + (errors ? ' · ' + t('rounds.errors', {count: errors}) : '')
+      + (round.unassignedQuestions.length ? ' · ' + t('rounds.reserve') + ' ' + round.unassignedQuestions.length : '');
+  }
+
+  tileErrors(tile: ITile): number {
+    return tile.questions.filter(q => Rounds.problem(q, true)).length;
+  }
+
+  isComplete(name: string): boolean {
+    const form = this.getQuestionFormGroup(name);
+    return form.valid && !!form.get('text').value?.trim() &&
+      (!this.editor.group.tile || form.get('answersVisible').value || !!form.get('solution').value?.trim());
+  }
+
+  selectQuestion(name: string, selected: boolean): void {
+    const id = this.getQuestionFormGroup(name).get('id').value;
+    if (selected) { this.editor.selected.add(id); } else { this.editor.selected.delete(id); }
+  }
+
+  transfer(destination: number, copy: boolean): void {
+    this.flush();
+    if (!this.editor.transfer(this.editor.groups[destination], copy)) {
+      this.snackBar.open(t('rounds.transferError'), t('common.ok'));
+      return;
+    }
+    this.renderGroup();
+    this.onQuestionsChanged();
+  }
+
+  moveQuestion(index: number, delta: number): void {
+    this.dropQuestion({previousIndex: index, currentIndex: index + delta} as CdkDragDrop<string[]>);
+  }
+
+  get canSave(): boolean {
+    return !this.saving && !this.editor.structuralError && !this.editor.issues.some(issue =>
+      issue.group.round.mode === 'classic' && issue.index >= 0);
+  }
+
   public readonly ANSWER_FORM_GROUP_BASE_NAME = 'answer';
 
   @ViewChild('questionForm') questionForm;
@@ -120,12 +268,14 @@ export class SetupComponent implements OnInit {
         this.loadedVersion = definition.version;
         this.latestVersion = info.latestVersion;
         this.loadedIsDraft = !!info.versions.find(version => version.version === definition.version)?.isDraft;
-        this.initMediaDefaults(definition.questions, definition.mediaDefaults);
+        this.initMediaDefaults(Rounds.all(definition.rounds), definition.mediaDefaults);
         this.scoring = ScoringHelper.complete(definition.scoring);
         this.versionScoring = definition.scoring;
         this.versionExt = definition.ext;
         this.isVersionLoaded = true;
-        this.initQuestionsFormControls(definition.questions);
+        this.editor.rounds = definition.rounds;
+        this.editor.open(definition.rounds[0]);
+        this.renderGroup();
       }
       this.ref = ref;
       // continue with the questions
@@ -191,8 +341,9 @@ export class SetupComponent implements OnInit {
     this.questionsFormGroup = new UntypedFormGroup({});
     this.questionFormGroupNames = [];
     this.questionInitialConfig = [];
-    if (!importedQuestions?.length) {
-      this.addQuestionToFormGroup();
+    if (importedQuestions == null) {
+      this.addQuestionToFormGroup(false);
+      this.initialBlank = this.getQuestionFormGroup('question0').get('id').value;
       return;
     }
     importedQuestions.forEach(q => this.appendQuestion(q));
@@ -217,6 +368,9 @@ export class SetupComponent implements OnInit {
     // built like a new question so the imported one gets the same validators
     const questionFormGroup = this.createQuestionFormGroup();
     questionFormGroup.patchValue({
+      id: q.id ?? uuid(),
+      origin: (q as IStoredQuestion).origin,
+      solution: q.solution ?? '',
       text: q.text,
       mediaSrc: q.mediaDetails?.fileSrc ?? '',
       slides: q.mediaDetails?.slides ?? null,
@@ -238,7 +392,7 @@ export class SetupComponent implements OnInit {
       return;
     }
     this.dialog.open<DialogCopyQuestionsComponent, IDialogCopyQuestionsData, TDialogCopyQuestionsResult>(DialogCopyQuestionsComponent, {
-      data: {game: this.ref},
+      data: {game: this.ref, requireComplete: this.editor.round.mode === 'classic' && !this.editor.group.reserve},
       width: '800px'
     }).afterClosed().subscribe(questions => {
       if (questions?.length) {
@@ -252,7 +406,7 @@ export class SetupComponent implements OnInit {
    */
   public addCopiedQuestions(questions: IQuestion[]): void {
     const onlyQuestion = this.questionFormGroupNames.length === 1 ? this.getQuestionFormGroup(this.questionFormGroupNames[0]) : null;
-    if (onlyQuestion != null && !onlyQuestion.get('text').value && !onlyQuestion.get('mediaSrc').value) {
+    if (onlyQuestion != null && onlyQuestion.get('id').value === this.initialBlank && !onlyQuestion.dirty && !onlyQuestion.get('mediaSrc').value) {
       this.questionsFormGroup.removeControl(this.questionFormGroupNames[0]);
       this.questionFormGroupNames = [];
       this.questionInitialConfig = [];
@@ -266,6 +420,7 @@ export class SetupComponent implements OnInit {
 
   public removeQuestion(index: number, event: MouseEvent): void {
     event.stopPropagation();
+    const origin = this.editor.group;
     const deletedControl = this.questionsFormGroup.get(this.questionFormGroupNames[index]) as UntypedFormGroup;
     const deletedInitialConfig = this.questionInitialConfig[index];
     this.questionInitialConfig = this.questionInitialConfig.filter((_, i) => i !== index);
@@ -286,30 +441,23 @@ export class SetupComponent implements OnInit {
       this.step = Math.max(0, this.questionFormGroupNames.length - 1);
     }
 
+    this.editor.selected.delete(deletedControl.get('id').value);
+    this.onQuestionsChanged();
     const snackBarRef = this.snackBar.open(t('setup.question.deleted', {number: index + 1}), t('setup.question.undo'), { duration: 5000 });
     snackBarRef.onAction().subscribe(() => {
-      const restoredNames: string[] = [];
-      const restoredGroup = new UntypedFormGroup({});
-      for (let i = 0; i < index; i++) {
-        const name = 'question' + i;
-        restoredNames.push(name);
-        restoredGroup.addControl(name, this.questionsFormGroup.get(this.questionFormGroupNames[i]) as UntypedFormGroup);
+      if (!this.editor.groups.some(g => g.questions === origin.questions)) { return; }
+      this.flush();
+      if (this.editor.group?.questions !== origin.questions) {
+        this.editor.open(origin.round, origin.tile, origin.reserve);
+        this.renderGroup();
       }
-      restoredNames.push('question' + index);
-      restoredGroup.addControl('question' + index, deletedControl);
-      for (let i = index; i < this.questionFormGroupNames.length; i++) {
-        const name = 'question' + (i + 1);
-        restoredNames.push(name);
-        restoredGroup.addControl(name, this.questionsFormGroup.get(this.questionFormGroupNames[i]) as UntypedFormGroup);
-      }
-      this.questionFormGroupNames = restoredNames;
-      this.questionsFormGroup = restoredGroup;
-      this.questionInitialConfig = [
-        ...this.questionInitialConfig.slice(0, index),
-        deletedInitialConfig,
-        ...this.questionInitialConfig.slice(index)
-      ];
-      this.step = index;
+      const last = this.questionFormGroupNames.length;
+      const key = 'question' + last;
+      this.questionFormGroupNames.push(key);
+      this.questionsFormGroup.setControl(key, deletedControl);
+      this.questionInitialConfig.push(deletedInitialConfig);
+      this.moveQuestion(last, Math.min(last, index) - last);
+      this.onQuestionsChanged();
     });
   }
 
@@ -330,20 +478,25 @@ export class SetupComponent implements OnInit {
     this.questionFormGroupNames = newNames;
     this.questionsFormGroup = newGroup;
     this.step = event.currentIndex;
+    this.onQuestionsChanged();
   }
 
-  public addQuestionToFormGroup(): void {
+  public addQuestionToFormGroup(changed = true): void {
     const qfc: UntypedFormGroup = this.createQuestionFormGroup();
     const formGroupName: string = 'question' + this.questionFormGroupNames.length;
     this.questionFormGroupNames.push(formGroupName);
     this.questionInitialConfig.push(undefined);
     this.questionsFormGroup.addControl(formGroupName, qfc);
     this.setStep(this.questionFormGroupNames.length - 1);
+    if (changed) { this.onQuestionsChanged(); }
   }
 
   private createQuestionFormGroup(): UntypedFormGroup {
     return new UntypedFormGroup({
       text: new UntypedFormControl(null, Validators.required),
+      id: new UntypedFormControl(uuid()),
+      origin: new UntypedFormControl(null),
+      solution: new UntypedFormControl(''),
       // relative to the game's media folder
       mediaSrc: new UntypedFormControl(''),
       // only for slideshows: the images, mediaSrc is then the folder
@@ -445,11 +598,11 @@ export class SetupComponent implements OnInit {
     return this.questionFormGroupNames.length;
   }
 
-  private buildSetupQuestionsObject(): IQuestion[] {
-    const ret: IQuestion[] = [];
+  private buildSetupQuestionsObject(): IStoredQuestion[] {
+    const ret: IStoredQuestion[] = [];
     this.questionFormGroupNames.forEach((name, index) => {
       const questionFormGroup: UntypedFormGroup = this.questionsFormGroup.get(name) as UntypedFormGroup;
-      const questionText: string = questionFormGroup.get('text').value.toString();
+      const questionText: string = (questionFormGroup.get('text').value ?? '').toString();
       const mediaSrc: string = questionFormGroup.get('mediaSrc').value.toString();
       const answers: IAnswer[] = [];
       for (let i = 0; i < this.getAnswerCount(name); i++) {
@@ -460,7 +613,10 @@ export class SetupComponent implements OnInit {
           isCorrect: !!answerFormGroup.get('isCorrect').value
         });
       }
-      const question: IQuestion = {
+      const question: IStoredQuestion = {
+        id: questionFormGroup.get('id').value,
+        ...(questionFormGroup.get('origin').value ? {origin: questionFormGroup.get('origin').value} : {}),
+        ...(questionFormGroup.get('solution').value ? {solution: questionFormGroup.get('solution').value} : {}),
         text: questionText,
         answers,
         show: questionFormGroup.get('answersVisible').value as boolean
@@ -496,14 +652,16 @@ export class SetupComponent implements OnInit {
    * Saves the questions, if they changed: over the version being edited while it is a draft, else as a new version
    */
   public async saveGame(): Promise<void> {
-    if (this.ref == null || this.saving) {
+    this.flush();
+    if (this.ref == null || !this.canSave) {
       return;
     }
     this.saving = true;
     this.saveError = null;
     try {
-      const result = await this.storage.saveVersion(this.ref, this.buildSetupQuestionsObject(), this.mediaDefaults, this.getScoringToSave(),
+      const result = await this.storage.saveVersion(this.ref, this.editor.rounds, this.mediaDefaults, this.getScoringToSave(),
         this.versionExt, this.loadedVersion);
+      this.dirty = false;
       this.savedVersion = result.version;
       this.loadedVersion = result.version;
       this.latestVersion = result.version;
@@ -525,7 +683,17 @@ export class SetupComponent implements OnInit {
     this.router.navigate([baseUrlMaster + pathsMaster.prepare], {state});
   }
 
+  onFormEdit(event: Event): void {
+    if (!(event.target as HTMLElement).hasAttribute('data-select-question')) {
+      this.onQuestionsChanged();
+    }
+  }
+
   public onQuestionsChanged(): void {
+    this.dirty = true;
+    this.checkRevision++;
+    this.missing = [];
+    this.flush();
     // the saved version no longer is what is shown
     this.savedVersion = null;
   }

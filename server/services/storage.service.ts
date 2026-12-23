@@ -7,7 +7,7 @@ import {isEqual} from 'lodash';
 import * as Uuid from 'uuid';
 import * as tar from 'tar';
 import {
-    CURRENT_GAME_FORMAT_VERSION,
+    CURRENT_GAME_FORMAT_VERSION, IRound, Rounds, IClassicRound,
     FileExtensionsService,
     IDirectoryTree,
     IGameBundle,
@@ -70,6 +70,19 @@ interface IGameDirectories {
  * StorageApiHelper.GAMES_FOLDER_ON_USB. The other media on a stick can be copied into a game.
  */
 export class StorageService {
+    private checked<T>(convert: () => T): T {
+        try {
+            return convert();
+        } catch (e) {
+            throw new StorageError(400, e instanceof Error ? e.message : 'Invalid game');
+        }
+    }
+
+    private normalizeVersion(raw: IGameDefinition, version: number): IGameDefinition {
+        if (raw?.version !== version) { throw new StorageError(400, 'Invalid version ' + version); }
+        return this.checked(() => Rounds.definition(raw));
+    }
+
     private static instance: StorageService;
     private static readonly MAX_JSON_SIZE_IN_BYTES = 20 * 1024 * 1024;
     private static readonly LATEST = 'latest';
@@ -345,10 +358,13 @@ export class StorageService {
     private async getGameInfo(resolved: IResolvedLocation, gameName: string): Promise<IGameInfo> {
         const dirs = this.getGameDirectories(resolved, gameName);
         const states: IGameStateInfo[] = [];
+        const snapshots = new Map<string, IGameInstanceState>();
         for (const name of await this.listJsonNames(dirs.states)) {
             const state = await this.readJsonOrNull<IGameInstanceState>(path.join(dirs.states, name + StorageApiHelper.JSON_EXTENSION));
             if (state != null) {
+                snapshots.set(name, state);
                 states.push({
+                    invalid: true,
                     name,
                     gameVersion: state.gameVersion,
                     createdAt: state.createdAt,
@@ -365,16 +381,40 @@ export class StorageService {
         let existingMedia: Set<string> | undefined;
         for (const version of await this.listVersionNumbers(dirs.versions)) {
             const definition = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, version));
+            const related = states.filter(state => state.gameVersion === version);
+            const stateCount = related.length;
+            let normalized: IGameDefinition;
+            try {
+                normalized = this.normalizeVersion(definition, version);
+            } catch {
+                played.add(version);
+                versions.push({version, savedAt: definition?.savedAt ?? '', questionCount: 0, missingMediaCount: 0,
+                    stateCount, isDraft: false, startBlock: 'invalid'});
+                continue;
+            }
+            const {rounds} = normalized;
+            for (const info of related) {
+                try {
+                    const state = Rounds.state(snapshots.get(info.name), normalized).gameState;
+                    const active = rounds.find(r => r.id === state.currentRoundId) as IClassicRound;
+                    Object.assign(info, {currentQuestionNumber: state.currentQuestionNumber, invalid: false,
+                        roundName: rounds.length > 1 ? active.name : undefined, roundQuestions: active.questions.length,
+                        intermission: state.phase === 'intermission'});
+                } catch { info.invalid = true; }
+            }
             if (definition != null) {
-                const stateCount = states.filter(state => state.gameVersion === version).length;
                 if (definition.playedAt != null || stateCount > 0 || this.isPlayedRightNow(resolved.location.id, gameName, version)) {
                     played.add(version);
                 }
                 versions.push({
                     version,
                     savedAt: definition.savedAt,
-                    questionCount: definition.questions?.length ?? 0,
-                    missingMediaCount: await this.countMissingMedia(definition, dirs, () => existingMedia, paths => existingMedia = paths),
+                    questionCount: Rounds.assigned(rounds).length,
+                    reserveCount: Rounds.reserveCount(rounds), roundCount: rounds.length,
+                    startBlock: Rounds.startBlock(rounds),
+                    incompleteCount: Rounds.groups(rounds).filter(g => !g.reserve).reduce((n, g) =>
+                        n + (g.questions.length ? g.questions.filter(q => Rounds.problem(q, !!g.tile)).length : 1), 0),
+                    missingMediaCount: await this.countMissingMedia(normalized, dirs, () => existingMedia, paths => existingMedia = paths),
                     stateCount,
                     isDraft: false
                 });
@@ -667,15 +707,16 @@ export class StorageService {
         if (versions.length === 0) {
             throw new StorageError(400, 'The archive has no version of a game');
         }
+        const definitions = new Map<number, IGameDefinition>();
         for (const version of versions) {
             const definition = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, version));
-            if (definition?.kind !== 'game' || definition.version !== version || !Array.isArray(definition.questions)) {
-                throw new StorageError(400, `Version ${version} in the archive is broken`);
-            }
+            definitions.set(version, this.normalizeVersion(definition, version));
         }
         for (const name of await this.listJsonNames(dirs.states)) {
             const state = await this.readJsonOrNull<IGameInstanceState>(path.join(dirs.states, name + StorageApiHelper.JSON_EXTENSION));
-            if (state?.kind !== 'state' || !versions.includes(state.gameVersion)) {
+            if (state?.kind === 'state' && definitions.has(state.gameVersion)) {
+                this.checked(() => Rounds.state(state, definitions.get(state.gameVersion)));
+            } else {
                 throw new StorageError(400, `The state ${name} in the archive is broken`);
             }
         }
@@ -729,18 +770,28 @@ export class StorageService {
         if (number == null || !Number.isInteger(number)) {
             throw new StorageError(404, `${gameName} has no version ${version}`);
         }
-        return this.readJson<IGameDefinition>(this.getVersionFile(dirs, number), `${gameName} has no version ${version}`);
+        return this.normalizeVersion(await this.readJson<IGameDefinition>(this.getVersionFile(dirs, number), `${gameName} has no version ${version}`), number);
     }
 
-    /**
-     * Stores the questions as a version of the game, which is created if it doesn't exist yet. If they are the same as in
-     * the latest version, nothing is saved. If they were edited from the latest version (baseVersion) and it is a draft,
-     * they overwrite it; otherwise they become a new version, a draft again.
-     */
+    private versionQueue: Promise<void> = Promise.resolve();
+
+    /** Serialize draft replacement with the read and activation of a stored game. */
+    public withVersionLock<T>(task: () => Promise<T>): Promise<T> {
+        const next = this.versionQueue.then(task);
+        this.versionQueue = next.then(() => undefined, () => undefined);
+        return next;
+    }
+
     public async saveVersion(locationId: string, gameName: string,
-                             body: {questions?: unknown, mediaDefaults?: unknown, scoring?: unknown, ext?: unknown, baseVersion?: unknown}):
+                             body: {rounds?: unknown, questions?: unknown, mediaDefaults?: unknown, scoring?: unknown, ext?: unknown, baseVersion?: unknown}):
         Promise<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}> {
-        if (!Array.isArray(body?.questions)) {
+        return this.withVersionLock(() => this.saveDraft(locationId, gameName, body));
+    }
+
+    private async saveDraft(locationId: string, gameName: string,
+                             body: {rounds?: unknown, questions?: unknown, mediaDefaults?: unknown, scoring?: unknown, ext?: unknown, baseVersion?: unknown}):
+        Promise<IGameVersionInfo & {unchanged: boolean, overwritten: boolean}> {
+        if (Array.isArray(body?.questions) === Array.isArray(body?.rounds)) {
             throw new StorageError(400, 'A game version needs its questions');
         }
         if (body.mediaDefaults != null && (typeof body.mediaDefaults !== 'object' || Array.isArray(body.mediaDefaults))) {
@@ -752,7 +803,11 @@ export class StorageService {
         if (body.ext != null && (typeof body.ext !== 'object' || Array.isArray(body.ext))) {
             throw new StorageError(400, 'The extensions\' data of a game version must be an object');
         }
-        const questions = body.questions as IQuestion[];
+        const rounds = this.checked(() => {
+            const input = (body.rounds ?? [Rounds.legacy(body.questions as IQuestion[])]) as IRound[];
+            Rounds.validate(input);
+            return input;
+        });
         const mediaDefaults = body.mediaDefaults as Partial<IMediaQuestionDefaults> | undefined;
         const scoring = body.scoring as Partial<IScoring> | undefined;
         const ext = body.ext as Record<string, unknown> | undefined;
@@ -762,22 +817,29 @@ export class StorageService {
         await fs.mkdir(dirs.states, {recursive: true});
         await fs.mkdir(dirs.media, {recursive: true});
         const latest = await this.getLatestVersionNumber(dirs);
+        let protect = false;
         if (latest != null) {
-            const latestDefinition = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, latest));
-            if (latestDefinition != null && isEqual(latestDefinition.questions, questions)
-                && isEqual(latestDefinition.mediaDefaults, mediaDefaults) && isEqual(latestDefinition.scoring, scoring)
+            const raw = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, latest));
+            if (body.rounds == null && raw?.formatVersion !== 4) {
+                throw new StorageError(409, 'Reload the editor to edit this game');
+            }
+            const latestDefinition = this.normalizeVersion(raw, latest);
+            protect = !Rounds.startBlock(latestDefinition.rounds) && !!Rounds.startBlock(rounds);
+            if (isEqual(this.comparable(latestDefinition.rounds, latestDefinition.mediaDefaults), this.comparable(rounds, mediaDefaults))
+                && isEqual(MediaHelper.completeMediaDefaults(latestDefinition.mediaDefaults), MediaHelper.completeMediaDefaults(mediaDefaults))
+                && ScoringHelper.isSame(latestDefinition.scoring, scoring)
                 && isEqual(latestDefinition.ext, ext)) {
                 return {...await this.getVersionInfo(resolved, gameName, latest), unchanged: true, overwritten: false};
             }
         }
-        const overwrite = latest != null && body.baseVersion === latest && !!(await this.getVersionInfo(resolved, gameName, latest))?.isDraft;
+        const overwrite = !protect && latest != null && body.baseVersion === latest && !!(await this.getVersionInfo(resolved, gameName, latest))?.isDraft;
         const version = overwrite ? latest : await this.getHighestVersionNumber(dirs) + 1;
         const definition: IGameDefinition = {
             formatVersion: CURRENT_GAME_FORMAT_VERSION,
             kind: 'game',
             version,
             savedAt: ClockService.get().nowAsIsoString(),
-            questions
+            rounds
         };
         if (mediaDefaults != null) {
             definition.mediaDefaults = mediaDefaults;
@@ -793,16 +855,29 @@ export class StorageService {
         return {...await this.getVersionInfo(resolved, gameName, version), unchanged: false, overwritten: overwrite};
     }
 
+    private comparable(rounds: IRound[], defaults: Partial<IMediaQuestionDefaults>): IRound[] {
+        const copy: IRound[] = JSON.parse(JSON.stringify(rounds));
+        for (const q of Rounds.all(copy)) {
+            if (q.points === 1) { delete q.points; }
+            if (!q.show && q.answers.every(a => !a.text || (a.text === 'bla' && a.isCorrect))) { q.answers = []; }
+            if (!defaults && MediaHelper.isSameInitialConfig(q.initialConfig, MediaHelper.getDefaultInitialConfig())) {
+                delete q.initialConfig;
+            }
+        }
+        return copy;
+    }
+
     private async countMissingMedia(definition: IGameDefinition, dirs: IGameDirectories, getPaths: () => Set<string> | undefined,
                                     setPaths: (paths: Set<string>) => void): Promise<number> {
-        const showsMedia = (definition.questions ?? []).some(question => question.mediaDetails?.fileSrc || question.mediaDetails?.slides?.length);
+        const questions = Rounds.assigned(definition.rounds);
+        const showsMedia = questions.some(question => question.mediaDetails?.fileSrc || question.mediaDetails?.slides?.length);
         if (!showsMedia) {
             return 0;
         }
         if (getPaths() == null) {
             setPaths(await this.listMediaPaths(dirs.media));
         }
-        return MediaHelper.findMissingMedia(definition.questions, getPaths()).length;
+        return MediaHelper.findMissingMedia(questions, getPaths()).length;
     }
 
     /**
@@ -861,10 +936,14 @@ export class StorageService {
      * A game was started with the version: it is no draft anymore, and never changes from now on
      */
     public async markVersionPlayed(ref: IGameStorageRef): Promise<void> {
-        const {dirs} = await this.getExistingGame(ref.locationId, ref.gameName, true);
+        const {resolved, dirs} = await this.getExistingGame(ref.locationId, ref.gameName, true);
         const file = this.getVersionFile(dirs, ref.gameVersion);
         const definition = await this.readJsonOrNull<IGameDefinition>(file);
         if (definition == null || definition.playedAt != null) {
+            return;
+        }
+        // Historic files can predate playedAt. Their existing saves already establish that they were played.
+        if (definition.formatVersion === 4 && (await this.getVersionInfo(resolved, ref.gameName, ref.gameVersion))?.stateCount) {
             return;
         }
         definition.playedAt = ClockService.get().nowAsIsoString();
@@ -882,7 +961,9 @@ export class StorageService {
 
     public async getState(locationId: string, gameName: string, stateName: string): Promise<IGameInstanceState> {
         const {dirs} = await this.getExistingGame(locationId, gameName);
-        return this.readJson<IGameInstanceState>(this.getStateFile(dirs, stateName), `There is no state ${stateName}`);
+        const raw = await this.readJson<IGameInstanceState>(this.getStateFile(dirs, stateName), `There is no state ${stateName}`);
+        const definition = await this.getVersion(locationId, gameName, String(raw.gameVersion));
+        return this.checked(() => Rounds.state(raw, definition));
     }
 
     public async getStateOrNull(ref: IGameStorageRef): Promise<IGameInstanceState | null> {
@@ -899,7 +980,7 @@ export class StorageService {
     public async writeState(ref: IGameStorageRef, state: IGameInstanceState): Promise<void> {
         const {dirs} = await this.getExistingGame(ref.locationId, ref.gameName, true);
         await fs.mkdir(dirs.states, {recursive: true}).catch(e => { throw this.toWriteError(e); });
-        await this.writeJsonAtomically(this.getStateFile(dirs, ref.stateName), state, true);
+        await this.writeJsonAtomically(this.getStateFile(dirs, ref.stateName), Rounds.forStorage(state), true);
     }
 
     /**
@@ -1011,7 +1092,7 @@ export class StorageService {
         for (const version of await this.listVersionNumbers(dirs.versions)) {
             const definition = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(dirs, version));
             const paths: string[] = [];
-            for (const question of definition?.questions ?? []) {
+            for (const question of Rounds.all(this.normalizeVersion(definition, version).rounds)) {
                 paths.push(question.mediaDetails?.fileSrc, ...(question.mediaDetails?.slides ?? []));
             }
             usage.push({version, paths: paths.filter(p => !!p).map(p => this.normalizeRelativePath(p))});
@@ -1191,26 +1272,37 @@ export class StorageService {
      * One with the same content is reused. A slideshow keeps its folder in the same way.
      */
     public async copyQuestions(locationId: string, gameName: string,
-                               body: {fromLocation?: unknown, fromGame?: unknown, fromVersion?: unknown, indexes?: unknown}): Promise<IQuestionCopyResult> {
-        const {fromLocation, fromGame, fromVersion, indexes} = body ?? {};
-        if (typeof fromLocation !== 'string' || typeof fromGame !== 'string' || !Array.isArray(indexes)
-            || indexes.some(index => !Number.isInteger(index))) {
+                               body: {fromLocation?: unknown, fromGame?: unknown, fromVersion?: unknown, indexes?: unknown, questionIds?: unknown}): Promise<IQuestionCopyResult> {
+        const {fromLocation, fromGame, fromVersion, indexes, questionIds} = body ?? {};
+        if (typeof fromLocation !== 'string' || typeof fromGame !== 'string'
+            || Array.isArray(questionIds) === Array.isArray(indexes)) {
             throw new StorageError(400, 'Which questions to copy is missing');
         }
         const version = fromVersion == null ? StorageService.LATEST : String(fromVersion);
         const definition = await this.getVersion(fromLocation, fromGame, version);
+        const byId = new Map(Rounds.all(definition.rounds).map(q => [q.id, q]));
+        let picked: IQuestion[];
+        if (Array.isArray(questionIds)) {
+            picked = questionIds.map(id => byId.get(id));
+        } else {
+            const single = definition.rounds[0];
+            const original = await this.getExistingGame(fromLocation, fromGame);
+            const raw = await this.readJsonOrNull<IGameDefinition>(this.getVersionFile(original.dirs, definition.version));
+            if (raw?.formatVersion !== 4 || single.mode !== 'classic' || !Array.isArray(indexes)) {
+                throw new StorageError(400, 'Reload the question picker');
+            }
+            picked = indexes.map(i => Number.isInteger(i) ? single.questions[i] : undefined);
+        }
+        if (!picked.length || picked.some(q => !q)) { throw new StorageError(404, 'Unknown question'); }
         const source = await this.getExistingGame(fromLocation, fromGame);
         const {dirs} = await this.getGameMediaRoot(locationId, gameName, true);
         const questions: IQuestion[] = [];
         const missingMedia: string[] = [];
         // the same file may be shown by several questions, but is only copied once
         const copies = new Map<string, string>();
-        for (const index of indexes as number[]) {
-            const question = definition.questions?.[index];
-            if (question == null) {
-                throw new StorageError(404, `${fromGame} has no question ${index + 1}`);
-            }
-            questions.push(await this.copyQuestionMedia(question, source.dirs.media, dirs.media, missingMedia, copies));
+        for (const question of picked) {
+            questions.push({...await this.copyQuestionMedia(question, source.dirs.media, dirs.media, missingMedia, copies),
+                id: Uuid.v4()});
         }
         LoggerService.log(`Copied ${questions.length} questions of ${fromGame} into ${gameName}, missing media: ${missingMedia.length}`);
         return {questions, missingMedia};
@@ -1373,13 +1465,7 @@ export class StorageService {
      * uploading a file with the same name into the game makes them work.
      */
     public async importBundle(locationId: string, gameName: string, bundle: IGameBundle): Promise<IGameImportResult> {
-        if (bundle?.kind !== 'bundle' || !Array.isArray(bundle.game?.questions)) {
-            throw new StorageError(400, 'This is not a game');
-        }
-        // as when a version is saved, see saveVersion()
-        if (bundle.game.scoring != null && !ScoringHelper.isValid(bundle.game.scoring)) {
-            throw new StorageError(400, 'The scoring of the game has unknown settings');
-        }
+        bundle = this.checked(() => Rounds.bundle(bundle));
         const resolved = await this.getWritableLocation(locationId);
         const dirs = this.getGameDirectories(resolved, gameName);
         if (await this.exists(dirs.root)) {
@@ -1387,14 +1473,13 @@ export class StorageService {
         }
         await this.createGame(locationId, gameName);
         const missingMedia: string[] = [];
-        const questions: IQuestion[] = [];
-        // the same file may be shown by several questions, but is only copied once
         const copies = new Map<string, string>();
-        for (const question of bundle.game.questions) {
-            questions.push(await this.importQuestionMedia(question, dirs.media, missingMedia, copies));
+        const rounds: IRound[] = JSON.parse(JSON.stringify(bundle.game.rounds));
+        for (const question of Rounds.all(rounds)) {
+            Object.assign(question, await this.importQuestionMedia(question, dirs.media, missingMedia, copies));
         }
         const now = ClockService.get().nowAsIsoString();
-        const definition: IGameDefinition = {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'game', version: 1, savedAt: now, questions};
+        const definition: IGameDefinition = {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'game', version: 1, savedAt: now, rounds};
         if (bundle.game.mediaDefaults != null) {
             definition.mediaDefaults = bundle.game.mediaDefaults;
         }
@@ -1418,7 +1503,7 @@ export class StorageService {
                 teams: bundle.state.teams ?? [],
                 gameState: bundle.state.gameState
             };
-            await this.writeJsonAtomically(this.getStateFile(dirs, stateName), state, false);
+            await this.writeJsonAtomically(this.getStateFile(dirs, stateName), Rounds.forStorage(state), false);
             result.stateName = stateName;
         }
         LoggerService.log(`Imported game ${gameName} on ${resolved.location.name}, missing media: ${missingMedia.length}`);

@@ -1,6 +1,8 @@
 import {IAnswer, IMediaDetails, IMediaQuestionState} from '../shared';
 
 export interface IQuestion {
+    id?: string;
+    solution?: string;
     text: string;
     answers: IAnswer[];
     show: boolean;

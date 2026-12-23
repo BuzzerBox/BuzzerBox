@@ -93,7 +93,10 @@
       </div>
     }
 
-    @if (definition.questions.length === 0) {
+    @if (reserveCount) {
+      <p role="status">{{'rounds.reserveHint' | transloco: {count: assignedCount, reserve: reserveCount} }}</p>
+    }
+    @if (assignedCount === 0) {
       <p class="warning">{{'prepare.noQuestions' | transloco}}</p>
     }
     @if (missingMedia.length > 0) {

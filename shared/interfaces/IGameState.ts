@@ -18,7 +18,12 @@ import {IScoring} from "./IScoring";
 export const CURRENT_SAVEGAME_VERSION = 3;
 
 export interface IGameState {
+    /** Derived local index for legacy views. Never used as the persisted identity in format 5. */
     currentQuestionNumber: number;
+    currentRoundId?: string;
+    phase?: 'welcome' | 'intermission' | 'question';
+    roundProgress?: import('./IRound').IRoundProgress[];
+    navigationRevision?: number;
     markedTeamIds: string[];
     /** Only for this question. Missing in older saves. */
     lockedOutTeamIds?: string[];

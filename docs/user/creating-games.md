@@ -10,10 +10,9 @@ At the top of *Manage games*, choose the **storage location**: the **BuzzerBox**
 it. A game keeps everything in one folder there: its questions, its savegames and its media. That is how a whole game
 can be moved or copied in one go.
 
-A game has **versions**. The latest version is a **draft** (*draft*) until a game is started with it: saving it in the
-editor again updates the draft. Once a game was started with it, it never changes, and saving makes a new version (a
-draft again). A savegame always keeps playing the version it was started with. So you can change a game while a savegame
-of it is half played, and the savegame isn't affected.
+The latest **version** is a **draft** until its first game. Saving normally updates it in place.
+If an edit would make a playable draft unplayable, the box creates a new version automatically.
+Versions already played stay unchanged. Each savegame keeps the version it started with.
 
 ## The editor
 
@@ -37,7 +36,22 @@ The name of the game and where it is stored, and two settings for the whole game
 
 ![The game's settings in the editor: media questions and scoring](images/editor-game.png)
 
-### 2. Questions
+### 2. Rounds and questions
+
+A new quiz starts with a classic round. Name it and add more rounds as needed. The order at the
+top is the play order. Every classic round needs at least one complete active question to start.
+
+You can prepare **Jeopardy** as a draft. Start with five categories and five levels from 100 to
+500 points. Edit the rows and columns, then open a tile and add questions to its pool. You choose
+the difficulty. For example, put five questions in History at 300 and six in Technology at 200.
+The row sets the value. Enter a **Solution** for open questions or mark the correct choices.
+Only the host sees the notes and the separate solution.
+
+Use **Select question** and choose a destination to copy or move several questions.
+**Unassigned** holds each round's reserves. Confirming a mode change moves all questions there.
+Removing a row or column rescues its questions there too. Deleting a whole round deletes its
+reserves. Move questions back to an active list to play them. Classic game preparation shows
+how many questions will be skipped. Missing reserve media never interrupts the start.
 
 Each question has:
 
@@ -51,7 +65,7 @@ Each question has:
 | **Notes for the game master** | Only you see them on the play page, like presenter notes: the source, a hint, the full answer. |
 
 **Add question** adds one at the end. Drag a question by its handle to move it, and delete it with the bin (*Undo*
-brings it back). A question marked *Not complete yet* still lacks its text, an answer or a correct answer, and the game can't be saved until it is complete.
+brings it back). A question marked *Not complete yet* still lacks its text, an answer or a correct answer, and must be completed before saving an active classic list.
 
 **Questions from another game** (*Fragen aus anderem Spiel*) adds questions you already made: choose where the other
 game is stored and the game, tick its questions (or *All*) and **Add** them (*übernehmen*). They come with their answers,
@@ -63,9 +77,10 @@ file with the same name gets a number, like `clip (2).mp4`. The other game stays
 
 ### 3. Save
 
-**Save game** (*Spiel speichern*) updates the draft you are editing, or saves a new version if a game was already
-started with the version (the editor says which, below the game's name). If nothing changed, the game stays at its
-version. **Play version …** then starts it right away; from then on it is no draft.
+**Save game** also saves empty tiles and unfinished questions in pools or reserves. Select an
+issue in the summary to jump to the entry. Saving unchanged content keeps the same version.
+A version containing any Jeopardy round stays unavailable for play. Use the version menu to
+start an earlier classic version.
 
 ## Media
 

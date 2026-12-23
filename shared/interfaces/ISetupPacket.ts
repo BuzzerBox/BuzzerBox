@@ -7,10 +7,12 @@ export interface ISetupPacket extends IGamePacket {
      */
     teams: ITeam[];
     questions: IQuestion[];
+    rounds?: import('./IRound').IClassicRound[];
     currentGameState?: IGameState
     /**
      * Where the game is stored, so its state is saved there while it is played
      */
+    mediaBase?: string;
     storage?: IGameStorageRef;
     /**
      * Whether storage.stateName is a new state; the server makes the name unique then

@@ -1,6 +1,6 @@
 import {t} from '../i18n/i18n';
 import {
-  CURRENT_GAME_FORMAT_VERSION,
+  Rounds, CURRENT_GAME_FORMAT_VERSION,
   CURRENT_SAVEGAME_VERSION,
   IGameBundle,
   IGameDefinition,
@@ -35,8 +35,8 @@ export class GameFileHelper {
    */
   public static toBundle(json: unknown, fileName: string): IGameBundle {
     const file = json as Partial<IGameBundle & ILegacySaveGame>;
-    if (file?.kind === 'bundle' && Array.isArray(file.game?.questions)) {
-      return file as IGameBundle;
+    if (file?.kind === 'bundle') {
+      return Rounds.bundle(file as IGameBundle);
     }
     if ((file?.version === CURRENT_SAVEGAME_VERSION || file?.version === 2) && Array.isArray(file.question)) {
       return this.convertLegacySaveGame(file as ILegacySaveGame, fileName);
@@ -46,8 +46,8 @@ export class GameFileHelper {
 
   private static convertLegacySaveGame(saveGame: ILegacySaveGame, fileName: string): IGameBundle {
     const now = new Date().toISOString();
-    const game: IGameDefinition = {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'game', version: 1, savedAt: now, questions: saveGame.question};
-    const bundle: IGameBundle = {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'bundle', gameName: this.getBaseName(fileName), game};
+    const game: IGameDefinition = {formatVersion: 4, rounds: undefined, kind: 'game', version: 1, savedAt: now, questions: saveGame.question};
+    const bundle: IGameBundle = {formatVersion: 4, kind: 'bundle', gameName: this.getBaseName(fileName), game};
     let gameState = saveGame.gameState;
     if (gameState != null) {
       if (saveGame.version === 2) {
@@ -58,7 +58,7 @@ export class GameFileHelper {
         gameState.mediaVolume ??= PacketHelper.getDefaultMediaVolume();
       }
       bundle.state = {
-        formatVersion: CURRENT_GAME_FORMAT_VERSION,
+        formatVersion: 4,
         kind: 'state',
         gameVersion: 1,
         createdAt: now,
@@ -69,11 +69,11 @@ export class GameFileHelper {
       };
       bundle.stateName = t('import.stateName');
     }
-    return bundle;
+    return Rounds.bundle(bundle);
   }
 
   public static makeBundle(gameName: string, game: IGameDefinition, state?: IGameInstanceState, stateName?: string): IGameBundle {
-    return {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'bundle', gameName, game, state, stateName};
+    return {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'bundle', gameName, game, state: state && Rounds.forStorage(state), stateName};
   }
 
   /**

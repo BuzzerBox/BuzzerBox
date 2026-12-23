@@ -124,6 +124,9 @@
         </div>
       </div>
     }
+    @if (isMaster && !question.show && question.solution) {
+      <div class="notes-text">{{'rounds.solution' | transloco}} · {{question.solution}}</div>
+    }
     @if (isMaster && question.notes) {
       <div class="control-box content" role="group" [attr.aria-label]="'play.notes' | transloco">
         <span class="control-box-tab"><mat-icon>sticky_note_2</mat-icon> {{'play.notes' | transloco}}</span>

@@ -320,3 +320,14 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0310](CU0310.md) | ScoringHelper accepts a boolean lockout rule and treats missing and false as equivalent. |
 | [CU0311](CU0311.md) | Saved exclusions follow replacement box IDs and stable radio IDs without needing any marks. |
 | [CU0312](CU0312.md) | The screen identifies the locked team separately from the team answering. |
+| [CU0313](CU0313.md) | Legacy savegames preserve position and media defaults across a bundle round trip. |
+| [CU0314](CU0314.md) | Grid edits preserve each pool and rescue questions from removed categories. |
+| [CU0315](CU0315.md) | Moving preserves question IDs and copying duplicates nested media independently. |
+| [CU0316](CU0316.md) | Reassigning one rescued question makes a classic round with incomplete reserves playable. |
+| [CU0317](CU0317.md) | Open pool questions need solutions and choice questions need a correct option. |
+| [CU0318](CU0318.md) | Navigation resolves question IDs after reorder and rejects obsolete contexts. |
+| [CU0319](CU0319.md) | Reordering and undoing a deletion restore the original question ID and media. |
+| [CU0320](CU0320.md) | A failed save preserves an unfinished pool for a second attempt. |
+| [CU0321](CU0321.md) | The master waits for confirmed round changes and ignores delayed acknowledgements. |
+| [CU0322](CU0322.md) | Direct navigation to a mixed version blocks preparation before registration. |
+| [CU0323](CU0323.md) | The copy dialog checks classic question requirements before transferring by ID. |

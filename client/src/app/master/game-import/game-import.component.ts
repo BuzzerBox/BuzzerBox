@@ -1,7 +1,7 @@
 import {t} from '../../i18n/i18n';
 import {Component, EventEmitter, Input, OnDestroy, Output} from '@angular/core';
 import {Subscription} from 'rxjs';
-import {IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
+import {Rounds, IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
 import {StorageService} from '../../services/storage.service';
 import {GameFileHelper} from '../../helper/game-file.helper';
 import {FormatHelper} from '../../helper/format.helper';
@@ -22,6 +22,12 @@ export class GameImportComponent implements OnDestroy {
   @Output() imported = new EventEmitter<IGameImportResult>();
 
   public bundle: IGameBundle = null;
+  get questionCount(): number { return Rounds.assigned(this.bundle.game.rounds).length; }
+  get reserveCount(): number { return Rounds.reserveCount(this.bundle.game.rounds); }
+  get startBlock(): string | undefined { return Rounds.startBlock(this.bundle.game.rounds); }
+  get roundName(): string | undefined {
+    return this.bundle.game.rounds.find(r => r.id === this.bundle.state?.gameState?.currentRoundId)?.name;
+  }
   public archive: File = null;
   // while an archive is uploaded, from 0 to 1
   public uploadProgress: number = null;

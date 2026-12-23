@@ -2,6 +2,9 @@ export * from './enums';
 import {PacketHelper} from './helper/packet.helper';
 export {StringHelper} from './helper/string.helper';
 export * from './interfaces';
+export * from './interfaces/IRound';
+export * from './helper/rounds.helper';
+export * from './helper/classic-rules';
 export * from './interfaces/IScreenDesign';
 export * from './services/abstract-logger.service'
 export {FileExtensionsService} from './services/file-extensions.service';

@@ -24,6 +24,16 @@
       }
       <div class="parent">
         <mat-card class="question">
+          @if (betweenRounds) {
+            <section class="round-break">
+              <p>{{'rounds.pause' | transloco}}</p>
+              <h1>{{game.activeRound?.name}}</h1>
+              @if (isMaster) {
+                <button mat-flat-button color="primary" (click)="beginGame()">{{'rounds.start' | transloco}}</button>
+              }
+            </section>
+          } @else {
+          @if (game.rounds?.length > 1) { <div class="round-label">{{game.activeRound?.name}}</div> }
           <app-question-pane [question]="currentQuestion" [isMaster]="isMaster" [welcome]="isWelcome()"></app-question-pane>
           @if (isMaster && isWelcome()) {
             <!-- the buzzers stay locked until the game begins -->
@@ -48,10 +58,14 @@
               @if (hasNextQuestion()) {
                 <button mat-flat-button class="nav-button" (click)="getNextQuestion()" [title]="'play.nextQuestionHint' | transloco">{{'play.nextQuestion' | transloco}}<mat-icon iconPositionEnd>chevron_right</mat-icon></button>
               } @else {
-                <!-- after the last question, the game ends here instead -->
+                @if (game.nextRound; as next) {
+                  <button mat-flat-button class="nav-button" (click)="advanceRound(next.name)">{{'rounds.next' | transloco}}</button>
+                } @else {
                 <button mat-flat-button class="nav-button" (click)="endGame()" [title]="'play.endGameHint' | transloco">{{'common.endGame' | transloco}}<mat-icon iconPositionEnd>flag</mat-icon></button>
               }
+              }
             </mat-card-actions>
+          }
           }
         </mat-card>
       </div>

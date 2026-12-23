@@ -307,4 +307,19 @@ describe('PrepareGameComponent', () => {
     expect(component.startFailed).toBeTrue();
     expect(registration.calls.allArgs()).toEqual([[true], [false], [true]]);
   });
+
+  it('[CU0322] refuses direct preparation of a mixed draft before opening registration', async () => {
+    registration = jasmine.createSpy('setTeamRegistration');
+    const game = {useAsMaster: () => undefined, setTeamRegistration: registration, previewTeams: () => undefined};
+    const storage = {
+      getLocation: async () => ({id: 'box'}),
+      getVersion: async () => ({rounds: [{mode: 'classic'}, {mode: 'jeopardy'}]})
+    };
+    component = new PrepareGameComponent(game as never, storage as never, null, null);
+    component.navigation = {gameName: 'Draft', gameVersion: 2, locationId: 'box'};
+    await component.ngOnInit();
+    expect(component.error).toContain('Jeopardy');
+    expect(component.canStart()).toBeFalse();
+    expect(registration).not.toHaveBeenCalled();
+  });
 });

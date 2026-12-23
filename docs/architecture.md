@@ -107,9 +107,10 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
 | any state with a game | `RESET_SERVER` | `WAITING_FOR_SETUP` |
 
 - **Setup.** In `WAITING_FOR_SETUP`, the server sends the master `PRESETUP_AVAILABLE_INFO` (the buzzers it can use).
-  The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, questions, the `IGameStorageRef` to save to, the
+  The master sets up a game with `SETUP_GAME` (`ISetupPacket`: teams, playable rounds, the `IGameStorageRef` to save to, the
   screen theme). As soon as the server confirms it, the client sends `START_GAME` by itself; there is no separate start
-  page.
+  page. The server verifies the selected version and saved position under the same lock used for draft
+  writes. A changed or blocked version requires reloading before setup can succeed.
 - **Team registration.** In quiz mode only the registered master may open or close a phase with
   `SET_TEAM_REGISTRATION` (`open`, `registrationId`) during `WAITING_FOR_SETUP`. The menu shares that state.
   The server sends `TEAM_BUZZERS_PRESSED` (`registrationId`, `buzzerType`, ordered `buzzerIds`) only to that master.
@@ -127,10 +128,14 @@ WAITING_FOR_MASTER → WAITING_FOR_SETUP → WAITING_FOR_START → PLAYING → E
   teams again). The screens' waiting page (`screen/connect`) shows them; the show themes highlight the team being edited.
 - **Playing.** `SET_QUESTION`, `ANSWER_SET_STATE`, `GRADE_ANSWER`, `TEAM_SET_POINTS`, `MARK_TEAM`, `SET_BUZZER_LOCK`,
   `UNLOCK_TEAMS`, `TEAM_LOCKOUTS_CHANGED`, `UPDATE_TEAMS`, `UPDATE_MEDIA_STATE` and `SET_MEDIA_VOLUME` change it. A new game starts with a welcome screen
-  (`IGameState.welcome`) with the buzzers locked, until the master goes to the first question.
+  with the buzzers locked until the master opens the first question. The server confirms navigation.
+  `SET_QUESTION` changes the question within a round. At its last question `SET_ROUND` can enter the
+  next round's intermission. Only starting the next round accepts buzzes again. Question commands
+  identify the round, question and navigation revision to reject late messages. The shared
+  `classicRules` implements navigation, scoring and buzzer eligibility independently of box modes.
 - **Losing the master.** If the master's connection closes during a game, the server goes to `LOST_MASTER` and keeps
   the game. When that device comes back (it sends the same `masterId`, kept across reloads), it gets
-  `NEW_MASTER_ACCEPTED` with the teams, questions and `IGameState`, and the game goes on. Another device can only
+  `NEW_MASTER_ACCEPTED` with the teams, rounds and `IGameState`, and the game goes on. Another device can only
   join as master with `takeOver`; the server then sends the old master `MASTER_TAKEN_OVER` and closes its connection.
   This also works while the old master is still connected. Without `takeOver`, a second master is refused.
   The server sends screens `MASTER_CONNECTION_STATUS` with `connected: false` on entering `LOST_MASTER` and
@@ -316,13 +321,14 @@ screen and the server check the setting.
 
 ## Games and storage
 
-A game is a folder with versions (the latest a draft that saving overwrites until a game is started with it, then immutable), states and media, on the box (`storage.boxPath`) or on a USB stick
+A game is a folder with versions, states and media, on the box (`storage.boxPath`) or on a USB stick
 (`buzzerbox-games/` on every folder of `storage.usbPath`). The [game file format](game-file-format.md) describes the
-files.
+files. Saving a playable draft as an unplayable one creates a new version. Started versions stay
+immutable. A new draft containing a Jeopardy round can coexist with playable earlier versions.
 
 - `StorageService` implements the storage; `StorageApiService` serves it as a REST API under `/storage` on the file
   server's port. The routes are listed in `shared/helper/storage-api.helper.ts`. `copy-questions` copies questions of
-  another game's version (`StorageService.copyQuestions`, for the editor's `DialogCopyQuestionsComponent`) with their
+  another game's version by question ID (`StorageService.copyQuestions`, for the editor's `DialogCopyQuestionsComponent`) with their
   media into a game: a file keeps its path unless the game has a different file there, then it takes the first
   numbered name that is free or holds the same content (compared byte by byte), and a slideshow its folder alike.
 - **Every request needs a token** (header `X-BuzzerBox-Token`), which the master gets in `STORAGE_ACCESS` when it
@@ -334,10 +340,11 @@ files.
 - **Clock.** The box has no battery-backed clock and no internet. `ClockService` takes the master's time from
   `REGISTER_MASTER` for the timestamps it saves.
 
-On the client, `setup` is the editor (questions only, it saves versions), `prepare-game` chooses the teams and the
+On the client, `setup` is the editor (rounds, pools and reserves), `prepare-game` chooses the teams and the
 theme and creates or continues a state, and `game-list`, `media-browser`, `game-import` and `storage-manager` handle
-the rest. `MediaHelper.applyMediaDefaults` fills in how media questions start, and
-`StorageService.resolveMediaUrls` turns the relative media paths into URLs before `SETUP_GAME`.
+the rest. `Rounds.playable` applies media defaults and resolves paths on the assigned classic questions
+before `SETUP_GAME`. Storage and transfers use `Rounds.groups` to include unassigned questions and
+all tile pools. Only projected question data travels to screens. Solutions and notes stay private.
 
 ## Media
 

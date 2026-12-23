@@ -1,3 +1,4 @@
+import {Rounds, IClassicRound, ISetRound, classicRules} from '../../../../shared/shared';
 import {IDisplayTheme, IThemeSnapshot} from '../../../../shared/interfaces/IScreenDesign';
 import {inject, Injectable, OnDestroy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -116,6 +117,7 @@ export class GameService implements OnDestroy {
   private previousGameStateInAutomaton: EGameStatesMaster;
   private teams: ITeam[];
   private questions: IQuestion[];
+  public rounds: IClassicRound[] = [];
   private currentGameState: IGameState;
   private presetupData: IPresetupAvailableInfoPacket;
   // see hasAnalogBuzzers()
@@ -203,6 +205,7 @@ export class GameService implements OnDestroy {
     this.markTeamSubject = new Subject<IMarkTeamPacket>();
     this.teams = [];
     this.questions = [];
+    this.rounds = [];
   }
 
   public useAsMaster(): void {
@@ -505,6 +508,7 @@ export class GameService implements OnDestroy {
       case EPacketTypes.ANSWER_SET_STATE:
         this.handleAnswerSetStatePacket(message as IAnswerSetStatePacket);
         break;
+      case EPacketTypes.SET_ROUND:
       case EPacketTypes.SET_QUESTION:
         this.handleSetQuestionPacket(message as ISetQuestionPacket);
         break;
@@ -520,7 +524,8 @@ export class GameService implements OnDestroy {
       case EPacketTypes.TEAM_LOCKOUTS_CHANGED: {
         const update = message as ITeamLockoutsChanged;
         const state = this.currentGameState;
-        if (state && state.currentQuestionNumber === update.currentQuestionNumber) {
+        if (state && state.currentQuestionNumber === update.currentQuestionNumber && Rounds.matches(state, update.navigation)
+          && (state.lockoutRevision == null || state.lockoutRevision <= update.lockoutRevision)) {
           state.lockoutRevision = update.lockoutRevision;
           state.lockedOutTeamIds = update.lockedOutTeamIds;
           state.setBuzzerLock = update.setBuzzerLock;
@@ -718,15 +723,22 @@ export class GameService implements OnDestroy {
    * @param scoring how answers are scored, from the game's version
    */
   public setupStoredGame(teams: ITeam[], questions: IQuestion[], gameState: IGameState | undefined, storage: IGameStorageRef,
-                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot): Promise<void> {
-    return this.setupGame(teams, questions, gameState, true, storage, isNewState, themeId, scoring, customTheme);
+                         isNewState: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot,
+                   rounds?: IClassicRound[], mediaBase?: string): Promise<void> {
+    return this.setupGame(teams, questions, gameState, true, storage, isNewState, themeId, scoring, customTheme, rounds, mediaBase);
   }
 
   public setupGame(teams: ITeam[], questions: IQuestion[], currentGameState?: IGameState, sendPacket: boolean = true,
-                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot): Promise<void> {
+                   storage?: IGameStorageRef, isNewState?: boolean, themeId?: string, scoring?: Partial<IScoring>, customTheme?: IThemeSnapshot,
+                   rounds?: IClassicRound[], mediaBase?: string): Promise<void> {
     // a copy, so the state the caller passed (e.g. a loaded savegame) stays as it was
     const promise: Promise<void> = this.setGameData(teams, questions, currentGameState ? {...currentGameState} : undefined, true);
+    this.rounds = rounds ?? (questions.length ? [Rounds.legacy(questions)] : []);
+    if (!currentGameState && this.rounds.length) {
+      Rounds.init(this.currentGameState, this.rounds, 'welcome');
+    }
     const setup: ISetupPacket = {
+      rounds: this.rounds, mediaBase,
       packetType: EPacketTypes.SETUP_GAME,
       teams,
       questions,
@@ -761,6 +773,7 @@ export class GameService implements OnDestroy {
   private clearGameData(): void {
     this.teams = [];
     this.questions = [];
+    this.rounds = [];
     this.currentGameState = null;
   }
 
@@ -775,6 +788,7 @@ export class GameService implements OnDestroy {
         // needed to change the teams later on
         this.setAvailableBuzzers(packet.availableBuzzers);
       }
+      this.rounds = packet.rounds ?? [];
       this.setGameData(packet.teams, packet.questions, packet.currentGameState);
       // the screens still show the running game, so it goes on right away
       this.setNewGameState(EGameStatesMaster.READY_TO_START);
@@ -953,54 +967,57 @@ export class GameService implements OnDestroy {
   private sendAnswerSetStatePacket(packet: IAnswerSetStatePacket): void {
     // the server does not send these back to the master, so keep track of them here
     GameStateHelper.applyAnswerState(this.currentGameState, packet);
-    this.webSocketService.send<IAnswerSetStatePacket>(packet);
+    this.webSocketService.send<IAnswerSetStatePacket>({...packet, navigation: Rounds.context(this.currentGameState)});
   }
 
-  public getPreviousQuestion(): IQuestion {
-    if (this.hasPreviousQuestion()) {
-      this.currentGameState.currentQuestionNumber--;
-      GameStateHelper.resetQuestionProgress(this.currentGameState);
-      this.sendUnmarkAllTeamsPacket();
-      this.webSocketService.send<ISetQuestionPacket>(PacketHelper.makeSetQuestionPacket(this.getCurrentQuestionNumber()));
+  public get activeRound(): IClassicRound | undefined {
+    return this.rounds.find(r => r.id === this.currentGameState?.currentRoundId);
+  }
+
+  public get nextRound(): IClassicRound | undefined {
+    const index = this.rounds.indexOf(this.activeRound);
+    return index < 0 ? undefined : this.rounds[index + 1];
+  }
+
+  public advanceRound(): void {
+    if (this.nextRound && !this.hasNextQuestion()) {
+      this.webSocketService.send<ISetRound>({packetType: EPacketTypes.SET_ROUND,
+        targetId: this.nextRound.id, navigation: Rounds.context(this.currentGameState)});
     }
+  }
+
+  private navigateTo(index: number): IQuestion {
+    const packet = PacketHelper.makeSetQuestionPacket(index);
+    packet.targetId = this.questions[index]?.id;
+    packet.navigation = Rounds.context(this.currentGameState);
+    this.webSocketService.send<ISetQuestionPacket>(packet);
     return this.getCurrentQuestion();
   }
 
-  /**
-   * Whether the game shows its welcome screen and hasn't begun yet, see IGameState.welcome
-   */
+  public getPreviousQuestion(): IQuestion {
+    return this.hasPreviousQuestion() ? this.navigateTo(this.getCurrentQuestionNumber() - 1) : this.getCurrentQuestion();
+  }
+
   public isWelcome(): boolean {
     return !!this.currentGameState?.welcome;
   }
 
-  /**
-   * Ends the welcome screen with the first question; the server releases the buzzers with it
-   */
   public beginGame(): IQuestion {
-    this.currentGameState.welcome = false;
-    this.currentGameState.currentQuestionNumber = 0;
-    GameStateHelper.resetQuestionProgress(this.currentGameState);
-    this.webSocketService.send<ISetQuestionPacket>(PacketHelper.makeSetQuestionPacket(0));
-    return this.getCurrentQuestion();
+    return this.navigateTo(0);
   }
 
   public getNextQuestion(): IQuestion {
-    if (this.hasNextQuestion()) {
-      this.currentGameState.currentQuestionNumber++;
-      GameStateHelper.resetQuestionProgress(this.currentGameState);
-      this.sendUnmarkAllTeamsPacket();
-      this.webSocketService.send<ISetQuestionPacket>(PacketHelper.makeSetQuestionPacket(this.getCurrentQuestionNumber()));
-    }
-    return this.getCurrentQuestion();
+    return this.hasNextQuestion() ? this.navigateTo(this.getCurrentQuestionNumber() + 1) : this.getCurrentQuestion();
   }
 
   public hasPreviousQuestion(): boolean {
-    return this.getCurrentQuestionNumber() > 0;
+    const index = this.getCurrentQuestionNumber();
+    return classicRules.canMove(index, index - 1, this.questions?.length ?? 0);
   }
 
   public hasNextQuestion(): boolean {
-    if (!this.questions) { return false; }
-    return this.getCurrentQuestionNumber() < this.questions.length - 1;
+    const index = this.getCurrentQuestionNumber();
+    return classicRules.canMove(index, index + 1, this.questions?.length ?? 0);
   }
 
   public endGame(): void {
@@ -1035,7 +1052,9 @@ export class GameService implements OnDestroy {
     if (this.isUsedAsScreen()) {
       this.masterConnectedSubject.next(packet.masterConnected ?? true);
       this.displayTheme.next(packet.display ?? {themeId: packet.gameState?.themeId ?? 'studio'});
-      this.setGameData(packet.teams, packet.questions, packet.gameState);
+      this.rounds = packet.rounds ?? [];
+      const active = this.rounds.find(r => r.id === packet.gameState?.currentRoundId);
+      this.setGameData(packet.teams, active?.questions ?? packet.questions ?? [], packet.gameState);
       if (packet.gameState?.mediaQuestionState) {
         this.updateMediaStateSubject.next({
           packetType: EPacketTypes.UPDATE_MEDIA_STATE,
@@ -1140,7 +1159,7 @@ export class GameService implements OnDestroy {
    * Grades the answer of the team that buzzed; the server awards the points, see IGradeAnswerPacket
    */
   public gradeAnswer(teamId: string, result: EGradeResults, revealCorrectAnswers: boolean, answer?: IAnswer): void {
-    this.webSocketService.send<IGradeAnswerPacket>(PacketHelper.makeGradeAnswerPacket(teamId, result, revealCorrectAnswers, answer));
+    this.webSocketService.send<IGradeAnswerPacket>({...PacketHelper.makeGradeAnswerPacket(teamId, result, revealCorrectAnswers, answer), navigation: Rounds.context(this.currentGameState)});
   }
 
   /**
@@ -1158,16 +1177,17 @@ export class GameService implements OnDestroy {
     return this.gradeAnswerSubject.asObservable();
   }
 
-  private handleSetQuestionPacket(packet: ISetQuestionPacket): void {
-    if (this.isUsedAsScreen()) {
-      // the first question also ends the welcome screen
-      this.currentGameState.welcome = false;
-      this.currentGameState.currentQuestionNumber = packet.set;
-      GameStateHelper.resetQuestionProgress(this.currentGameState);
-      if (this.cbUpdateCurrentQuestion != null) {
-        this.cbUpdateCurrentQuestion();
-      }
+  private handleSetQuestionPacket(packet: ISetQuestionPacket | ISetRound): void {
+    const state = packet.state;
+    const round = this.rounds.find(r => r.id === state?.currentRoundId);
+    if (!state || !round || state.navigationRevision <= this.currentGameState.navigationRevision) { return; }
+    if ('screenQuestion' in packet && packet.screenQuestion) {
+      round.questions[state.currentQuestionNumber] = packet.screenQuestion;
     }
+    this.currentGameState = state;
+    this.questions = round.questions;
+    this.handleMarkTeamPacket(PacketHelper.makeUnmarkAllTeamsPacket());
+    this.cbUpdateCurrentQuestion?.();
   }
 
   public observeAnswerSetStatePacket(): Observable<IAnswerSetStatePacket> {
@@ -1237,11 +1257,12 @@ export class GameService implements OnDestroy {
   }
 
   public setMarkTeam(teamId: string, marked: boolean = true): void {
-    this.webSocketService.send<IMarkTeamPacket>(PacketHelper.makeMarkTeamPacket(teamId, marked));
+    this.webSocketService.send<IMarkTeamPacket>({...PacketHelper.makeMarkTeamPacket(teamId, marked), navigation: Rounds.context(this.currentGameState)});
   }
 
   public sendUnmarkAllTeamsPacket(): void {
     this.webSocketService.send<IMarkTeamPacket>({
+      navigation: Rounds.context(this.currentGameState),
       packetType: EPacketTypes.MARK_TEAM,
       teamId: null,
       mark: null,
@@ -1268,7 +1289,7 @@ export class GameService implements OnDestroy {
   public setBuzzerLock(setState: boolean): void {
     this.currentGameState.setBuzzerLock = setState;
     const buzzerLockPacket = PacketHelper.makeBuzzerLockPacket(setState);
-    this.webSocketService.send<ISetBuzzerLockPacket>(buzzerLockPacket);
+    this.webSocketService.send<ISetBuzzerLockPacket>({...buzzerLockPacket, navigation: Rounds.context(this.currentGameState)});
   }
 
   public observeIsWebsocketConnected(): Observable<boolean> {
@@ -1312,12 +1333,14 @@ export class GameService implements OnDestroy {
   }
 
   public releaseBuzzerLock(): void {
-    this.webSocketService.send<ISetBuzzerLockPacket>(PacketHelper.makeBuzzerLockPacket(false));
+    this.webSocketService.send<ISetBuzzerLockPacket>({...PacketHelper.makeBuzzerLockPacket(false), navigation: Rounds.context(this.currentGameState)});
   }
 
   public unlockTeams(teamId: string | null): void {
     this.webSocketService.send<IUnlockTeams>({
-      packetType: EPacketTypes.UNLOCK_TEAMS, teamId, lockoutRevision: this.currentGameState.lockoutRevision
+      packetType: EPacketTypes.UNLOCK_TEAMS, teamId,
+      ...(this.currentGameState.currentRoundId ? {navigation: Rounds.context(this.currentGameState)} : {}),
+      lockoutRevision: this.currentGameState.lockoutRevision
     });
   }
 
@@ -1429,7 +1452,7 @@ export class GameService implements OnDestroy {
     }
     this.currentGameState.mediaQuestionState = mediaQuestionState;
     const mediaPacket = PacketHelper.makeMediaStatePacketFromQuestionState(mediaQuestionState);
-    this.webSocketService.send<IUpdateMediaStatePacket>(mediaPacket);
+    this.webSocketService.send<IUpdateMediaStatePacket>({...mediaPacket, navigation: Rounds.context(this.currentGameState)});
   }
 
   /**

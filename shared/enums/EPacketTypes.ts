@@ -108,4 +108,5 @@ export enum EPacketTypes {
     TEAM_BUZZERS_PRESSED,
     UNLOCK_TEAMS,
     TEAM_LOCKOUTS_CHANGED,
+    SET_ROUND,
 }

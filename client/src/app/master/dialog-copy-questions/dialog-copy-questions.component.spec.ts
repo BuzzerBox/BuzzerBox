@@ -66,4 +66,21 @@ describe('DialogCopyQuestionsComponent', () => {
     await component.copy();
     expect(storage.copyQuestions).not.toHaveBeenCalled();
   });
+
+  it('[CU0323] checks completeness before copying a reserve into a classic list by ID', async () => {
+    const spare = {text: '', show: false, answers: [], id: 'spare'};
+    storage.getVersion.and.resolveTo({formatVersion: 5, kind: 'game', version: 3, savedAt: '', rounds: [
+      {mode: 'classic', id: 'r', name: 'A', questions: [], unassignedQuestions: [spare]}]});
+    component = new DialogCopyQuestionsComponent({game: target, requireComplete: true}, storage, dialogRef, snackBar);
+    await component.chooseLocation(box);
+    await component.chooseGame('Alt');
+    component.toggle(0);
+    await component.copy();
+    expect(storage.copyQuestions).not.toHaveBeenCalled();
+    expect(component.error).toBeTruthy();
+    spare.text = 'Complete';
+    storage.copyQuestions.and.resolveTo({questions: [{...spare, id: 'copy'}], missingMedia: []});
+    await component.copy();
+    expect(storage.copyQuestions).toHaveBeenCalledOnceWith(target, {location: box, gameName: 'Alt'}, 3, ['spare']);
+  });
 });
