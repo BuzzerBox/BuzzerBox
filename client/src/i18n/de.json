@@ -1,4 +1,22 @@
 {
+  "board": {
+    "picker": "Am Zug",
+    "pick": "Team wählen",
+    "release": "Buzzer freigeben",
+    "select": "Frage öffnen",
+    "close": "Ohne Gewinner schließen",
+    "winner": "{{team}} hat richtig geantwortet",
+    "none": "Ohne Gewinner",
+    "ready": "Buzzer frei",
+    "locked": "Buzzer gesperrt",
+    "reveal": "Lösung zeigen",
+    "back": "Zurück zum Board",
+    "oneTry": "Nur ein Versuch pro Team und Kachel",
+    "poolCount": "Fragen in den Pools · {{count}}",
+    "used": "{{count}} von {{total}} Kacheln gespielt",
+    "prev": "Vorherige Seite",
+    "next": "Nächste Seite"
+  },
   "rounds": {
     "total": "Runden: {{count}}",
     "origin": "Herkunft",
@@ -10,8 +28,8 @@
     "next": "Nächste Runde",
     "classicMode": "Klassisch",
     "jeopardyMode": "Jeopardy",
-    "jeopardy": "Jeopardy ist als Entwurf verfügbar. Diese Version ist noch nicht spielbar.",
-    "incomplete": "Jede klassische Runde braucht mindestens eine Frage. Alle aktiven Fragen müssen vollständig sein.",
+    "jeopardy": "Für jede Kachel wird beim Spielstart eine Frage aus ihrem Pool gezogen.",
+    "incomplete": "Jede klassische Runde und jede Jeopardy-Kachel braucht mindestens eine Frage. Alle zugeordneten Fragen müssen vollständig sein.",
     "invalid": "Diese Version oder dieser Spielstand ist ungültig.",
     "reserve": "Nicht zugeordnet",
     "reserveHint": "Gespielte Fragen: {{count}}. In der Ablage bleiben {{reserve}}.",

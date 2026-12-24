@@ -61,10 +61,11 @@ export class BuzzerLockComponent {
       this.game.releaseBuzzerLock();
       return;
     }
+    const attempt = this.game.board?.attempt;
     const markedBefore = this.getMarkedTeamIds();
     openReleaseConfirmation(this.dialog, this.getBuzzedTeamName()).afterClosed().subscribe(confirmed => {
       // the buzzers may have been released and another team may have buzzed meanwhile, e.g. from the box
-      if (confirmed && this.isLocked() && this.getMarkedTeamIds() === markedBefore) {
+      if (confirmed && attempt === this.game.board?.attempt && this.isLocked() && this.getMarkedTeamIds() === markedBefore) {
         this.game.releaseBuzzerLock();
       }
     });

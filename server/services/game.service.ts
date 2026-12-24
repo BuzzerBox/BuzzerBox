@@ -1,4 +1,5 @@
-import {IClassicRound, ISetRound, Rounds, classicRules} from '../../shared/shared';
+import {IRound, ISetRound, Rounds, classicRules, IBoardProgress, IBoardUpdate, IJeopardyRound, BoardCommand,
+    boardProgress, drawnQuestion, boardRules, tilePage, pageCount, CURRENT_GAME_FORMAT_VERSION} from '../../shared/shared';
 import {isEqual} from 'lodash';
 import {IDisplayTheme, THEME_MEDIA_FOLDER, isSnapshot} from '../../shared/interfaces/IScreenDesign';
 import {StorageApiHelper} from '../../shared/helper/storage-api.helper';
@@ -105,7 +106,7 @@ export class GameService {
     private readonly extensionPacketHandlers = new Map<number, {handler: TExtensionPacketHandler, isFromScreens: boolean}>();
     private teams: ITeam[] = [];
     private questions: IQuestion[] = [];
-    private rounds: IClassicRound[] = [];
+    private rounds: IRound[] = [];
     private checkingSetup = false;
     private continued = false;
     private currentGameState: IGameState;
@@ -306,6 +307,17 @@ export class GameService {
             return;
         }
         // the "sub" will be unsubscribed in the onRegisterMasterPacket
+        const p = boardProgress(this.currentGameState);
+        if (packet.packetType >= EPacketTypes.SET_PICKING_TEAM && packet.packetType <= EPacketTypes.RETURN_TO_BOARD) {
+            if (p && con === this.webSocketConnectionMaster && this.currentStateInAutomaton === EGameStates.PLAYING
+                && this.currentGameState.phase === 'question' && Rounds.matches(this.currentGameState, packet.navigation)) {
+                this.onBoardCommand(packet as BoardCommand, p);
+            }
+            return;
+        }
+        // Classic answer selection, manual marking and lock toggling must not bypass the board phases.
+        if (p && (packet.packetType === EPacketTypes.ANSWER_SET_STATE || packet.packetType === EPacketTypes.MARK_TEAM
+            || (packet.packetType === EPacketTypes.UPDATE_MEDIA_STATE && !p.activeTileId))) { return; }
         const navigating = packet.packetType === EPacketTypes.SET_QUESTION || packet.packetType === EPacketTypes.SET_ROUND;
         const questionAction = [EPacketTypes.GRADE_ANSWER, EPacketTypes.ANSWER_SET_STATE, EPacketTypes.MARK_TEAM,
             EPacketTypes.UPDATE_MEDIA_STATE, EPacketTypes.SET_BUZZER_LOCK, EPacketTypes.UNLOCK_TEAMS].includes(packet.packetType);
@@ -352,6 +364,10 @@ export class GameService {
         } else if (packet.packetType === EPacketTypes.MARK_TEAM) {
             this.onMarkTeamPacket(packet as IMarkTeamPacket);
         } else if (packet.packetType === EPacketTypes.SET_BUZZER_LOCK) {
+            if (p) {
+                if (p.stage === 'buzzed' && !(packet as ISetBuzzerLockPacket).setLock) { this.releaseFromBox(); }
+                return;
+            }
             // releasing from the master is like the soft release on the box: the team that buzzed is no longer marked
             if (!(packet as ISetBuzzerLockPacket).setLock) {
                 this.unmarkAllTeams();
@@ -513,6 +529,13 @@ export class GameService {
             // screens still show the scores of the ended game; reloading takes them back to waiting for the next one
             this.sendToAllScreens<IResetServerPacket>({packetType: EPacketTypes.RESET_SERVER});
         } else {
+            const p = boardProgress(this.currentGameState);
+            if (p?.stage === 'open') {
+                p.stage = 'reading';
+                UdpBuzzerService.get().discardPendingPresses();
+                this.setKeypressLocked(true);
+                this.publishBoard();
+            }
             this.setNewState(EGameStates.LOST_MASTER);
             this.sendMasterConnectionStatus(false);
         }
@@ -605,14 +628,40 @@ export class GameService {
                         if (saved.gameVersion !== game.version || !packet.currentGameState
                             || !Rounds.matches(saved.gameState, Rounds.context(packet.currentGameState))
                             || saved.gameState.phase !== packet.currentGameState.phase) { throw new Error('Reload state'); }
+                        if (rounds.some(r => r.mode === 'jeopardy')) {
+                            this.restoreBoardGame(packet, saved.gameState, saved.teams);
+                        }
                     } else if (packet.currentGameState) { throw new Error('Unexpected state'); }
                     packet.rounds = rounds;
+                    // Store the draw before acknowledging the setup. Other starts are serialized by the version lock.
+                    if (packet.isNewState && rounds.some(r => r.mode === 'jeopardy')) {
+                        if (con !== this.webSocketConnectionMaster || this.activeExtensionId !== null
+                            || packet.teams.length < 2 || BuzzerHelper.isMixed(packet.teams.map(t => t.buzzerId))) {
+                            throw new Error('Invalid board setup');
+                        }
+                        const state = this.makeInitialGameState();
+                        if (!isSnapshot(packet.customTheme)) { delete packet.customTheme; }
+                        GameStateHelper.applySetup(state, packet);
+                        state.oneTryPerTile = packet.oneTryPerTile !== false;
+                        Rounds.init(state, rounds, 'welcome', 0, Math.random);
+                        state.setBuzzerLock = true;
+                        ref.stateName = await storage.makeUniqueStateName(ref.locationId, ref.gameName, ref.stateName);
+                        if (con !== this.webSocketConnectionMaster) { return; }
+                        const time = ClockService.get().nowAsIsoString();
+                        await storage.writeState(ref, {formatVersion: CURRENT_GAME_FORMAT_VERSION, kind: 'state',
+                            gameVersion: ref.gameVersion, createdAt: time, updatedAt: time, finished: false,
+                            teams: packet.teams, gameState: state});
+                        packet.currentGameState = state;
+                        packet.isNewState = false;
+                    }
                     this.acceptSetup(con, packet);
                 });
             } else {
                 if (!packet.rounds) { throw new Error('Reload master'); }
                 Rounds.validate(packet.rounds);
-                if (Rounds.startBlock(packet.rounds) || Rounds.reserveCount(packet.rounds)) { throw new Error('Invalid rounds'); }
+                // A board must have a version and durable state. The storage-free path is for legacy quizzes.
+                if (packet.rounds.some(r => r.mode !== 'classic') || Rounds.startBlock(packet.rounds)
+                    || Rounds.reserveCount(packet.rounds)) { throw new Error('Invalid rounds'); }
                 this.acceptSetup(con, packet);
             }
         } catch (e) {
@@ -623,6 +672,31 @@ export class GameService {
         } finally { this.checkingSetup = false; }
     }
 
+    /** Board progress, draws and pending attempts come from storage even when the box's port IDs changed. */
+    private restoreBoardGame(packet: ISetupPacket, saved: IGameState, teams: ITeam[]): void {
+        const remap = (id: string) => {
+            const old = teams.find(t => t.teamId === id);
+            if (!old) { return undefined; }
+            return packet.teams.find(t => BuzzerHelper.isUdpBuzzerId(old.buzzerId)
+                ? t.buzzerId === old.buzzerId : !BuzzerHelper.isUdpBuzzerId(t.buzzerId) && t.buzzerIndex === old.buzzerIndex)?.teamId;
+        };
+        for (const team of packet.teams) {
+            team.points = teams.find(old => remap(old.teamId) === team.teamId)?.points ?? 0;
+        }
+        saved.markedTeamIds = (saved.markedTeamIds ?? []).map(remap).filter(Boolean);
+        saved.lockedOutTeamIds = (saved.lockedOutTeamIds ?? []).map(remap).filter(Boolean);
+        saved.gradedTeamId = remap(saved.gradedTeamId);
+        for (const p of saved.roundProgress) {
+            if (p.mode !== 'jeopardy') { continue; }
+            p.pickingTeamId = remap(p.pickingTeamId) ?? null;
+            p.winnerId = remap(p.winnerId);
+            if (p.stage === 'open' || (p.stage === 'buzzed' && !saved.markedTeamIds.length)) {
+                p.stage = 'reading';
+            }
+        }
+        packet.currentGameState = saved;
+    }
+
     private acceptSetup(con: WebSocketConnection, packet: ISetupPacket): void {
         if (con !== this.webSocketConnectionMaster || this.currentStateInAutomaton !== EGameStates.WAITING_FOR_SETUP) { return; }
         const state = packet.currentGameState;
@@ -630,7 +704,9 @@ export class GameService {
             state.currentQuestionNumber = Rounds.index(state, packet.rounds);
             state.welcome = state.phase === 'welcome';
         }
-        packet.questions = packet.rounds.find(r => r.id === state?.currentRoundId)?.questions ?? packet.rounds[0].questions;
+        const active = packet.rounds.find(r => r.id === state?.currentRoundId) ?? packet.rounds[0];
+        const q = active.mode === 'jeopardy' && state && drawnQuestion(active, boardProgress(state));
+        packet.questions = active.mode === 'classic' ? active.questions : q ? [q] : [];
         this.onSetupGamePackage(packet);
     }
 
@@ -678,6 +754,8 @@ export class GameService {
             }
             GameStateHelper.applySetup(this.currentGameState, packet);
             if (!packet.currentGameState) { Rounds.init(this.currentGameState, this.rounds, 'welcome'); }
+            const p = boardProgress(this.currentGameState);
+            if (p) { this.keypressLocked = p.stage !== 'open'; }
             if (this.currentGameState.phase !== 'question') { this.keypressLocked = true; }
             this.setTeamLockouts(this.currentGameState.lockedOutTeamIds.filter(id => !!this.findTeam(id)));
             const {themeId, customTheme} = this.currentGameState;
@@ -699,6 +777,7 @@ export class GameService {
                 AutosaveService.get().end();
             }
         }
+        if (packetOk && boardProgress(this.currentGameState)) { this.sendBoardToMaster(); }
         this.sendToMaster<IResponsePacket>(responsePacket);
 
         this.sendToAllScreens<IDataForScreenPacket>(this.makeInitDataForScreen())
@@ -915,6 +994,8 @@ export class GameService {
      * answers are found. Without a picked option, a correct answer reveals none of them and ends the question.
      */
     private onGradeAnswerPacket(packet: IGradeAnswerPacket): void {
+        const board = boardProgress(this.currentGameState);
+        if (board) { this.gradeTile(board, packet); return; }
         const team: ITeam = this.findTeam(packet.teamId);
         if (team == null) {
             LoggerService.warn(`Can't grade the answer of unknown team ${packet.teamId}`);
@@ -1008,15 +1089,22 @@ export class GameService {
         this.teams = newTeams;
         this.applyBuzzerColors(this.teams);
         const isRemoved = (teamId: string) => !newTeams.some(team => team.teamId === teamId);
+        const p = boardProgress(this.currentGameState);
         const wasLocked = this.currentGameState.setBuzzerLock;
         if (this.currentGameState.lockedOutTeamIds?.length) {
             this.setTeamLockouts(this.currentGameState.lockedOutTeamIds.filter(id => !isRemoved(id)));
         }
         if ((this.currentGameState.markedTeamIds ?? []).some(isRemoved)) {
             this.unmarkAllTeams();
+            if (p?.stage === 'buzzed') { p.stage = 'open'; }
             this.releaseHardwareBuzzerLock();
         } else if (wasLocked && !this.isKeypressLocked()) {
             this.releaseHardwareBuzzerLock();
+        }
+        if (p) {
+            if (isRemoved(p.pickingTeamId)) { p.pickingTeamId = null; }
+            if (isRemoved(p.winnerId)) { delete p.winnerId; }
+            this.publishBoard();
         }
         const updateTeamsPacket: IUpdateTeamsPacket = {packetType: EPacketTypes.UPDATE_TEAMS, teams: this.teams};
         this.sendToMaster<IUpdateTeamsPacket>(updateTeamsPacket);
@@ -1068,15 +1156,17 @@ export class GameService {
      */
     private onSetRound(packet: ISetRound): void {
         const state = this.currentGameState;
+        const p = boardProgress(state);
         const i = this.rounds.findIndex(r => r.id === state.currentRoundId);
         const next = this.rounds[i + 1];
         if (i < 0 || !next || next.id !== packet.targetId || state.phase !== 'question'
-            || !classicRules.isLast(state.currentQuestionNumber, this.questions.length)) { return; }
+            || (p ? p.stage !== 'board' || !boardRules.isLast(p.usedTileIds.length, this.boardRound.tiles.length)
+                : !classicRules.isLast(state.currentQuestionNumber, this.questions.length))) { return; }
         state.roundProgress[i].completed = true;
         state.currentRoundId = next.id;
         state.phase = 'intermission';
         state.currentQuestionNumber = 0;
-        this.questions = next.questions;
+        this.questions = next.mode === 'classic' ? next.questions : [];
         this.publishNavigation({packetType: EPacketTypes.SET_ROUND, targetId: next.id});
     }
 
@@ -1084,6 +1174,14 @@ export class GameService {
         const value = packet.set;
         const state = this.currentGameState;
         const starting = state.welcome || state.phase === 'intermission';
+        if (boardProgress(state)) {
+            if (!starting || value !== 0) { return; }
+            state.phase = 'question';
+            state.welcome = false;
+            this.setTeamLockouts([], true);
+            this.publishBoard();
+            return;
+        }
         if (!this.questions[value] || (starting ? value !== 0 :
             !classicRules.canMove(state.currentQuestionNumber, value, this.questions.length))) { return; }
         if (state.currentRoundId) {
@@ -1106,9 +1204,9 @@ export class GameService {
         packet.state = state;
         this.sendToMaster(packet);
         if (packet.packetType === EPacketTypes.SET_QUESTION) {
-            this.sendToAllScreens<ISetQuestionPacket>({...packet, screenQuestion: this.screenQuestion(this.getCurrentQuestion())});
+            this.sendToAllScreens<ISetQuestionPacket>({...packet, state: this.screenState(), screenQuestion: this.screenQuestion(this.getCurrentQuestion())});
         } else {
-            this.sendToAllScreens(packet);
+            this.sendToAllScreens({...packet, state: this.screenState()});
         }
         this.setTeamLockouts([], paused);
         if (!paused) { this.releaseHardwareBuzzerLock(); }
@@ -1171,17 +1269,148 @@ export class GameService {
             mediaDetails: q.mediaDetails, initialConfig: q.initialConfig};
     }
 
+    private get boardRound(): IJeopardyRound {
+        return this.rounds.find(r => r.id === this.currentGameState.currentRoundId) as IJeopardyRound;
+    }
+
+    private onBoardCommand(command: BoardCommand, p: IBoardProgress): void {
+        const round = this.boardRound;
+        const state = this.currentGameState;
+        switch (command.packetType) {
+            case EPacketTypes.SET_PICKING_TEAM:
+                if (p.stage !== 'board' || !this.findTeam(command.teamId)) { return; }
+                p.pickingTeamId = command.teamId;
+                break;
+            case EPacketTypes.SET_BOARD_PAGE:
+                if (p.stage !== 'board' || !Number.isInteger(command.page)
+                    || command.page < 0 || command.page >= pageCount(round)) { return; }
+                p.boardPage = command.page;
+                break;
+            case EPacketTypes.SELECT_QUESTION: {
+                const tile = round.tiles.find(t => t.id === command.tileId);
+                if (p.stage !== 'board' || !this.findTeam(p.pickingTeamId) || !tile
+                    || tilePage(round, tile) !== p.boardPage || p.usedTileIds.includes(tile.id)) { return; }
+                p.activeTileId = tile.id;
+                p.currentQuestionId = p.drawByTile[tile.id];
+                p.stage = 'reading';
+                const question = drawnQuestion(round, p);
+                this.questions = [question];
+                GameStateHelper.resetQuestionProgress(state);
+                state.mediaQuestionState = {...(question.initialConfig ?? PacketHelper.getDefaultMediaState())};
+                this.setTeamLockouts([], true);
+                break;
+            }
+            case EPacketTypes.OPEN_BUZZERS:
+                if (p.stage !== 'reading') { return; }
+                p.stage = 'open';
+                UdpBuzzerService.get().discardPendingPresses();
+                this.releaseHardwareBuzzerLock();
+                break;
+            case EPacketTypes.CLOSE_TILE:
+                if (p.stage !== 'reading' && p.stage !== 'open') { return; }
+                this.closeTile(p);
+                break;
+            case EPacketTypes.SHOW_SOLUTION:
+                if (p.stage !== 'closed' || p.solutionRevealed) { return; }
+                p.solutionRevealed = true;
+                break;
+            case EPacketTypes.RETURN_TO_BOARD:
+                if (p.stage !== 'closed') { return; }
+                p.stage = 'board';
+                p.solutionRevealed = false;
+                p.activeTileId = p.currentQuestionId = null;
+                delete p.winnerId;
+                GameStateHelper.resetQuestionProgress(state);
+                state.mediaQuestionState = PacketHelper.getDefaultMediaState();
+                this.questions = [];
+                this.setTeamLockouts([], true);
+                break;
+            default: return;
+        }
+        this.publishBoard();
+    }
+
+    private closeTile(p: IBoardProgress, winner?: string): void {
+        p.stage = 'closed';
+        p.usedTileIds.push(p.activeTileId);
+        if (winner) { p.winnerId = p.pickingTeamId = winner; }
+        this.unmarkAllTeams();
+        this.setTeamLockouts([], true);
+        const media = this.currentGameState.mediaQuestionState;
+        this.currentGameState.mediaQuestionState = {...media, fullscreen: false,
+            mediaState: MediaHelper.isPlayable(this.getCurrentQuestion()?.mediaDetails) ? EMediaStates.PAUSED : media.mediaState};
+    }
+
+    private gradeTile(p: IBoardProgress, packet: IGradeAnswerPacket): void {
+        const state = this.currentGameState;
+        const team = this.findTeam(packet.teamId);
+        if (p.stage !== 'buzzed' || !team || state.markedTeamIds[0] !== team.teamId || packet.attempt !== p.attempt
+            || ![EGradeResults.CORRECT, EGradeResults.WRONG].includes(packet.result)) { return; }
+        team.points = (team.points ?? 0) + boardRules.score(state, this.getCurrentQuestion(), packet.result);
+        const points: ITeamSetPointsPacket = {packetType: EPacketTypes.TEAM_SET_POINTS, teamId: team.teamId, points: team.points};
+        this.sendToMaster(points);
+        this.sendToAllScreens(points);
+        if (packet.result === EGradeResults.CORRECT) {
+            this.closeTile(p, team.teamId);
+        } else {
+            p.stage = 'open';
+            this.unmarkAllTeams();
+            if (state.oneTryPerTile) { this.setTeamLockouts([...state.lockedOutTeamIds, team.teamId], false); }
+            this.releaseHardwareBuzzerLock();
+        }
+        const grade: IGradeAnswerPacket = {packetType: EPacketTypes.GRADE_ANSWER, result: packet.result,
+            teamId: team.teamId, revealCorrectAnswers: false};
+        this.sendToMaster(grade);
+        this.sendToAllScreens(grade);
+        this.publishBoard();
+    }
+
+    /** Reuse the same projection on navigation, live updates and screen reconnects. */
+    private screenState(): IGameState {
+        const state = this.currentGameState;
+        return {...state, roundProgress: state.roundProgress?.map(p => {
+            if (p.mode === 'classic') { return p; }
+            const {drawByTile, ...visible} = p;
+            return visible;
+        })};
+    }
+
+    private publicTile() {
+        const p = boardProgress(this.currentGameState);
+        if (!p?.activeTileId) { return undefined; }
+        const q = this.getCurrentQuestion();
+        return {...this.screenQuestion(q),
+            answers: q.show ? q.answers.map(a => ({text: a.text, isCorrect: p.solutionRevealed && a.isCorrect})) : [],
+            solution: p.solutionRevealed && !q.show ? q.solution : undefined};
+    }
+
+    private sendBoardToMaster(): void {
+        this.sendToMaster<IBoardUpdate>({packetType: EPacketTypes.BOARD_STATE,
+            state: this.currentGameState, question: this.questions[0] as IBoardUpdate['question']});
+    }
+
+    private publishBoard(): void {
+        this.currentGameState.navigationRevision++;
+        this.sendBoardToMaster();
+        this.sendToAllScreens<IBoardUpdate>({packetType: EPacketTypes.BOARD_STATE, state: this.screenState(),
+            question: this.publicTile()});
+    }
+
     private makeInitDataForScreen(): IDataForScreenPacket {
+        const question = this.publicTile();
         return {
             packetType: EPacketTypes.DATA_FOR_SCREEN,
             display: this.lastDisplay,
             masterConnected: this.currentStateInAutomaton !== EGameStates.LOST_MASTER && !this.resumesRunningGame,
             teams: this.teams,
-            // Keep the question count for the UI, but reveal only the current question on a screen.
-            rounds: this.rounds?.map(r => ({id: r.id, mode: 'classic', name: r.name, unassignedQuestions: [],
-                questions: r.questions.map(q => this.currentGameState?.phase === 'question' && q.id === this.getCurrentQuestion()?.id
-                    ? this.screenQuestion(q) : {id: q.id, text: '', show: false, answers: []})})),
-            gameState: this.currentGameState
+            questions: question ? [question] : [],
+            rounds: this.rounds?.map(r => r.mode === 'jeopardy'
+                ? {id: r.id, mode: r.mode, name: r.name, unassignedQuestions: [], categories: r.categories,
+                    levels: r.levels, tiles: r.tiles.map(({id, categoryId, levelId}) => ({id, categoryId, levelId, questions: []}))}
+                : {id: r.id, mode: 'classic', name: r.name, unassignedQuestions: [],
+                    questions: r.questions.map(q => this.currentGameState?.phase === 'question' && q.id === this.getCurrentQuestion()?.id
+                        ? this.screenQuestion(q) : {id: q.id, text: '', show: false, answers: []})}),
+            gameState: this.screenState()
         }
     }
 
@@ -1258,8 +1487,12 @@ export class GameService {
         if (!this.currentGameState.markedTeamIds?.length) {
             return;
         }
+        const p = boardProgress(this.currentGameState);
+        if (p && (p.stage !== 'buzzed' || this.currentStateInAutomaton !== EGameStates.PLAYING)) { return; }
         this.unmarkAllTeams();
+        if (p) { p.stage = 'open'; }
         this.releaseHardwareBuzzerLock(extensionId);
+        if (p) { this.publishBoard(); }
         if (this.isGameSetUp()) {
             AutosaveService.get().changed();
         }
@@ -1289,6 +1522,8 @@ export class GameService {
     }
 
     private isKeypressLocked(): boolean {
+        const p = boardProgress(this.currentGameState);
+        if (p && (p.stage !== 'open' || this.currentStateInAutomaton !== EGameStates.PLAYING)) { return true; }
         return this.currentGameState?.phase === 'intermission' || this.currentGameState?.phase === 'welcome' || this.keypressLocked || (this.teams.length > 0 && this.teams.every(team =>
             this.currentGameState?.lockedOutTeamIds?.includes(team.teamId)));
     }
@@ -1393,11 +1628,18 @@ export class GameService {
 
     private lockOnTeam(team: ITeam) {
         ObjectHelper.ensureNotNull(team);
+        const board = boardProgress(this.currentGameState);
+        if (board) {
+            board.stage = 'buzzed';
+            board.attempt++;
+        }
         this.setKeypressLocked(true);
         const markTeamPacket: IMarkTeamPacket = PacketHelper.makeMarkTeamPacket(team.teamId, true);
         GameStateHelper.applyMarkTeam(this.currentGameState, markTeamPacket);
         // the team's buzzer lights up
         UdpBuzzerService.get().sendStateToAll();
+        // Publish the attempt and its team together, before the mark opens the grading dialog.
+        if (board) { this.publishBoard(); }
         this.sendToMaster<IMarkTeamPacket>(markTeamPacket);
         const buzzerLockPacket = PacketHelper.makeBuzzerLockPacket(true);
         this.sendToMaster<ISetBuzzerLockPacket>(buzzerLockPacket)
@@ -1448,12 +1690,13 @@ export class GameService {
 
     // The earliest eligible team wins during play. Ignore locked presses and buzzers without teams.
     private pressInGame(buzzerIds: string[]): boolean {
+        const p = boardProgress(this.currentGameState);
         if (this.isKeypressLocked()) {
-            return false;
+            return !!p && p.stage !== 'buzzed';
         }
         for (const buzzerId of buzzerIds) {
             const team = this.teams.find(t => t.buzzerId === buzzerId);
-            if (team != null && classicRules.mayBuzz(this.currentGameState, team.teamId)) {
+            if (team != null && (p ? boardRules : classicRules).mayBuzz(this.currentGameState, team.teamId)) {
                 this.lockOnTeam(team);
                 if (this.isGameSetUp()) {
                     AutosaveService.get().changed();

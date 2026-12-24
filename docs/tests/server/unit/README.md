@@ -29,3 +29,9 @@ Run `npm test` from `server`. Theme tests use temporary directories. Registratio
 | [SU0021](SU0021.md) | The server checks the stored version before accepting a shortened setup. |
 | [SU0022](SU0022.md) | Mixed archives and JSON preserve stable progress when the local version number changes. |
 | [SU0023](SU0023.md) | Replacing the master during asynchronous validation prevents the previous setup from starting. |
+| [SU0024](SU0024.md) | The server validates every pool member and rejects inconsistent saved tile references. |
+| [SU0025](SU0025.md) | Only an eligible current attempt can change scores or consume a tile. |
+| [SU0026](SU0026.md) | Radio eligibility and serial release preserve the per-tile exclusion list. |
+| [SU0027](SU0027.md) | Screen packets withhold private pool data and disclose answers only on request. |
+| [SU0028](SU0028.md) | A stored draw precedes activation and a failed initial save blocks startup. |
+| [SU0029](SU0029.md) | An archive retains draws across rounds and a changed roster drops an orphaned buzz. |

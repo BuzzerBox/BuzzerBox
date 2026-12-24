@@ -7,7 +7,7 @@ import {isEqual} from 'lodash';
 import * as Uuid from 'uuid';
 import * as tar from 'tar';
 import {
-    CURRENT_GAME_FORMAT_VERSION, IRound, Rounds, IClassicRound,
+    CURRENT_GAME_FORMAT_VERSION, IRound, Rounds, boardProgress,
     FileExtensionsService,
     IDirectoryTree,
     IGameBundle,
@@ -396,9 +396,10 @@ export class StorageService {
             for (const info of related) {
                 try {
                     const state = Rounds.state(snapshots.get(info.name), normalized).gameState;
-                    const active = rounds.find(r => r.id === state.currentRoundId) as IClassicRound;
+                    const active = rounds.find(r => r.id === state.currentRoundId);
                     Object.assign(info, {currentQuestionNumber: state.currentQuestionNumber, invalid: false,
-                        roundName: rounds.length > 1 ? active.name : undefined, roundQuestions: active.questions.length,
+                        roundName: rounds.length > 1 ? active.name : undefined, roundQuestions: Rounds.count([active]),
+                        usedTiles: boardProgress(state)?.usedTileIds.length,
                         intermission: state.phase === 'intermission'});
                 } catch { info.invalid = true; }
             }
@@ -409,7 +410,7 @@ export class StorageService {
                 versions.push({
                     version,
                     savedAt: definition.savedAt,
-                    questionCount: Rounds.assigned(rounds).length,
+                    questionCount: Rounds.count(rounds), poolCount: Rounds.poolCount(rounds),
                     reserveCount: Rounds.reserveCount(rounds), roundCount: rounds.length,
                     startBlock: Rounds.startBlock(rounds),
                     incompleteCount: Rounds.groups(rounds).filter(g => !g.reserve).reduce((n, g) =>

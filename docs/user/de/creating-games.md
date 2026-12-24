@@ -43,12 +43,15 @@ Ein neues Quiz beginnt mit einer klassischen Runde. Gib ihr einen Namen und füg
 weitere Runden hinzu. Die Reihenfolge oben bestimmt die Spielreihenfolge. Jede klassische
 Runde braucht zum Start mindestens eine vollständige aktive Frage.
 
-**Jeopardy** lässt sich als Entwurf vorbereiten. Das Raster beginnt mit fünf Kategorien und fünf
+Füge eine **Jeopardy**-Runde hinzu, um mit Kategorien und Kacheln zu spielen. Das Raster beginnt mit fünf Kategorien und fünf
 Wertstufen von 100 bis 500 Punkten. Passe die Spalten und Zeilen an. Öffne eine Kachel und
 füge ihrem Pool passende Fragen hinzu. Du bestimmst die Schwierigkeit. So kannst du etwa fünf
 Fragen für Geschichte mit 300 Punkten und sechs für Technik mit 200 Punkten vorbereiten.
 Der Wert kommt von der Zeile. Trage bei offenen Fragen die **Lösung** ein. Bei Auswahlfragen
-markierst du die richtigen Antworten. Notizen und Lösungen sieht nur die Spielleitung.
+markierst du die richtigen Antworten. Nach Abschluss der Kachel kann die Spielleitung die Lösung zeigen.
+Notizen bleiben immer privat. Die Box zieht bei einem neuen Spiel pro Kachel genau eine Frage.
+Alle Fragen des Pools haben die gleiche Chance. Beim Fortsetzen bleibt die Auswahl erhalten.
+Ein neues Spiel kann dieselbe Frage erneut ziehen.
 
 Über **Frage auswählen** und das Ziel kannst du mehrere Fragen kopieren oder verschieben.
 **Nicht zugeordnet** ist die Ablage der Runde. Beim Moduswechsel landen nach Bestätigung
@@ -85,8 +88,9 @@ Fragen zu behalten.
 
 **Spiel speichern** übernimmt auch leere Kacheln und unfertige Fragen in Pools oder in der
 Ablage. Die Hinweise führen direkt zur betroffenen Stelle. Ohne Änderungen bleibt die Version
-gleich. Sobald eine Jeopardy-Runde enthalten ist, bleibt die gesamte Version für den Start
-gesperrt. Wähle im Versionsmenü eine frühere klassische Version, um sie zu spielen.
+gleich. Zum Start muss jede Kachel gefüllt und jede zugeordnete Frage vollständig sein.
+In der Ablage dürfen unfertige Fragen bleiben. Frühere spielbare Versionen lassen sich
+weiterhin im Versionsmenü auswählen.
 
 ## Medien
 

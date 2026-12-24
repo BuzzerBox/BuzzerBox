@@ -153,7 +153,42 @@ the question number, the marked teams, the buzzer lock, the logged and revealed 
 the theme. Both sides keep `IGameState` up to date with `shared/helper/game-state.helper.ts`, so a screen that reloads
 or a master that rejoins shows the same thing.
 
-## Buzzing and grading
+## Board rounds
+
+A new game with a Jeopardy round needs a stored version. Under the draft writer's version lock the
+server compares the complete playable definition, draws one question per tile for all boards, and
+writes the initial state before acknowledging setup. If that write fails, preparation stays open.
+Subsequent updates use the existing autosave service. On resume the server reads the stored progress
+and maps team IDs by serial port or radio ID. Losing the picker requires a new selection.
+A missing pending team returns the tile to the reading phase.
+
+The host commands use the current navigation context and only the active master can send them.
+
+| Command | Accepted transition |
+| --- | --- |
+| SET_PICKING_TEAM | Set or change the picker while showing the board. |
+| SET_BOARD_PAGE | Select a valid page on every display. |
+| SELECT_QUESTION | Open a fresh tile on that page with its preselected prompt. |
+| OPEN_BUZZERS | Leave the reading phase and discard pending input. |
+| GRADE_ANSWER | Grade the current team and attempt exactly once. |
+| CLOSE_TILE | Close without a winner when no team is waiting for a grade. |
+| SHOW_SOLUTION | Disclose the solution or correct choices for a closed tile. |
+| RETURN_TO_BOARD | Clear the active question and leave the spent cell empty. |
+
+`boardRules` accepts the first eligible press, independently of who selected the tile.
+Wrong answers cost the full level value and release the buzzer for the remaining teams.
+With the attempt limit enabled, the existing lockout mechanism excludes that team.
+A correct answer awards the level value once and changes the picker. A hardware release
+only clears a pending buzz. An open answer window returns to reading on master loss.
+The master must release again after reconnecting. A pending grade survives.
+
+`BOARD_STATE` advances the navigation revision on board actions. The master gets the
+active question and private moderation details. The audience projection removes all pool
+contents and draw maps and withholds the solution and correct choices until requested.
+Screen initialization and navigation use the same filtering. A finished board can switch
+rounds after the host returns to the grid. See [board state](game-file-format.md#board-state-in-format-5).
+
+## Buzzing and grading in classic rounds
 
 The server maps every input (below) to a team's buzzer and handles the lock itself:
 
@@ -342,9 +377,9 @@ immutable. A new draft containing a Jeopardy round can coexist with playable ear
 
 On the client, `setup` is the editor (rounds, pools and reserves), `prepare-game` chooses the teams and the
 theme and creates or continues a state, and `game-list`, `media-browser`, `game-import` and `storage-manager` handle
-the rest. `Rounds.playable` applies media defaults and resolves paths on the assigned classic questions
+the rest. `Rounds.playable` applies media defaults and resolves paths on assigned classic questions and tile pools
 before `SETUP_GAME`. Storage and transfers use `Rounds.groups` to include unassigned questions and
-all tile pools. Only projected question data travels to screens. Solutions and notes stay private.
+all tile pools. Screens receive a public projection. Notes stay private and board solutions require explicit disclosure.
 
 ## Media
 

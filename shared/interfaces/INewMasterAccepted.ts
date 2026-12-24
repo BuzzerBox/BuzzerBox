@@ -5,7 +5,7 @@ export interface INewMasterAccepted extends IGamePacket {
     serverState: EGameStates;
     teams: ITeam[];
     questions: IQuestion[];
-    rounds?: import('./IRound').IClassicRound[];
+    rounds?: import('./IRound').IRound[];
     /**
      * If no gamestate is sent, then the game has not started yet
      */

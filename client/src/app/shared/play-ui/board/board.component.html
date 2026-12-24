@@ -1,0 +1,57 @@
+<header>
+  <div>
+    <h1>{{round.name}}</h1>
+    <span>{{'board.used' | transloco: {count: progress.usedTileIds.length, total: round.tiles.length} }}</span>
+  </div>
+  @if (progress.usedTileIds.length < round.tiles.length) {
+    @if (isMaster) {
+      <label>{{'board.picker' | transloco}}
+        <select [value]="progress.pickingTeamId || ''" (change)="pick($any($event.target).value)">
+          <option value="" disabled>{{'board.pick' | transloco}}</option>
+          @for (team of game.getTeams(); track team.teamId) {
+            <option [value]="team.teamId" [selected]="team.teamId === progress.pickingTeamId">{{team.name}}</option>
+          }
+        </select>
+      </label>
+    } @else if (picker) {
+      <strong>{{'board.picker' | transloco}} · {{picker}}</strong>
+    }
+  }
+</header>
+<div class="grid" [style.grid-template-columns]="'repeat(' + columns.length + ', minmax(0, 1fr))'"
+     [style.grid-template-rows]="'auto repeat(' + rows.length + ', minmax(0, 1fr))'">
+  @for (column of columns; track column.id) {
+    <div class="category">{{column.name}}</div>
+  }
+  @for (row of rows; track $index) {
+    @for (cell of row; track cell.tile.id) {
+      @if (cell.used) {
+        <div class="spent" aria-hidden="true"></div>
+      } @else if (isMaster) {
+        <button class="tile" [attr.aria-label]="cell.label" [attr.aria-pressed]="selected === cell"
+                [disabled]="!picker" (click)="selected = cell">{{cell.value}}</button>
+      } @else {
+        <div class="tile">{{cell.value}}</div>
+      }
+    }
+  }
+</div>
+<footer>
+  @if (pages > 1) {
+    <nav>
+      @if (isMaster) {
+        <button mat-icon-button [attr.aria-label]="'board.prev' | transloco" [disabled]="!progress.boardPage"
+                (click)="page(-1)"><mat-icon>chevron_left</mat-icon></button>
+      }
+      <span>{{progress.boardPage + 1}} / {{pages}}</span>
+      @if (isMaster) {
+        <button mat-icon-button [attr.aria-label]="'board.next' | transloco" [disabled]="progress.boardPage + 1 === pages"
+                (click)="page(1)"><mat-icon>chevron_right</mat-icon></button>
+      }
+    </nav>
+  }
+  @if (isMaster && progress.usedTileIds.length < round.tiles.length) {
+    <strong aria-live="polite">{{selected?.label}}</strong>
+    <button mat-flat-button color="primary" [disabled]="!selected" (click)="open()">{{'board.select' | transloco}}</button>
+  }
+</footer>

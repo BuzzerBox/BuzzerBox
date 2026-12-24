@@ -223,3 +223,20 @@ To try a buzzer against a dev server, see [Buzzers without a box](#buzzers-witho
 - `scripts/create-installation-files.sh` builds the client and the server into `install/.assets/compilations/`.
 - `scripts/create-update-bundle.sh` packs that into an update bundle, see [operations](operations.md#update-bundles).
 - `provisioning/image/build.sh` builds the image of a box, see [provisioning](../provisioning/README.md).
+
+## Accepting board rounds on a physical box
+
+Use the [hardware checklist](https://github.com/BuzzerBox/BuzzerBox/issues/197) for the physical
+checks associated with [#120](https://github.com/BuzzerBox/BuzzerBox/issues/120). Run once with wired
+inputs and once with wireless buzzers. Record the controller firmware, server revision and result.
+
+1. Choose a tile and press before release. Verify that no team is marked and the first eligible
+   press after release works. Check the same behavior on the board and during intermission.
+2. Grade the first team as wrong. Check the full deduction, team indicators and LEDs. Press that
+   button again, then another one. The second team must be able to answer immediately. Older
+   controllers may light briefly on an excluded press but must release it.
+3. Use the physical release button during a live buzz. Verify that scores and exclusions stay
+   intact. Repeat without a live buzz and verify that a reading or closed tile stays locked.
+4. Reconnect the master during an open window and during a pending grade. Check manual reopening,
+   preserved pending grades and the same prompt. Advance to another tile and check that all teams
+   can compete after release. Record any delayed input from the previous tile.

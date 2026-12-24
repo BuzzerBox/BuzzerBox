@@ -86,7 +86,30 @@ middle for the buzzers.
 
 ![The play page of the game master](images/play-question.png)
 
-### When a team buzzes
+### Jeopardy
+
+During setup, review missing media for every pool and decide whether to allow retries.
+**One attempt per team and tile** is on by default and stays with the saved game.
+
+1. Choose the first team on each board. The team names a category and value out loud.
+   Use the arrows to change pages on all screens for boards over six columns or five rows.
+2. Select a tile. Only you see the selection until you press **Open question**.
+   Read the prompt or play the media. Press **Open buzzers** when everyone can answer.
+   Early presses have no effect.
+3. Grade the first eligible team's entire answer once, even with multiple correct choices.
+   A correct answer adds the tile value and gives that team the next choice. A wrong answer
+   deducts the same value, even below zero. Other eligible teams can buzz immediately.
+4. Release an accidental buzz without scoring. The physical release button does the same.
+   Unlock a team or all teams to let them try again. Deductions remain.
+5. If nobody solves it, use **Close without a winner**. The previous picker keeps the choice.
+   Optionally press **Show solution**, then **Back to board**. Correct points on the team
+   cards or change the picker on the board. A spent tile stays empty.
+6. After the last tile, confirm the next round or end the game.
+
+A screen reload leaves play unchanged. When the master reconnects or loads a saved game,
+a pending buzz is ready for grading. If the buzzers were open, release them again.
+
+### When a team buzzes in a classic round
 
 1. The first team to press its buzzer is **marked**, and all buzzers are **locked**. The screen shows the team's name,
    and its buzzer lights up.
@@ -147,7 +170,7 @@ buzzer reaches the box right now: **USB** while it is plugged into the box and [
 - **Previous question** and **Next question** move within a round. Confirm **Next round** to
   leave the current round permanently. The next round name and scores appear on both displays.
   Teams keep their points. Buzzers stay locked, including after a saved resume, until you press
-  **Start round** to open the first question. **End game** appears after the final round.
+  **Start round** to open the first classic question or the board. **End game** appears after the final round.
 - The question and its answers can be shown or hidden on the screen. Tap them to show them. A question may start with
   them hidden, or show them only after its video, audio or slideshow, depending on how the game was made.
 - The question and its answers are in one box, **Question & answers** (*Frage & Antworten*).

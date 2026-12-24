@@ -35,12 +35,39 @@ export interface IJeopardyRound extends IRoundBase {
 
 export type IRound = IClassicRound | IJeopardyRound;
 
-export interface IRoundProgress {
+interface IRoundPosition {
     roundId: string;
-    mode: 'classic';
     currentQuestionId: string | null;
     completed: boolean;
 }
+
+export interface IBoardProgress extends IRoundPosition {
+    mode: 'jeopardy';
+    /** Only persisted on the box. Never sent to a screen. */
+    drawByTile?: Record<string, string>;
+    usedTileIds: string[];
+    activeTileId: string | null;
+    pickingTeamId: string | null;
+    stage: 'board' | 'reading' | 'open' | 'buzzed' | 'closed';
+    solutionRevealed: boolean;
+    boardPage: number;
+    attempt: number;
+    winnerId?: string;
+}
+
+export type IRoundProgress = (IRoundPosition & {mode: 'classic'}) | IBoardProgress;
+
+export interface IBoardUpdate extends IGamePacket {
+    packetType: EPacketTypes.BOARD_STATE;
+    state: import('./IGameState').IGameState;
+    question?: IStoredQuestion;
+}
+
+export type BoardCommand =
+    | {packetType: EPacketTypes.SET_PICKING_TEAM, teamId: string}
+    | {packetType: EPacketTypes.SET_BOARD_PAGE, page: number}
+    | {packetType: EPacketTypes.SELECT_QUESTION, tileId: string}
+    | {packetType: EPacketTypes.OPEN_BUZZERS | EPacketTypes.CLOSE_TILE | EPacketTypes.SHOW_SOLUTION | EPacketTypes.RETURN_TO_BOARD};
 
 export interface ISetRound extends IGamePacket {
     packetType: EPacketTypes.SET_ROUND;

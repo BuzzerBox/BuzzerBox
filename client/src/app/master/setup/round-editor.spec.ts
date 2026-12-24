@@ -85,6 +85,7 @@ describe('RoundEditor', () => {
     expect(editor.block).toBeUndefined();
     const rounds = Rounds.playable({kind: 'game', version: 1, formatVersion: 5, savedAt: '', rounds: editor.rounds}, '/game/');
     expect(rounds[0].unassignedQuestions).toEqual([]);
+    if (rounds[0].mode !== 'classic') { return fail('Expected a classic round'); }
     expect(rounds[0].questions[0].mediaDetails.slides).toEqual(['/game/media/a.png']);
     expect(active.questions[0].mediaDetails.slides).toEqual(['media/a.png']);
   });

@@ -1,4 +1,4 @@
-import {Rounds, IClassicRound} from '../../../../../shared/shared';
+import {Rounds, IRound, boardProgress} from '../../../../../shared/shared';
 import {BuzzerNameHelper} from '../../helper/buzzer-name.helper';
 import {t, tn} from '../../i18n/i18n';
 import {Component, OnDestroy, OnInit, ViewChild, ViewChildren, ElementRef, QueryList} from '@angular/core';
@@ -128,6 +128,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
         this.state = await this.storage.getState(this.ref, this.navigation.stateName);
       }
       const block = Rounds.startBlock(definition.rounds);
+      this.oneTry = this.state?.gameState?.oneTryPerTile ?? true;
       if (block) { this.error = t('rounds.' + block); return; }
       this.definition = definition;
     } catch (e) {
@@ -211,7 +212,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   }
 
   public getMissingQuestionNumbers(): string {
-    return [...new Set(this.missingMedia.map(media => media.questionNumber))].join(', ');
+    return [...new Set(this.missingMedia.map(media => this.mediaLabel(media.questionNumber)))].join(', ');
   }
 
   public chooseTheme(theme: IDisplayTheme): void {
@@ -465,21 +466,42 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
   }
 
   get assignedCount(): number {
-    return this.definition?.rounds ? Rounds.assigned(this.definition.rounds).length : this.definition?.questions?.length ?? 0;
+    return this.definition?.rounds ? Rounds.count(this.definition.rounds) : this.definition?.questions?.length ?? 0;
   }
 
-  get activeRound(): IClassicRound {
-    const rounds = this.definition.rounds as IClassicRound[];
+  oneTry = true;
+  get poolCount(): number { return this.definition?.rounds ? Rounds.poolCount(this.definition.rounds) : 0; }
+
+  mediaLabel(number: number): string {
+    let index = number - 1;
+    for (const {round, tile, questions, reserve} of Rounds.groups(this.definition.rounds)) {
+      if (reserve) { continue; }
+      if (index < questions.length) {
+        if (round.mode === 'jeopardy' && tile) {
+          return [round.name, round.categories.find(c => c.id === tile.categoryId).name,
+            round.levels.find(l => l.id === tile.levelId).value].join(' · ');
+        }
+        break;
+      }
+      index -= questions.length;
+    }
+    return String(number);
+  }
+
+  get activeRound(): IRound {
+    const rounds = this.definition.rounds as IRound[];
     return rounds.find(r => r.id === this.state?.gameState?.currentRoundId) ?? rounds[0];
   }
 
   public getProgress(): string {
-    const questionCount = this.state ? this.activeRound.questions.length : this.assignedCount;
+    const questionCount = this.state ? Rounds.count([this.activeRound]) : this.assignedCount;
     if (this.state == null) {
       return tn('prepare.progress.new', questionCount);
     }
     const current = Math.min((this.state.gameState?.currentQuestionNumber ?? 0) + 1, questionCount);
     if (this.state.gameState.phase === 'intermission') { return this.activeRound.name + ' · ' + t('rounds.pause'); }
+    const board = boardProgress(this.state.gameState);
+    if (board) { return this.activeRound.name + ' · ' + t('board.used', {count: board.usedTileIds.length, total: questionCount}); }
     return (this.definition.rounds.length > 1 ? this.activeRound.name + ' · ' : '') + t(this.state.finished ? 'prepare.progress.finished' : 'prepare.progress.continue', {current, total: questionCount});
   }
 
@@ -510,7 +532,7 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
     let gameState: IGameState | undefined;
     if (this.mappedGameState != null) {
       const teamIds = teams.map(team => team.teamId);
-      const lastQuestion = Math.max(0, this.activeRound.questions.length - 1);
+      const lastQuestion = Math.max(0, Rounds.count([this.activeRound]) - 1);
       gameState = {
         ...this.mappedGameState,
         currentQuestionNumber: Math.min(this.mappedGameState.currentQuestionNumber ?? 0, lastQuestion),
@@ -532,13 +554,14 @@ export class PrepareGameComponent implements OnInit, OnDestroy {
       // the questions without their own config start as the game's defaults for their media say
       const mediaBase = StorageService.getGameMediaUrl(this.ref, '') + '/';
       const rounds = Rounds.playable(this.definition, mediaBase);
-      const questions = rounds.find(r => r.id === this.activeRound.id).questions;
+      const active = rounds.find(r => r.id === this.activeRound.id);
+      const questions = active.mode === 'classic' ? active.questions : [];
       await this.game.setupStoredGame(teams, questions, gameState, {
         locationId: this.ref.location.id,
         gameName: this.ref.gameName,
         gameVersion: this.definition.version,
         stateName: this.isContinuing() ? this.navigation.stateName : this.getStateName()
-      }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom, rounds, mediaBase);
+      }, !this.isContinuing(), this.display.themeId, this.definition.scoring, custom, rounds, mediaBase, this.oneTry);
       ScreenThemeHelper.rememberChosen(this.display.themeId);
       // the server's answer takes the master to the start of the game
     } catch {

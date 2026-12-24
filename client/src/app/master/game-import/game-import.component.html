@@ -33,10 +33,13 @@
       <p>
         {{(questionCount === 1 ? 'import.questions.one' : 'import.questions.other') | transloco: {count: questionCount} }}
         @if (reserveCount) { · {{'rounds.reserve' | transloco}} {{reserveCount}} }
+        @if (poolCount) { · {{'board.poolCount' | transloco: {count: poolCount} }} }
         @if (startBlock) { · {{('rounds.' + startBlock) | transloco}} }
         @if (bundle.state) {
           @if (bundle.game.rounds.length > 1) { · {{roundName}} }
-          @if (bundle.state.gameState.phase === 'intermission') { · {{'rounds.pause' | transloco}} } @else {
+          @if (bundle.state.gameState.phase === 'intermission') { · {{'rounds.pause' | transloco}} }
+          @else if (boardState; as board) { · {{'board.used' | transloco: board}} }
+          @else {
           {{'import.withState' | transloco: {teams: bundle.state.teams.length, question: bundle.state.gameState.currentQuestionNumber + 1} }}
           }
         }

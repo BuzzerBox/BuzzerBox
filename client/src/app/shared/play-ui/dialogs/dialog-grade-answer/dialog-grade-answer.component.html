@@ -7,6 +7,9 @@
   @if (data.questionText) {
     <p class="question" [attr.aria-label]="'common.question' | transloco">{{data.questionText}}</p>
   }
+  @if (data.solution) {
+    <p><strong>{{'rounds.solution' | transloco}}</strong> · {{data.solution}}</p>
+  }
   @if (data.answers.length) {
     <p>{{'play.grade.pickAnswer' | transloco}} <span class="optional">{{'play.grade.optional' | transloco}}</span>:</p>
     <div class="answer-options" role="group" [attr.aria-label]="'play.grade.givenAnswer' | transloco">
