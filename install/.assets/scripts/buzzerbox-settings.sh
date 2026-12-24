@@ -22,8 +22,9 @@ EDIT_KEY="EDIT_IN_MASTER"
 SSH_KEYS_FILE="${BUZZERBOX_SSH_KEYS_FILE:-/boot/firmware/buzzerbox-ssh-keys.txt}"
 # the same as in buzzerbox-apply-ssh-keys: plain public keys only
 SSH_KEY_PATTERN='^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+={0,3}( [^[:cntrl:]]*)?$'
-KEYS=(MODES WIFI_SSID WIFI_PASSPHRASE WIFI_COUNTRY_CODE WIFI_CHANNEL WIFI_ANTENNA ANALOG_BUZZERS SERVER_IP_ADDRESS ETHERNET_IP_ADDRESS
-  SERVER_HOSTNAMES SCREEN_MODE TOUCH_DISPLAY TOUCH_DISPLAY_ROTATION TOUCH_DISPLAY_SCALE MASTER_PIN)
+KEYS=(MODES WIFI_SSID WIFI_PASSPHRASE WIFI_COUNTRY_CODE WIFI_CHANNEL WIFI_ANTENNA ANALOG_BUZZERS CARRIER_BOARD
+  SERVER_IP_ADDRESS ETHERNET_IP_ADDRESS SERVER_HOSTNAMES SCREEN_MODE TOUCH_DISPLAY TOUCH_DISPLAY_ROTATION
+  TOUCH_DISPLAY_SCALE MASTER_PIN)
 DHCP_FIRST=50
 DHCP_LAST=150
 # the settings that extensions declare, one file per extension, as buzzerbox-apply-settings reads them
@@ -94,6 +95,7 @@ isValid() {
     WIFI_COUNTRY_CODE) [[ "${value}" =~ ^[A-Za-z]{2}$ ]] ;;
     WIFI_CHANNEL) [[ "${value}" =~ ^([1-9]|1[0-3])$ ]] ;;
     WIFI_ANTENNA) [[ "${value,,}" =~ ^(internal|external)$ ]] ;;
+    CARRIER_BOARD) [[ "${value,,}" =~ ^(cm4io|cm5io)$ ]] ;;
     MODES) [[ "${value}" =~ ^[A-Za-z0-9-]+([[:space:]]*,[[:space:]]*[A-Za-z0-9-]+)*$ ]] ;;
     ANALOG_BUZZERS) [[ "${value,,}" =~ ^(yes|no)$ ]] ;;
     SERVER_IP_ADDRESS|ETHERNET_IP_ADDRESS)

@@ -1,12 +1,12 @@
 #!/bin/bash
 # Applies the per-box settings from buzzerbox.txt on the boot partition: the WiFi access point of NetworkManager, its
 # counterpart on Ethernet (for a notebook on a cable, without a router), the names the box answers to in both, the WiFi
-# country, the WiFi antenna, the WiFi the wireless buzzers are given, whether the box has analog buzzers and the touch
-# display.
+# country, the WiFi antenna, the WiFi the wireless buzzers are given, whether the box has analog buzzers, the touch
+# display and what the Compute Module needs of the board it sits on (its device tree on a CM5, the fan).
 # buzzerbox-settings.service runs it on every boot, before NetworkManager starts, with --boot: only then does it restart
-# the box for a changed antenna. Values that are missing or invalid fall back to the defaults in
-# /etc/buzzerbox/settings.defaults, which the setup wrote (provisioning/group_vars/all.yml). Files are only written when
-# something changed.
+# the box for a change in config.txt (the antenna, a CM5's device tree, the fan, the touch display). Values that are
+# missing or invalid fall back to the defaults in /etc/buzzerbox/settings.defaults, which the setup wrote
+# (provisioning/group_vars/all.yml). Files are only written when something changed.
 
 set -euo pipefail
 
@@ -126,6 +126,7 @@ isValid() {
     WIFI_COUNTRY_CODE) [[ "${value}" =~ ^[A-Za-z]{2}$ ]] ;;
     WIFI_CHANNEL) [[ "${value}" =~ ^([1-9]|1[0-3])$ ]] ;;
     WIFI_ANTENNA) [[ "${value,,}" =~ ^(internal|external)$ ]] ;;
+    CARRIER_BOARD) [[ "${value,,}" =~ ^(cm4io|cm5io)$ ]] ;;
     ANALOG_BUZZERS) [[ "${value,,}" =~ ^(yes|no)$ ]] ;;
     SERVER_IP_ADDRESS|ETHERNET_IP_ADDRESS)
       [[ "${value}" =~ ^${octet}\.${octet}\.${octet}\.${octet}$ ]] || return 1
@@ -164,6 +165,10 @@ writeIfChanged() {
 }
 
 readSettings "${DEFAULTS_FILE}"
+# defaults written before CARRIER_BOARD lack it: those boxes sit on the CM4 IO Board
+if [ -z "${settings[CARRIER_BOARD]+set}" ]; then
+  settings[CARRIER_BOARD]=cm4io
+fi
 readExtensionSettings
 if [ -f "${SETTINGS_FILE}" ]; then
   readSettings "${SETTINGS_FILE}" true
@@ -355,19 +360,65 @@ setConfigBlock() {
 RESTART_FOR=()
 MODEL="$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || true)"
 
-# The antenna of a CM4 is chosen in config.txt: dtparam=ant2 is the external one, and without it the internal one is
-# used. So only the external antenna gets a block, under [cm4], which a Raspberry Pi 4 (no connector) skips.
+IS_COMPUTE_MODULE=false
+if [[ "${MODEL}" == *"Compute Module 4"* || "${MODEL}" == *"Compute Module 5"* ]]; then
+  IS_COMPUTE_MODULE=true
+fi
+IS_CM5=false
+if [[ "${MODEL}" == *"Compute Module 5"* ]]; then
+  IS_CM5=true
+fi
+CARRIER="${settings[CARRIER_BOARD],,}"
+
+# The antenna of a CM4 or CM5 is chosen in config.txt: dtparam=ant2 is the external one, and without it the internal
+# one is used. So only the external antenna gets a block, under [cm4] and [cm5], which a Raspberry Pi 4 (no connector)
+# skips.
 ANTENNA="${settings[WIFI_ANTENNA],,}"
 ANTENNA_LINES=""
 if [ "${ANTENNA}" = "external" ]; then
-  ANTENNA_LINES=$'[cm4]\ndtparam=ant2\n[all]'
+  ANTENNA_LINES=$'[cm4]\ndtparam=ant2\n[cm5]\ndtparam=ant2\n[all]'
 fi
 if setConfigBlock antenna "${ANTENNA_LINES}"; then
   log "Set the ${ANTENNA} WiFi antenna in ${CONFIG_FILE}"
-  if [[ "${MODEL}" != *"Compute Module 4"* ]]; then
-    log "This box (${MODEL:-unknown model}) has no antenna connector, WIFI_ANTENNA only counts on a Compute Module 4"
+  if [ "${IS_COMPUTE_MODULE}" != "true" ]; then
+    log "This box (${MODEL:-unknown model}) has no antenna connector, WIFI_ANTENNA only counts on a Compute Module"
   else
     RESTART_FOR+=("the new antenna")
+  fi
+fi
+
+# A CM5 takes the device tree of the CM5 IO Board unless config.txt names another one. On the CM4 IO Board, that one
+# puts the I2C of DISP1 (the touch display's) on the wrong pins, so a CM5 there needs the board's own device tree, which
+# differs for a CM5 with eMMC and a CM5 Lite (no eMMC, it starts from the SD card). Only a CM5 can tell which it is, so
+# the block is written on a CM5 only: on its first start, the CM5 still has the wrong device tree, and the box restarts
+# once with the right one. A CM4 or a Raspberry Pi 4 skips the block ([cm5]) and leaves it as it is, so the same card
+# starts on either.
+if [ "${IS_CM5}" = "true" ]; then
+  DEVICE_TREE_LINES=""
+  if [ "${CARRIER}" = "cm4io" ]; then
+    DEVICE_TREE="bcm2712-rpi-cm5-cm4io.dtb"
+    if [[ "${MODEL}" == *"Compute Module 5 Lite"* ]]; then
+      DEVICE_TREE="bcm2712-rpi-cm5l-cm4io.dtb"
+    fi
+    DEVICE_TREE_LINES=$'[cm5]\n'"device_tree=${DEVICE_TREE}"$'\n[all]'
+  fi
+  if setConfigBlock "device tree" "${DEVICE_TREE_LINES}"; then
+    log "Set the device tree of the ${CARRIER} for this ${MODEL} in ${CONFIG_FILE}"
+    RESTART_FOR+=("the device tree")
+  fi
+fi
+
+# The CM4 IO Board's fan connector is driven by an EMC2301 on the I2C bus of DISP1 (i2c_csi_dsi, GPIO 44 and 45 on a
+# CM4, 38 and 39 on a CM5 with the board's device tree): with its driver, the fan runs by the temperature (from 50 °C,
+# at full speed from 70 °C) rather than at full speed all the time. Without a fan, the driver does no harm.
+FAN_LINES=""
+if [ "${CARRIER}" = "cm4io" ]; then
+  FAN_LINES=$'[cm4]\ndtoverlay=i2c-fan,emc2301,i2c_csi_dsi\n[cm5]\ndtoverlay=i2c-fan,emc2301,i2c_csi_dsi\n[all]'
+fi
+if setConfigBlock fan "${FAN_LINES}"; then
+  log "Set the fan of the ${CARRIER} in ${CONFIG_FILE}"
+  if [ "${IS_COMPUTE_MODULE}" = "true" ]; then
+    RESTART_FOR+=("the fan")
   fi
 fi
 

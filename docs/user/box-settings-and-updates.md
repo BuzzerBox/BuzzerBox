@@ -33,7 +33,8 @@ Saving and restarting aren't possible while a game is set up.
 
 Without `EDIT_IN_MASTER=true`, or to change that line itself:
 
-1. Switch the box off and take out its **SD card**. (A box with a Compute Module has no card; ask whoever built it.)
+1. Switch the box off and take out its **SD card**. (A box whose Compute Module has its own memory, eMMC, has no card;
+   ask whoever built it.)
 2. Put the card into a computer. It shows up as a drive called **`bootfs`**.
 3. Open `buzzerbox.txt` with a plain text editor (Notepad on Windows, TextEdit on a Mac in plain text mode) and change
    the lines you need:

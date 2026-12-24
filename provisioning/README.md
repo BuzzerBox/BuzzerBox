@@ -1,8 +1,8 @@
 # BuzzerBox provisioning
 
-Everything that turns a Raspberry Pi 4 / Compute Module 4 into a BuzzerBox is described here as code. The result is a
-disk image that is the same on every box. You flash it onto an SD card or the CM4's eMMC, and each box then reads its
-own settings (such as the WiFi name and password) from a file on the boot partition.
+Everything that turns a Raspberry Pi 4, Compute Module 4 or Compute Module 5 into a BuzzerBox is described here as
+code. The result is a disk image that is the same on every box. You flash it onto an SD card or the Compute Module's
+eMMC, and each box then reads its own settings (such as the WiFi name and password) from a file on the boot partition.
 
 - `site.yml` and `roles/` hold the Ansible playbook that sets up the box. It is idempotent, so it can also run against
   boxes that are already in use.
@@ -25,7 +25,7 @@ own settings (such as the WiFi name and password) from a file on the boot partit
 | Ethernet | the same for a notebook on a cable (the built-in port or a USB adapter), in its own network `10.0.1.0/24` |
 | USB sticks | `udiskie` mounts them at `/media/pi/<label>`, as before |
 | Splash screen | `splashscreen.service` (fbi), until the kiosk starts |
-| Buzzers | the GPIO UART `/dev/ttyS0` (`enable_uart=1`, no serial console) |
+| Buzzers | the GPIO UART `/dev/serial0` (`enable_uart=1`, no serial console): `/dev/ttyS0` on a Raspberry Pi 4 or CM4, `/dev/ttyAMA0` on a CM5 |
 | Wireless buzzers | UDP over the access point; plugged in over USB and adopted on the master's home page, they get the WiFi from `/etc/buzzerbox/wireless-buzzers.conf`, which `buzzerbox-settings.service` writes |
 | SSH | off, unless there are keys: built into the image (`ssh_authorized_keys`) or in `buzzerbox-ssh-keys.txt` on the boot partition |
 
@@ -64,16 +64,37 @@ and Node.js are pinned. The `.packages.txt` file next to each image records exac
 
 ## Flashing
 
-**SD card (Raspberry Pi 4, CM4 Lite):** write the `.img.xz` with the Raspberry Pi Imager (*Choose OS → Use custom*;
-skip the OS customisation, the box ignores it), balenaEtcher or
+**SD card (Raspberry Pi 4, CM4 Lite, CM5 Lite):** write the `.img.xz` with the Raspberry Pi Imager (*Choose OS → Use
+custom*; skip the OS customisation, the box ignores it), balenaEtcher or
 `xz -dc buzzerbox-….img.xz | sudo dd of=/dev/<card> bs=4M conv=fsync`.
 
-**eMMC (CM4):**
-1. Put the CM4 in USB boot mode. On the CM4 IO Board, fit the jumper *Fit jumper to disable eMMC Boot* (J2, nRPIBOOT).
-   Then connect the USB slave port (J11) to your computer and power the board.
+The CM4 IO Board's SD card slot only works with a Lite module (without eMMC): a Compute Module with eMMC ignores it.
+
+**eMMC (CM4, CM5):**
+1. Put the Compute Module in USB boot mode. On the CM4 IO Board, fit the jumper *Fit jumper to disable eMMC Boot* (J2,
+   nRPIBOOT). Then connect the USB slave port (J11) to your computer and power the board.
 2. Run `rpiboot` from [usbboot](https://github.com/raspberrypi/usbboot) (`brew install rpiboot` on macOS, or build it
-   from source). The eMMC then shows up as a USB drive.
+   from source); a CM5 needs `rpiboot -d mass-storage-gadget64`. The eMMC then shows up as a USB drive.
 3. Write the image onto that drive as for an SD card. Then remove the jumper and power the board again.
+
+## Compute Module 5
+
+The same image runs on a CM5. Raspberry Pi OS brings its kernel (`kernel_2712.img`) and device trees, and the
+firmware picks them by itself. What differs:
+
+- **Device tree.** Unless `config.txt` names another one, a CM5 takes the device tree of the CM5 IO Board. On the CM4
+  IO Board, that puts the I2C of `DISP1` on the wrong pins, and the touch display stays dark. So with
+  `CARRIER_BOARD=cm4io`, `buzzerbox-apply-settings` writes `device_tree=bcm2712-rpi-cm5l-cm4io.dtb` (CM5 Lite) or
+  `bcm2712-rpi-cm5-cm4io.dtb` (CM5 with eMMC) under `[cm5]`. Only a CM5 can tell which one it is, so it writes the
+  block on a CM5 only, and the box restarts once on its first start on a CM5. A CM4 or Raspberry Pi 4 leaves the block
+  as it is and skips it, so a card can move between them.
+- **Buzzers' UART.** GPIO 14 and 15 are the RP1's UART0, `/dev/ttyAMA0`, which `enable_uart=1` turns on as well;
+  its device tree already pulls RX up. The game server opens `/dev/serial0`, which Raspberry Pi OS points at the GPIO
+  UART on every model (and falls back to `/dev/ttyS0` without it). `gpio=15=a5,pu` is under `[pi4]`: on a CM5, `a5` is
+  another function of GPIO 15.
+- **Video.** The CM5 has no H.264 decoder in hardware, only an HEVC one, which Chromium doesn't use: it decodes H.264
+  in software, smoothly up to 1080p, and HEVC videos don't play. Media should stay H.264.
+- **Heat.** It gets warmer than a CM4. Give it at least a heatsink, or a fan on the CM4 IO Board's fan connector.
 
 ## Per-box settings
 
@@ -87,6 +108,7 @@ WIFI_COUNTRY_CODE=DE
 WIFI_CHANNEL=8
 WIFI_ANTENNA=internal
 ANALOG_BUZZERS=yes
+CARRIER_BOARD=cm4io
 SERVER_IP_ADDRESS=10.0.0.5
 ETHERNET_IP_ADDRESS=10.0.1.5
 SERVER_HOSTNAMES=buzzer.box buzzerbox.local
@@ -112,9 +134,13 @@ there as well, and restart the box for them (`install/.assets/scripts/buzzerbox-
 through sudo); `EDIT_IN_MASTER` itself can only be changed in the file. Boxes from before this setting don't have the
 line: add it by hand to allow it. `box_settings_edit_in_master` in `group_vars/all.yml` sets it for new images.
 
-`WIFI_ANTENNA=external` switches a CM4 to the antenna on its U.FL connector (`dtparam=ant2` in `config.txt`). The
-firmware only reads `config.txt` at boot, so when the setting changes, the box restarts once by itself. A Raspberry Pi 4
-has no antenna connector and ignores the setting.
+`WIFI_ANTENNA=external` switches a CM4 or CM5 to the antenna on its U.FL connector (`dtparam=ant2` in `config.txt`).
+The firmware only reads `config.txt` at boot, so when the setting changes, the box restarts once by itself. A Raspberry
+Pi 4 has no antenna connector and ignores the setting.
+
+`CARRIER_BOARD` is the board the Compute Module sits on, `cm4io` (the default) or `cm5io`. On the CM4 IO Board, the
+box sets up the board's fan controller (an EMC2301 on the I2C bus of `DISP1`, `dtoverlay=i2c-fan,emc2301,…`), so a fan
+on its fan connector runs by the temperature, and a CM5 gets that board's device tree, see below.
 
 The TV may be on either HDMI port: the kiosk puts the game screen on the one with a TV (HDMI0 if both have one),
 switches the other one off and follows the TV when it is plugged into the other port. `SCREEN_MODE` is the screen's

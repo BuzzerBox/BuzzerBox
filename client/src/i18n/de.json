@@ -295,6 +295,7 @@
       "buzzers": "Buzzer",
       "network": "Netzwerk",
       "displays": "Anzeigen",
+      "board": "Platine",
       "hardware": "Hardware",
       "master": "Spielleitung"
     },
@@ -321,7 +322,11 @@
       },
       "WIFI_ANTENNA": {
         "label": "Antenne",
-        "hint": "Die externe Antenne gibt es nur beim Compute Module 4."
+        "hint": "Die externe Antenne gibt es nur bei einem Compute Module."
+      },
+      "CARRIER_BOARD": {
+        "label": "Trägerplatine",
+        "hint": "Die Platine, auf der das Compute Module steckt. Ein Raspberry Pi 4 ignoriert sie. Gilt ab dem nächsten Start."
       },
       "ANALOG_BUZZERS": {
         "label": "Analoge Buzzer",

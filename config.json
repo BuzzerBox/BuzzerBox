@@ -80,7 +80,7 @@
   "serial": {
     "baudRate": 115200,
     "enabled": true,
-    "address": "/dev/ttyS0",
+    "address": "/dev/serial0",
     "commands": {
       "softRelease": 1,
       "setBuzzer": 2,

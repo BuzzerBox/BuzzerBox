@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds the BuzzerBox image for the SD card or the eMMC of a Raspberry Pi 4 / Compute Module 4, in a container. Needs
-# Docker (Linux or macOS) and, unless --skip-compile is given, Node.js to build the client and the server.
+# Builds the BuzzerBox image for the SD card or the eMMC of a Raspberry Pi 4, Compute Module 4 or 5, in a container.
+# Needs Docker (Linux or macOS) and, unless --skip-compile is given, Node.js to build the client and the server.
 #
 #   provisioning/image/build.sh [--skip-compile] [--vars <ansible-vars-file>]
 #

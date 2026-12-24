@@ -36,6 +36,7 @@ export class BoxSettingsHelper {
         'WIFI_COUNTRY_CODE',
         'WIFI_CHANNEL',
         'WIFI_ANTENNA',
+        'CARRIER_BOARD',
         'SERVER_IP_ADDRESS',
         'ETHERNET_IP_ADDRESS',
         'SERVER_HOSTNAMES',
@@ -58,6 +59,7 @@ export class BoxSettingsHelper {
         WIFI_COUNTRY_CODE: 'DE',
         WIFI_CHANNEL: '8',
         WIFI_ANTENNA: 'internal',
+        CARRIER_BOARD: 'cm4io',
         SERVER_IP_ADDRESS: '10.0.0.5',
         ETHERNET_IP_ADDRESS: '10.0.1.5',
         SERVER_HOSTNAMES: 'buzzer.box buzzerbox.local',
@@ -148,6 +150,9 @@ export class BoxSettingsHelper {
                 return /^([1-9]|1[0-3])$/.test(value);
             case 'WIFI_ANTENNA':
                 return /^(internal|external)$/i.test(value);
+            case 'CARRIER_BOARD':
+                // the IO Board of the Compute Module 4 or 5
+                return /^(cm4io|cm5io)$/i.test(value);
             case 'SERVER_IP_ADDRESS':
             case 'ETHERNET_IP_ADDRESS':
                 return BoxSettingsHelper.isValidAddress(value);
