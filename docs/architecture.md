@@ -192,10 +192,11 @@ unaffected by unlocking. Rejoining clients and saved games use the same question
 
 ### The box's analog buzzers (serial)
 
-A microcontroller in the box reads the wired buzzers and talks to the Pi over the GPIO UART (`/dev/ttyS0`, 115200
-baud). The extension `serial-buzzers` (`server/extensions/serial-buzzers/`, see [extensions](extensions.md)) handles
-it: it presses the box's buzzers (`config.json`'s `buzzers`, which browser keypresses press too) for the bytes it gets,
-and releases the microcontroller's lock whenever the buzzers are released anywhere else.
+A microcontroller in the box reads the wired buzzers and talks to the Pi over the GPIO UART (`/dev/serial0`, 115200
+baud: `/dev/ttyS0` on a Raspberry Pi 4 or CM4, `/dev/ttyAMA0` on a CM5; without the link, the server opens
+`/dev/ttyS0`). The extension `serial-buzzers` (`server/extensions/serial-buzzers/`, see [extensions](extensions.md))
+handles it: it presses the box's buzzers (`config.json`'s `buzzers`, which browser keypresses press too) for the bytes
+it gets, and releases the microcontroller's lock whenever the buzzers are released anywhere else.
 
 - **Microcontroller → Pi:** one byte per event: the buzzer's `byte` from `config.json` (`0x31`… for buzzers 1…), or
   `softReleaseByte` (`0x71`) for the release button.

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repository (BuzzerBox, formerly BuzzUI) holds the web app and the wireless buzzer firmware of the BuzzerBox, a quiz-show buzzer system that runs on a Raspberry Pi 4 (Raspberry Pi OS Lite, 64-bit, Trixie; the image is built from `provisioning/`, an Ansible playbook, while `install/` is the old installer for Raspbian Buster). It has three TypeScript parts with **no build-level linking between them**: each `npm` project imports the others by relative path.
+This repository (BuzzerBox, formerly BuzzUI) holds the web app and the wireless buzzer firmware of the BuzzerBox, a quiz-show buzzer system that runs on a Raspberry Pi 4, Compute Module 4 or Compute Module 5 (Raspberry Pi OS Lite, 64-bit, Trixie; the image is built from `provisioning/`, an Ansible playbook, while `install/` is the old installer for Raspbian Buster). It has three TypeScript parts with **no build-level linking between them**: each `npm` project imports the others by relative path.
 
 - `server/` – Node/Express + `ws` game server. It is the single source of truth for game state. `server/extensions/` holds the extension API and the built-in extensions (see below).
 - `client/` – Angular 21 (NgModules, Angular Material, Karma/Jasmine) SPA used by both the game master and the display screen.

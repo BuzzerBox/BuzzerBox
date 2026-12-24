@@ -83,6 +83,18 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      // the board the Compute Module sits on, which decides a CM5's device tree and the fan (buzzerbox-apply-settings);
+      // the boards' names are the same in every language
+      title: 'boxSettings.groups.board', icon: 'developer_board', fields: [
+        {
+          key: 'CARRIER_BOARD', options: [
+            {value: 'cm4io', label: 'CM4 IO Board'},
+            {value: 'cm5io', label: 'CM5 IO Board'}
+          ]
+        }
+      ]
+    },
+    {
       // who may be the master, see MasterAccessHelper
       title: 'boxSettings.groups.master', icon: 'lock', fields: [
         {key: MasterAccessHelper.SETTING_KEY, isSecret: true, emptyValue: MasterAccessHelper.NO_PIN, emptyLabel: 'boxSettings.options.noMasterPin'}
@@ -90,7 +102,7 @@ export class BoxSettingsComponent implements OnInit, OnDestroy {
     }
   ]);
   // the values that are offered as buttons and that the box reads in any case
-  private static readonly LOWER_CASE_KEYS = ['WIFI_ANTENNA', 'TOUCH_DISPLAY', 'SCREEN_MODE', 'TOUCH_DISPLAY_SCALE'];
+  private static readonly LOWER_CASE_KEYS = ['WIFI_ANTENNA', 'CARRIER_BOARD', 'TOUCH_DISPLAY', 'SCREEN_MODE', 'TOUCH_DISPLAY_SCALE'];
 
   public info: IBoxSettingsPacket | null = null;
   public isEditing = false;

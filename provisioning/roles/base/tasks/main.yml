@@ -47,8 +47,8 @@
 
 # cloud-init would apply the customisation of the Raspberry Pi Imager from the boot partition. The box has its own
 # per-box settings (buzzerbox.txt, see roles/access_point), so a second way to configure it would only get in the way.
-# The box has no use for Bluetooth. Only the service is turned off: dtoverlay=disable-bt would move the buzzers' UART
-# from /dev/ttyS0 to /dev/ttyAMA0.
+# The box has no use for Bluetooth. Only the service is turned off: on a Raspberry Pi 4 or CM4, dtoverlay=disable-bt
+# would move the buzzers' UART from /dev/ttyS0 to /dev/ttyAMA0.
 - name: Disable Bluetooth
   ansible.builtin.systemd_service:
     name: bluetooth.service
@@ -79,12 +79,16 @@
     marker: "# {mark} BuzzerBox (provisioning/roles/base)"
     block: |
       [all]
-      # the buzzers' microcontroller is on the GPIO UART, /dev/ttyS0 (serial.address in config.json)
+      # the buzzers' microcontroller is on the GPIO UART (GPIO 14 and 15), which /dev/serial0 names on every model
+      # (serial.address in config.json): /dev/ttyS0 on a Raspberry Pi 4 or CM4, the RP1's /dev/ttyAMA0 on a CM5
       enable_uart=1
+      [pi4]
       # pulls the UART's RX (GPIO 15) up to its idle level: without a microcontroller it floats, and the server reads
       # the noise as a stream of zero bytes (and logs every one). a5 keeps the pin on the UART (RXD1): with "ip" it
-      # would be a plain input, and no byte would reach the server at all.
+      # would be a plain input, and no byte would reach the server at all. [pi4] is the Raspberry Pi 4 and the CM4: on
+      # a CM5, a5 is another function of the pin, and the device tree already pulls RXD0 (a4) up.
       gpio=15=a5,pu
+      [all]
       # turn HDMI on even if the screen is switched on after the box
       hdmi_force_hotplug=1
       # the splash screen replaces the rainbow screen of the firmware

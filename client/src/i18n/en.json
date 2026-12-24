@@ -295,6 +295,7 @@
       "buzzers": "Buzzers",
       "network": "Network",
       "displays": "Displays",
+      "board": "Board",
       "hardware": "Hardware",
       "master": "Game master"
     },
@@ -321,7 +322,11 @@
       },
       "WIFI_ANTENNA": {
         "label": "Antenna",
-        "hint": "Only the Compute Module 4 has the external antenna."
+        "hint": "Only a Compute Module has the external antenna."
+      },
+      "CARRIER_BOARD": {
+        "label": "Carrier board",
+        "hint": "The board the Compute Module sits on. A Raspberry Pi 4 ignores it. Counts from the next start."
       },
       "ANALOG_BUZZERS": {
         "label": "Analog buzzers",

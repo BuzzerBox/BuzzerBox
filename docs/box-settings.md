@@ -13,7 +13,8 @@ without quotes. For hosts, the [user guide](user/box-settings-and-updates.md) ex
 | `WIFI_PASSPHRASE` | `12TheBuzzerBox_IncredibleNetwork34` | 8–63 printable characters | Its password. **Give every box its own**: the default is public in this repository. |
 | `WIFI_COUNTRY_CODE` | `DE` | two letters | The country the box is used in, which decides the allowed channels. |
 | `WIFI_CHANNEL` | `8` | 1–13 | The WiFi channel. In the US, Canada and Taiwan, 12 and 13 become 11. |
-| `WIFI_ANTENNA` | `internal` | `internal`, `external` | `external` uses the antenna connector of a Compute Module 4. A Raspberry Pi 4 has none and ignores it. |
+| `WIFI_ANTENNA` | `internal` | `internal`, `external` | `external` uses the antenna connector of a Compute Module 4 or 5. A Raspberry Pi 4 has none and ignores it. |
+| `CARRIER_BOARD` | `cm4io` | `cm4io`, `cm5io` | The board the Compute Module sits on: the Compute Module 4 IO Board or the Compute Module 5 IO Board. On `cm4io`, a CM5 gets the device tree of that board, without which the touch display on `DISP1` doesn't work, and the board's fan runs by the temperature (on a CM4 too). A Raspberry Pi 4 ignores it. A box whose settings defaults are older than the key counts as `cm4io`. See [provisioning](../provisioning/README.md#compute-module-5). |
 | `ANALOG_BUZZERS` | `yes` | `yes`, `no` | `no` is for a box without buzzer ports: the master then only offers the wireless buzzers. The extension `serial-buzzers` registers it, see [extensions](extensions.md#box-settings). |
 | `SERVER_IP_ADDRESS` | `10.0.0.5` | an IPv4 address ending in 1–49 or 151–254 | The box's address in its WiFi. Devices get `.50` to `.150` of the same /24 network. |
 | `ETHERNET_IP_ADDRESS` | `10.0.1.5` | as above, in another /24 network than the WiFi's | The box's address for a notebook on a cable, without a router in between. |
@@ -48,11 +49,14 @@ From the settings, the script writes (only what changed):
 | The WiFi the wireless buzzers are given | `/etc/buzzerbox/wireless-buzzers.conf` (readable by the group `dialout`), see `udpBuzzer.provisioning.settingsFile` |
 | The game server's settings (`ANALOG_BUZZERS`, `MODES` in lower case without spaces) and the extensions' (each declared one, with its value or default) | `/etc/buzzerbox/box.conf`, see `boxSettingsFile`; the server, and the services of extensions, read it when they start |
 | The WiFi country | `iw reg set`, and `cfg80211.ieee80211_regdom` on the kernel command line |
-| The antenna | a block in `config.txt` (`dtparam=ant2` under `[cm4]`) |
+| The antenna | a block in `config.txt` (`dtparam=ant2` under `[cm4]` and `[cm5]`) |
+| The device tree of a CM5 on the CM4 IO Board | a block in `config.txt`, written on a CM5 only (`device_tree=bcm2712-rpi-cm5l-cm4io.dtb` for a CM5 Lite, `bcm2712-rpi-cm5-cm4io.dtb` with eMMC, under `[cm5]`); a CM4 or Raspberry Pi 4 leaves it as it is |
+| The fan of the CM4 IO Board | a block in `config.txt` (`dtoverlay=i2c-fan,emc2301,…` under `[cm4]` and `[cm5]`) |
 | The touch display | a block in `config.txt` (its overlay on `DISP1`) |
 
-The firmware only reads `config.txt` at boot, so when the antenna changes on a Compute Module 4, or the touch display
-changes, the box **restarts once by itself**. The kiosk reads `SCREEN_MODE` and the touch display's rotation and scale
+The firmware only reads `config.txt` at boot, so when the antenna or the fan changes on a Compute Module, the device
+tree of a CM5 changes, or the touch display changes, the box **restarts once by itself**. A CM5 on the CM4 IO Board
+therefore restarts once on its first start: until the script has written its device tree, it has the CM5 IO Board's. The kiosk reads `SCREEN_MODE` and the touch display's rotation and scale
 when it starts, see [provisioning](../provisioning/README.md).
 
 ## In the master

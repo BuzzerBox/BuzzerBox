@@ -34,6 +34,8 @@ wifi_channel: 8
 wifi_antenna: internal
 # "yes" or "no", quoted so it isn't a YAML boolean; see roles/access_point/templates/buzzerbox.txt.j2
 analog_buzzers: "yes"
+# the board the Compute Module sits on, cm4io or cm5io, see roles/access_point/templates/buzzerbox.txt.j2
+carrier_board: cm4io
 server_ip_address: 10.0.0.5
 # the box on a cable to a notebook, see roles/access_point/templates/buzzerbox.txt.j2
 ethernet_ip_address: 10.0.1.5

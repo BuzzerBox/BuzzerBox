@@ -73,7 +73,7 @@ Read by the extension `serial-buzzers` (see [extensions](extensions.md)), like `
 | Key | Default | Meaning |
 |---|---|---|
 | `serial.enabled` | `true` | Whether the server opens the serial port at all. |
-| `serial.address` | `/dev/ttyS0` | The port, the GPIO UART on a box. |
+| `serial.address` | `/dev/serial0` | The port, the GPIO UART on a box: Raspberry Pi OS links `/dev/serial0` to `/dev/ttyS0` on a Raspberry Pi 4 or CM4 and to `/dev/ttyAMA0` on a CM5. If it is `/dev/serial0` and the link is missing, the server opens `/dev/ttyS0`. |
 | `serial.baudRate` | `115200` | |
 | `serial.commands.softRelease` | `1` | The command that releases the box's lock. |
 | `serial.commands.disableBuzzer` | `3` | Disable a single physical input (numeric ID 0–9) on compatible controllers. |

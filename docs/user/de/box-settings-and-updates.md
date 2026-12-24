@@ -33,8 +33,8 @@ Speichern und Neustarten gehen nicht, solange ein Spiel eingerichtet ist.
 
 Ohne `EDIT_IN_MASTER=true`, oder um genau diese Zeile zu ändern:
 
-1. Schalte die Box aus und nimm ihre **SD-Karte** heraus. (Eine Box mit Compute Module hat keine Karte; frag, wer sie
-   gebaut hat.)
+1. Schalte die Box aus und nimm ihre **SD-Karte** heraus. (Eine Box, deren Compute Module einen eigenen Speicher hat,
+   eMMC, hat keine Karte; frag, wer sie gebaut hat.)
 2. Steck die Karte in einen Computer. Sie erscheint als Laufwerk namens **`bootfs`**.
 3. Öffne `buzzerbox.txt` mit einem einfachen Texteditor (Editor unter Windows, TextEdit auf dem Mac im
    Reintext-Modus) und ändere die Zeilen, die du brauchst:
