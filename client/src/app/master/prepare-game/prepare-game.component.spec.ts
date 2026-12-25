@@ -313,7 +313,8 @@ describe('PrepareGameComponent', () => {
     const game = {useAsMaster: () => undefined, setTeamRegistration: registration, previewTeams: () => undefined};
     const storage = {
       getLocation: async () => ({id: 'box'}),
-      getVersion: async () => ({rounds: [{mode: 'classic'}, {mode: 'jeopardy'}]})
+      getVersion: async () => ({rounds: [{mode: 'classic', name: 'Intro', questions: [{text: 'Hello'}]},
+        {mode: 'jeopardy', name: 'Grid', tiles: [{questions: []}]}]})
     };
     component = new PrepareGameComponent(game as never, storage as never, null, null);
     component.navigation = {gameName: 'Draft', gameVersion: 2, locationId: 'box'};

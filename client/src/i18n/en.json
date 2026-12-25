@@ -1,4 +1,22 @@
 {
+  "board": {
+    "picker": "Picking team",
+    "pick": "Choose a team",
+    "release": "Open buzzers",
+    "select": "Open question",
+    "close": "Close without a winner",
+    "winner": "{{team}} answered correctly",
+    "none": "No winner",
+    "ready": "Buzzers open",
+    "locked": "Buzzers locked",
+    "reveal": "Show solution",
+    "back": "Back to board",
+    "oneTry": "One attempt per team and tile",
+    "poolCount": "Questions in pools · {{count}}",
+    "used": "{{count}} of {{total}} tiles played",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
   "rounds": {
     "total": "Rounds: {{count}}",
     "origin": "Source",
@@ -10,8 +28,8 @@
     "next": "Next round",
     "classicMode": "Classic",
     "jeopardyMode": "Jeopardy",
-    "jeopardy": "Jeopardy is available as a draft. This version cannot be played yet.",
-    "incomplete": "Each classic round needs at least one question. All active questions must be complete.",
+    "jeopardy": "One question per tile is drawn from its pool when a game starts.",
+    "incomplete": "Each classic round and each Jeopardy tile needs at least one question. All assigned questions must be complete.",
     "invalid": "Invalid version or saved game.",
     "reserve": "Unassigned",
     "reserveHint": "Questions in play: {{count}}. Unassigned questions left out: {{reserve}}.",

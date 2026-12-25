@@ -91,7 +91,32 @@ Knopf für die Buzzer.
 
 ![Die Spielseite der Spielleitung](../images/play-question.png)
 
-### Wenn ein Team buzzert
+### Jeopardy
+
+Prüfe in der Vorbereitung die Medien aller Pools. **Nur ein Versuch pro Team und Kachel**
+ist standardmäßig eingeschaltet. Diese Einstellung bleibt im Spielstand erhalten.
+
+1. Bestimme auf jedem Board das erste Team. Es nennt Kategorie und Wert mündlich.
+   Bei mehr als sechs Spalten oder fünf Zeilen blätterst du mit den Pfeilen für alle Anzeigen.
+2. Markiere eine Kachel. Erst **Frage öffnen** zeigt sie allen. Lies die Frage vor oder
+   spiele das Medium ab. Klicke dann auf **Buzzer freigeben**. Frühere Buzzes verfallen.
+3. Bewerte die gesamte Antwort des ersten berechtigten Teams einmal, auch bei mehreren
+   richtigen Optionen. Wer richtig antwortet, erhält den Kachelwert und wählt als Nächstes.
+   Eine falsche Antwort kostet den vollen Wert. Negative Punkte sind möglich. Die übrigen
+   berechtigten Teams dürfen sofort wieder buzzern.
+4. Gib einen versehentlichen Buzz ohne Wertung frei. Die Taste an der Box macht dasselbe.
+   Du kannst einzelne Teams oder alle entsperren. Bisherige Abzüge bleiben bestehen.
+5. Falls niemand die Lösung weiß, wähle **Ohne Gewinner schließen**. Das bisherige Team
+   bleibt am Zug. Mit **Lösung zeigen** kannst du auflösen. **Zurück zum Board** beendet
+   die Anzeige der Frage. Korrigiere Punkte bei Bedarf auf den Teamkarten und das Wahlrecht
+   auf dem Board. Verbrauchte Kacheln bleiben leer.
+6. Nach der letzten Kachel bestätigst du den Rundenwechsel oder beendest das Spiel.
+
+Das Neuladen einer Spielanzeige ändert den Ablauf nicht. Wenn die Spielleitung zurückkehrt
+oder einen Spielstand lädt, bleibt ein angenommener Buzz zur Bewertung stehen.
+Waren die Buzzer offen, musst du sie erneut freigeben.
+
+### Wenn ein Team in einer klassischen Runde buzzert
 
 1. Das erste Team, das seinen Buzzer drückt, wird **markiert**, und alle Buzzer werden **gesperrt**. Die Anzeige zeigt
    den Namen des Teams, und sein Buzzer leuchtet auf.
@@ -156,8 +181,8 @@ siehe [Wenn ein Buzzer offline ist](wireless-buzzers.md#wenn-ein-buzzer-offline-
 - **Vorherige Frage** und **Nächste Frage** wechseln innerhalb einer Runde. Bestätige am Ende
   **Nächste Runde**, um die Runde endgültig abzuschließen. Teams und Punkte bleiben erhalten.
   Die Anzeige zeigt den Namen der nächsten Runde und den Zwischenstand. Die Buzzer bleiben
-  gesperrt, auch nach einer Unterbrechung. **Runde starten** öffnet die erste Frage und gibt die
-  Buzzer frei. Nach der letzten Runde erscheint **Spiel beenden**.
+  gesperrt, auch nach einer Unterbrechung. **Runde starten** öffnet die erste klassische Frage mit freien Buzzern
+  oder das Board mit gesperrten Buzzern. Nach der letzten Runde erscheint **Spiel beenden**.
 - Die Frage und ihre Antworten lassen sich auf der Anzeige zeigen oder verbergen. Tippe sie an, um sie zu zeigen. Je
   nachdem, wie das Spiel erstellt wurde, beginnt eine Frage mit verborgenen Antworten oder zeigt sie erst nach ihrem
   Video, Audio oder ihrer Bildserie.

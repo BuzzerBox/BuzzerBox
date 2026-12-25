@@ -2,6 +2,7 @@ import {t} from '../../i18n/i18n';
 import {Component, HostBinding, Input, OnDestroy, OnInit} from '@angular/core';
 import {GameService} from '../../services/game.service';
 import {
+  EPacketTypes, IJeopardyRound,
   ITeam,
   IQuestion,
   IEndGamePacket,
@@ -167,6 +168,25 @@ export class PlayUiComponent implements OnInit, OnDestroy {
 
   public hasNextQuestion(): boolean {
     return this.game.hasNextQuestion();
+  }
+
+  readonly packet = EPacketTypes;
+
+  get boardRound(): IJeopardyRound | undefined {
+    const round = this.game.activeRound;
+    return round?.mode === 'jeopardy' ? round : undefined;
+  }
+
+  get tileLabel(): string {
+    const round = this.boardRound;
+    const tile = round.tiles.find(t => t.id === this.game.board.activeTileId);
+    return round.categories.find(c => c.id === tile.categoryId).name + ' · ' +
+      round.levels.find(l => l.id === tile.levelId).value;
+  }
+
+  get solution(): string {
+    return this.currentQuestion.show ? this.currentQuestion.answers.filter(a => a.isCorrect).map(a => a.text).join(' · ')
+      : this.currentQuestion.solution;
   }
 
   get betweenRounds(): boolean {

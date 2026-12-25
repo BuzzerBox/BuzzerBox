@@ -6,7 +6,7 @@ import path from 'node:path';
 import {StorageService} from '../services/storage.service';
 import {ConfigService} from '../services/config.service';
 import {GameService} from '../services/game.service';
-import {EGameStates, EPacketTypes, IClassicRound, IGameDefinition, IGameInstanceState, IGameState, IJeopardyRound, Rounds} from '../../shared/shared';
+import {boardProgress, drawBoard, EGradeResults, EGameStates, EPacketTypes, IClassicRound, IGameDefinition, IGameInstanceState, IGameState, IJeopardyRound, Rounds} from '../../shared/shared';
 
 ConfigService.turnOffWirelessBuzzers();
 let root: string;
@@ -37,7 +37,7 @@ test('[SU0016] a draft losing playability keeps the unplayed original and reuses
     const board = grid();
     const saved = await storage.saveVersion('box', 'Quiz', {baseVersion: 1, rounds: [round, board]});
     assert.equal(saved.version, 2);
-    assert.equal(saved.startBlock, 'jeopardy');
+    assert.equal(saved.startBlock, 'incomplete');
     board.name = 'Second';
     const again = await storage.saveVersion('box', 'Quiz', {baseVersion: 2, rounds: [round, board]});
     assert.equal(again.overwritten, true);
@@ -147,13 +147,15 @@ test('[SU0020] a round boundary rejects stale commands and locks input until the
 });
 
 test('[SU0021] a truncated setup cannot activate a stored mixed version', async () => {
-    await storage.saveVersion('box', 'Mixed', {rounds: [classic(), grid()]});
+    const saved = await storage.saveVersion('box', 'Mixed', {rounds: [classic(), completeBoard()]});
+    assert.equal(saved.startBlock, undefined);
     const sent = [];
     const master = {send: p => sent.push(p)};
     const game = Object.assign(Object.create(GameService.prototype), {
         webSocketConnectionMaster: master, currentStateInAutomaton: EGameStates.WAITING_FOR_SETUP, teams: []
     });
     await game.checkSetup(master, {storage: {locationId: 'box', gameName: 'Mixed', gameVersion: 1},
+        mediaBase: 'http://client/BuzzerBox/Mixed/media/', isNewState: true,
         rounds: [classic()], teams: [{teamId: 'A'}, {teamId: 'B'}]});
     assert.equal(sent[0].wasSuccessful, false);
     assert.deepEqual(game.teams, []);
@@ -218,4 +220,186 @@ test('[SU0023] a master replaced during setup cannot activate a version or take 
     assert.equal(game.checkingSetup, false);
     assert.deepEqual(game.teams, []);
     assert.equal((await storage.listGames('box'))[0].versions[0].isDraft, true);
+});
+
+function completeBoard(): IJeopardyRound {
+    const round = grid();
+    round.tiles[0].questions = ['first', 'second'].map(id => ({
+        id, text: id, solution: 'Hidden', notes: 'Private', show: false, answers: [], points: 999
+    }));
+    return round;
+}
+
+function playingBoard(round = completeBoard()) {
+    const screen: string[] = [];
+    const game = Object.assign(Object.create(GameService.prototype), {
+        rounds: [round], questions: [], currentStateInAutomaton: EGameStates.PLAYING,
+        webSocketConnectionMaster: {send: () => undefined},
+        webSocketConnectionsScreens: new Map([['s', {send: packet => screen.push(JSON.stringify(packet))}]]),
+        teams: ['A', 'B'].map((teamId, buzzerIndex) => ({teamId, buzzerIndex, buzzerId: teamId, points: 0})),
+        lockoutRevision: 0, lockoutCallbacks: [], lockReleasedCallbacks: [], keypressLocked: true
+    });
+    const state: IGameState = game.currentGameState = game.makeInitialGameState();
+    Rounds.init(state, game.rounds, 'question', 0, () => 0);
+    const p = boardProgress(state);
+    const send = (packetType: EPacketTypes, fields = {}, con = game.webSocketConnectionMaster) =>
+        game.onPacket(con, null, {packetType, navigation: Rounds.context(state), ...fields});
+    const pick = () => {
+        send(EPacketTypes.SET_PICKING_TEAM, {teamId: 'A'});
+        send(EPacketTypes.SELECT_QUESTION, {tileId: 'cell'});
+    };
+    return {game, state, p, send, pick, screen};
+}
+
+test('[SU0024] a draw stays within its pool and corrupted board saves are rejected', () => {
+    const round = completeBoard();
+    assert.deepEqual(drawBoard(round, () => 0), {cell: 'first'});
+    assert.deepEqual(drawBoard(round, () => 0.999), {cell: 'second'});
+    const {state, pick} = playingBoard(round);
+    pick();
+    const saved = JSON.parse(JSON.stringify(state));
+    assert.equal(Rounds.index(saved, [round]), 0);
+    for (const change of [{drawByTile: {}}, {drawByTile: {cell: 'unknown'}}, {currentQuestionId: 'second'},
+        {activeTileId: null}, {usedTileIds: ['cell']}, {usedTileIds: ['ghost']}, {boardPage: 1}, {stage: 'buzzed'}]) {
+        const broken = structuredClone(saved);
+        Object.assign(boardProgress(broken), change);
+        assert.throws(() => Rounds.index(broken, [round]));
+    }
+    round.tiles[0].questions[1].solution = '';
+    assert.equal(Rounds.startBlock([round]), 'incomplete');
+});
+
+test('[SU0025] only the master can open a fresh tile and a retried buzz rejects stale grades', () => {
+    const {state, p, game, send, pick} = playingBoard();
+    state.oneTryPerTile = false;
+    send(EPacketTypes.SET_PICKING_TEAM, {teamId: 'A'}, {});
+    send(EPacketTypes.SELECT_QUESTION, {tileId: 'cell'});
+    assert.equal(p.activeTileId, null);
+    pick();
+    game.releaseFromBox();
+    game.pressBuzzers(['B']);
+    assert.deepEqual(state.markedTeamIds, []);
+    send(EPacketTypes.OPEN_BUZZERS);
+    game.pressBuzzers(['A', 'B']);
+    const first = {teamId: 'A', result: EGradeResults.WRONG, attempt: p.attempt, navigation: Rounds.context(state)};
+    send(EPacketTypes.GRADE_ANSWER, first);
+    game.pressBuzzers(['A']);
+    send(EPacketTypes.GRADE_ANSWER, first);
+    send(EPacketTypes.GRADE_ANSWER, {...first, navigation: Rounds.context(state)});
+    send(EPacketTypes.GRADE_ANSWER, {teamId: 'A', result: EGradeResults.DOUBLE, attempt: p.attempt});
+    assert.equal(game.teams[0].points, -300);
+    assert.deepEqual(state.markedTeamIds, ['A']);
+    const valid = {teamId: 'A', result: EGradeResults.CORRECT, attempt: p.attempt};
+    send(EPacketTypes.GRADE_ANSWER, valid);
+    send(EPacketTypes.GRADE_ANSWER, valid);
+    assert.equal(game.teams[0].points, 0);
+    send(EPacketTypes.RETURN_TO_BOARD);
+    send(EPacketTypes.SELECT_QUESTION, {tileId: 'cell'});
+    assert.equal(p.stage, 'board');
+    assert.deepEqual(p.usedTileIds, ['cell']);
+});
+
+test('[SU0026] the first eligible radio press wins and hardware release preserves exclusions', () => {
+    const {game, state, p, pick, send} = playingBoard();
+    const hardware: string[][] = [];
+    game.lockoutCallbacks.push(ids => hardware.push(ids));
+    pick();
+    send(EPacketTypes.OPEN_BUZZERS);
+    game.pressBuzzers(['A', 'B']);
+    send(EPacketTypes.GRADE_ANSWER, {teamId: 'A', result: EGradeResults.WRONG, attempt: p.attempt});
+    assert.equal(game.getUdpBuzzerState('A').locked, true);
+    assert.equal(game.getUdpBuzzerState('B').locked, false);
+    assert.equal(game.pressBuzzers(['A']), true);
+    game.pressBuzzers(['A', 'B']);
+    assert.deepEqual(state.markedTeamIds, ['B']);
+    game.releaseFromBox('serial-buzzers');
+    assert.deepEqual(hardware[hardware.length - 1], ['A']);
+    assert.deepEqual(state.markedTeamIds, []);
+    assert.deepEqual(state.lockedOutTeamIds, ['A']);
+    assert.equal(game.teams[1].points, 0);
+    send(EPacketTypes.CLOSE_TILE);
+    assert.deepEqual(hardware[hardware.length - 1], []);
+    game.releaseFromBox();
+    assert.equal(game.getUdpBuzzerState('B').locked, true);
+});
+
+test('[SU0027] live and reconnected displays never receive pools, notes or hidden solutions', () => {
+    for (const choices of [true, false]) {
+        const round = completeBoard();
+        if (choices) {
+            Object.assign(round.tiles[0].questions[0], {show: true, answers: [
+                {text: 'One', isCorrect: true}, {text: 'Two', isCorrect: false}]});
+        }
+        const {game, pick, send, screen} = playingBoard(round);
+        screen.push(JSON.stringify(game.makeInitDataForScreen()));
+        pick();
+        send(EPacketTypes.SHOW_SOLUTION);
+        send(EPacketTypes.CLOSE_TILE);
+        screen.push(JSON.stringify(game.makeInitDataForScreen()));
+        assert.doesNotMatch(screen.join(''), /drawByTile|second|Hidden|Private|"isCorrect":true/);
+        send(EPacketTypes.SHOW_SOLUTION);
+        const shown = JSON.stringify(game.makeInitDataForScreen());
+        assert.match(shown, choices ? /"isCorrect":true/ : /Hidden/);
+        assert.doesNotMatch(shown, /drawByTile|second|Private/);
+    }
+});
+
+test('[SU0028] a new board is persisted before activation and a failed write cannot start play', async t => {
+    await storage.saveVersion('box', 'Tiles', {rounds: [completeBoard()]});
+    const mediaBase = 'http://client/BuzzerBox/Tiles/media/';
+    const rounds = Rounds.playable(await storage.getVersion('box', 'Tiles', '1'), mediaBase);
+    const sent = [];
+    const master = {send: packet => sent.push(packet)};
+    const events: string[] = [];
+    const game = Object.assign(Object.create(GameService.prototype), {
+        webSocketConnectionMaster: master, currentStateInAutomaton: EGameStates.WAITING_FOR_SETUP, activeExtensionId: null,
+        teams: [], onSetupGamePackage: () => events.push('active')
+    });
+    const ref = {locationId: 'box', gameName: 'Tiles', gameVersion: 1, stateName: 'Play'};
+    const setup = () => game.checkSetup(master, {storage: {...ref}, mediaBase, isNewState: true,
+        rounds: structuredClone(rounds), teams: ['A', 'B'].map(id => ({teamId: id, buzzerId: id}))});
+    const write = storage.writeState.bind(storage);
+    const mock = t.mock.method(storage, 'writeState', async () => { throw new Error('No space'); });
+    await setup();
+    assert.equal(sent[0].wasSuccessful, false);
+    assert.deepEqual(events, []);
+    mock.mock.mockImplementation(async (target, snapshot) => {
+        await write(target, snapshot);
+        events.push('saved');
+    });
+    await Promise.all([setup(), setup()]);
+    assert.deepEqual(events, ['saved', 'active']);
+    const saved = await storage.getState('box', 'Tiles', 'Play');
+    assert.ok(['first', 'second'].includes(boardProgress(saved.gameState).drawByTile.cell));
+    assert.equal((await storage.listGames('box'))[0].states.length, 1);
+});
+
+test('[SU0029] an archive keeps every pool draw and a replacement team cannot inherit a pending buzz', async () => {
+    const round = completeBoard();
+    const second = completeBoard();
+    second.id = 'more';
+    second.categories[0].id = second.tiles[0].categoryId = 'science';
+    second.levels[0].id = second.tiles[0].levelId = 'low';
+    second.tiles[0].id = 'later';
+    for (const q of second.tiles[0].questions) { q.id += '-other'; }
+    const rounds = [round, second];
+    await storage.saveVersion('box', 'Match', {rounds});
+    const {game, state, pick, send} = playingBoard(round);
+    Rounds.init(state, rounds, 'question', 0, () => 0.9);
+    pick();
+    send(EPacketTypes.OPEN_BUZZERS);
+    game.pressBuzzers(['B']);
+    const ref = {locationId: 'box', gameName: 'Match', gameVersion: 1, stateName: 'Round'};
+    await storage.writeState(ref, {kind: 'state', gameVersion: 1, formatVersion: 5, gameState: state,
+        teams: game.teams, finished: false, createdAt: '2026-01-01', updatedAt: '2026-01-02'});
+    await storage.importGameArchive('box', 'Restored', await storage.createGameArchive('box', 'Match'), undefined);
+    const saved = await storage.getState('box', 'Restored', 'Round');
+    assert.deepEqual(saved.gameState.roundProgress, state.roundProgress);
+    const replacement = {teams: [{teamId: 'new-A', buzzerId: 'new-A', buzzerIndex: 0},
+        {teamId: 'new-C', buzzerId: 'new-C', buzzerIndex: 2}]};
+    game.restoreBoardGame(replacement, saved.gameState, saved.teams);
+    assert.deepEqual(saved.gameState.markedTeamIds, []);
+    assert.equal(boardProgress(saved.gameState).stage, 'reading');
+    assert.equal(boardProgress(saved.gameState).pickingTeamId, 'new-A');
+    assert.equal(boardProgress(saved.gameState).currentQuestionId, 'second');
 });

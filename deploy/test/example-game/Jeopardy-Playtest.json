@@ -1,0 +1,212 @@
+{
+  "kind": "bundle",
+  "formatVersion": 5,
+  "gameName": "Bonn und Aachen",
+  "game": {
+    "kind": "game",
+    "formatVersion": 5,
+    "version": 1,
+    "savedAt": "2026-12-23T12:00:00Z",
+    "scoring": {
+      "doubleAnswer": "none",
+      "wrongAnswer": "one",
+      "lockAfterWrongAnswer": true
+    },
+    "rounds": [
+      {
+        "mode": "classic",
+        "id": "warm",
+        "name": "Zum Aufwärmen",
+        "unassignedQuestions": [],
+        "questions": [
+          {
+            "id": "warm-q",
+            "text": "An welchem Fluss liegt Bonn?",
+            "solution": "Rhein",
+            "show": false,
+            "answers": []
+          }
+        ]
+      },
+      {
+        "id": "board",
+        "mode": "jeopardy",
+        "name": "Zeitreise & Technik",
+        "unassignedQuestions": [],
+        "categories": [
+          {
+            "id": "history",
+            "name": "Geschichte"
+          },
+          {
+            "id": "tech",
+            "name": "Technik"
+          }
+        ],
+        "levels": [
+          {
+            "id": "row-200",
+            "value": 200
+          },
+          {
+            "id": "row-300",
+            "value": 300
+          }
+        ],
+        "tiles": [
+          {
+            "id": "history-200",
+            "categoryId": "history",
+            "levelId": "row-200",
+            "questions": [
+              {
+                "id": "history-200-0",
+                "text": "In welchem Jahr fiel die Berliner Mauer?",
+                "solution": "1989",
+                "show": false,
+                "answers": []
+              }
+            ]
+          },
+          {
+            "id": "history-300",
+            "categoryId": "history",
+            "levelId": "row-300",
+            "questions": [
+              {
+                "id": "history-300-0",
+                "text": "Welcher König wurde im Jahr 800 in Rom zum Kaiser gekrönt?",
+                "solution": "Karl der Große",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "history-300-1",
+                "text": "Welche Stadt war vor Berlin Regierungssitz der Bundesrepublik Deutschland?",
+                "solution": "Bonn",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "history-300-2",
+                "text": "Wie hieß das erste künstliche Objekt in einer Erdumlaufbahn?",
+                "solution": "Sputnik 1",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "history-300-3",
+                "text": "Wie hieß das Schiff, auf dem Charles Darwin seine berühmte Forschungsreise unternahm?",
+                "solution": "HMS Beagle",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "history-300-4",
+                "text": "In welcher Stadt wurde das Grundgesetz 1949 verkündet?",
+                "solution": "Bonn",
+                "show": false,
+                "answers": []
+              }
+            ]
+          },
+          {
+            "id": "tech-200",
+            "categoryId": "tech",
+            "levelId": "row-200",
+            "questions": [
+              {
+                "id": "tech-200-0",
+                "text": "Wie viele Bits hat ein Byte?",
+                "solution": "8",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "tech-200-1",
+                "text": "Wie heißt die Einheit des elektrischen Widerstands?",
+                "solution": "Ohm",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "tech-200-2",
+                "text": "Welche beiden Ziffern verwendet das Binärsystem?",
+                "solution": "0 und 1",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "tech-200-3",
+                "text": "In welcher Einheit misst man die Frequenz?",
+                "solution": "Hertz",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "tech-200-4",
+                "text": "Wie nennt man den Hauptprozessor eines Computers kurz?",
+                "solution": "CPU",
+                "show": false,
+                "answers": []
+              },
+              {
+                "id": "tech-200-5",
+                "text": "Wofür steht das W in der Einheit kWh?",
+                "solution": "Watt",
+                "show": false,
+                "answers": []
+              }
+            ]
+          },
+          {
+            "id": "tech-300",
+            "categoryId": "tech",
+            "levelId": "row-300",
+            "questions": [
+              {
+                "id": "multi",
+                "show": true,
+                "text": "Welche zwei Zahlen sind Primzahlen?",
+                "notes": "Beide Zahlen für die volle Wertung nennen.",
+                "answers": [
+                  {
+                    "text": "15",
+                    "isCorrect": false
+                  },
+                  {
+                    "text": "17",
+                    "isCorrect": true
+                  },
+                  {
+                    "text": "21",
+                    "isCorrect": false
+                  },
+                  {
+                    "text": "23",
+                    "isCorrect": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": "classic",
+        "id": "end",
+        "name": "Schlussrunde",
+        "unassignedQuestions": [],
+        "questions": [
+          {
+            "id": "end-q",
+            "text": "Welche Stadt ist für ihre Printen bekannt?",
+            "solution": "Aachen",
+            "show": false,
+            "answers": []
+          }
+        ]
+      }
+    ]
+  }
+}

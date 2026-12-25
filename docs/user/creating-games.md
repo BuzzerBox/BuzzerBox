@@ -41,11 +41,13 @@ The name of the game and where it is stored, and two settings for the whole game
 A new quiz starts with a classic round. Name it and add more rounds as needed. The order at the
 top is the play order. Every classic round needs at least one complete active question to start.
 
-You can prepare **Jeopardy** as a draft. Start with five categories and five levels from 100 to
+Add a **Jeopardy** round to play a category board. Start with five categories and five levels from 100 to
 500 points. Edit the rows and columns, then open a tile and add questions to its pool. You choose
 the difficulty. For example, put five questions in History at 300 and six in Technology at 200.
 The row sets the value. Enter a **Solution** for open questions or mark the correct choices.
-Only the host sees the notes and the separate solution.
+The host can reveal the solution after closing the tile. Notes always stay private.
+The box draws one question uniformly from each pool when starting a new game. Resuming
+keeps those choices. A new game can draw the same question again.
 
 Use **Select question** and choose a destination to copy or move several questions.
 **Unassigned** holds each round's reserves. Confirming a mode change moves all questions there.
@@ -79,8 +81,8 @@ file with the same name gets a number, like `clip (2).mp4`. The other game stays
 
 **Save game** also saves empty tiles and unfinished questions in pools or reserves. Select an
 issue in the summary to jump to the entry. Saving unchanged content keeps the same version.
-A version containing any Jeopardy round stays unavailable for play. Use the version menu to
-start an earlier classic version.
+To play, fill every tile and complete every assigned question. Unassigned questions can
+remain unfinished. The version menu still lets you start earlier playable versions.
 
 ## Media
 

@@ -93,6 +93,7 @@ mat-card-content p {
  */
 /* they share one row, as the master's team column can be narrow (15% of the page) */
 mat-card-actions {
+  flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
 }
@@ -126,7 +127,7 @@ mat-card-actions {
   --ink: #1b6e2a;
 }
 
-.points-button.remove {
+.points-button.remove, .points-button.remove-tile {
   --tint: #fde4df;
   --ink: #b3261e;
 }

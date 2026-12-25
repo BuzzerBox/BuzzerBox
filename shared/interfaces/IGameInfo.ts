@@ -6,7 +6,8 @@ export interface IGameVersionInfo {
     questionCount: number;
     reserveCount?: number;
     roundCount?: number;
-    startBlock?: 'jeopardy' | 'incomplete' | 'invalid';
+    poolCount?: number;
+    startBlock?: 'incomplete' | 'invalid';
     incompleteCount?: number;
     /**
      * How many states play this version; a version with states can't be deleted
@@ -33,6 +34,7 @@ export interface IGameStateInfo {
     updatedAt: string;
     finished: boolean;
     currentQuestionNumber: number;
+    usedTiles?: number;
     roundName?: string;
     roundQuestions?: number;
     intermission?: boolean;

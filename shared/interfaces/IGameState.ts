@@ -23,6 +23,7 @@ export interface IGameState {
     currentRoundId?: string;
     phase?: 'welcome' | 'intermission' | 'question';
     roundProgress?: import('./IRound').IRoundProgress[];
+    oneTryPerTile?: boolean;
     navigationRevision?: number;
     markedTeamIds: string[];
     /** Only for this question. Missing in older saves. */

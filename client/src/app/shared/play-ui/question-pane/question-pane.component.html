@@ -11,14 +11,14 @@
     @if (isMaster) {
       <p class="welcome-hint">{{'play.welcome.masterHint' | transloco}}</p>
     }
-    @if (isMaster) {
+    @if (isMaster && !isBoard) {
       <!-- what comes next, read-only and only here: the screens never see it -->
       <app-next-question-preview></app-next-question-preview>
     }
   </mat-card-content>
 } @else if (isQuestionExisting()) {
   <!-- the master has the question's number and points in its toolbar, which leaves more room for the question -->
-  @if (!isMaster) {
+  @if (!isMaster && !isBoard) {
     <mat-card-header>
       <mat-card-title>
         {{'common.questionProgress' | transloco: {current: getCurrentQuestionNumber(), total: getTotalQuestionNumber()} }}
@@ -28,7 +28,7 @@
       </mat-card-title>
     </mat-card-header>
   }
-  @if (!isMaster && isShowTheme()) {
+  @if (!isMaster && !isBoard && isShowTheme()) {
     <!-- how far the game is -->
     <div class="progress" role="progressbar" [attr.aria-valuenow]="getCurrentQuestionNumber()" aria-valuemin="1" [attr.aria-valuemax]="getTotalQuestionNumber()">
       <div class="progress-done" [style.width.%]="100 * getCurrentQuestionNumber() / getTotalQuestionNumber()"></div>
@@ -133,7 +133,7 @@
         <div class="notes-text">{{question.notes}}</div>
       </div>
     }
-    @if (isMaster) {
+    @if (isMaster && !isBoard) {
       <!-- what comes next, read-only and only here: the screens never see it -->
       <app-next-question-preview></app-next-question-preview>
     }

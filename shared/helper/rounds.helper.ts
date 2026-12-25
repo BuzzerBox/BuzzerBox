@@ -1,3 +1,4 @@
+import {drawBoard, pageCount, tilePage} from './board-rules';
 import type {IGameDefinition, IGameInstanceState, IGameBundle} from '../interfaces/IGameDefinition';
 import type {IGameState} from '../interfaces/IGameState';
 import type {IClassicRound, INavigationContext, IRound, IStoredQuestion, ITile} from '../interfaces/IRound';
@@ -49,10 +50,19 @@ export class Rounds {
         return undefined;
     }
 
-    static startBlock(rounds: IRound[]): 'jeopardy' | 'incomplete' | undefined {
-        if (rounds.some(r => r.mode === 'jeopardy')) { return 'jeopardy'; }
-        return !rounds.length || rounds.some(r => !r.name.trim() || r.mode !== 'classic' || !r.questions.length
-            || r.questions.some(q => this.problem(q, false))) ? 'incomplete' : undefined;
+    static count(rounds: IRound[]): number {
+        return rounds.reduce((n, r) => n + (r.mode === 'classic' ? r.questions.length : r.tiles.length), 0);
+    }
+
+    static poolCount(rounds: IRound[]): number {
+        return this.groups(rounds).reduce((n, g) => n + (g.tile ? g.questions.length : 0), 0);
+    }
+
+    static startBlock(rounds: IRound[]): 'incomplete' | undefined {
+        return !rounds?.length || rounds.some(r => !r.name?.trim() || (r.mode === 'classic'
+            ? !r.questions?.length || r.questions.some(q => this.problem(q, false))
+            : !r.tiles?.length || r.tiles.some(t => !t.questions.length || t.questions.some(q => this.problem(q, true)))))
+            ? 'incomplete' : undefined;
     }
 
     static validate(rounds: IRound[]): void {
@@ -145,9 +155,9 @@ export class Rounds {
         check(raw?.kind === 'state' && raw.gameVersion === game.version && raw.gameState && Array.isArray(raw.teams)
             && [4, 5].includes(raw.formatVersion) && !this.startBlock(game.rounds), 'state');
         const state = {...raw.gameState};
-        const rounds = game.rounds as IClassicRound[];
+        const rounds = game.rounds;
         if (raw.formatVersion === 4) {
-            check(rounds.length === 1, 'legacy state');
+            check(rounds.length === 1 && rounds[0].mode === 'classic', 'legacy state');
             const index = state.currentQuestionNumber ?? 0;
             check(Number.isInteger(index) && index >= 0, 'question index');
             if (index >= rounds[0].questions.length) {
@@ -170,30 +180,39 @@ export class Rounds {
         return {...state, gameState};
     }
 
-    static playable(game: IGameDefinition, mediaBase: string): IClassicRound[] {
+    static playable(game: IGameDefinition, mediaBase: string): IRound[] {
         check(!this.startBlock(game.rounds), 'unplayable');
-        return (game.rounds as IClassicRound[]).map(r => ({
-            mode: 'classic', id: r.id, name: r.name, unassignedQuestions: [],
-            questions: MediaHelper.applyMediaDefaults(r.questions, game.mediaDefaults).map((q, i) => {
+        const prepare = (questions: IStoredQuestion[]) =>
+            MediaHelper.applyMediaDefaults(questions, game.mediaDefaults).map((q, i) => {
                 const details = q.mediaDetails;
                 const resolve = (path: string) => mediaBase + StorageApiHelper.encodePath(path);
-                return {...q, id: r.questions[i].id, ...(details?.fileSrc ? {mediaDetails: {...details,
+                return {...q, id: questions[i].id, ...(details?.fileSrc ? {mediaDetails: {...details,
                     fileSrc: resolve(details.fileSrc), slides: details.slides?.map(resolve)}} : {})};
-            })
-        }));
+            });
+        return game.rounds.map(r => r.mode === 'classic'
+            ? {...r, unassignedQuestions: [], questions: prepare(r.questions)}
+            : {...r, unassignedQuestions: [], tiles: r.tiles.map(t => ({...t, questions: prepare(t.questions)}))});
     }
 
-    static init(state: IGameState, rounds: IClassicRound[], phase: 'welcome' | 'question', index = 0): void {
-        state.roundProgress = rounds.map(r => ({roundId: r.id, mode: 'classic', currentQuestionId: null, completed: false}));
+    /** Only the server supplies a generator. A client cannot select the draws in SETUP_GAME. */
+    static init(state: IGameState, rounds: IRound[], phase: 'welcome' | 'question', index = 0, random?: () => number): void {
+        state.roundProgress = rounds.map(r => r.mode === 'classic'
+            ? {roundId: r.id, mode: 'classic', currentQuestionId: null, completed: false}
+            : {roundId: r.id, mode: 'jeopardy', currentQuestionId: null, completed: false,
+                drawByTile: random && drawBoard(r, random), usedTileIds: [], activeTileId: null, pickingTeamId: null,
+                stage: 'board', solutionRevealed: false, boardPage: 0, attempt: 0});
+        if (rounds.some(r => r.mode === 'jeopardy')) { state.oneTryPerTile ??= true; }
         state.currentRoundId = rounds[0].id;
         state.phase = phase;
         state.navigationRevision = 0;
         state.welcome = phase === 'welcome';
         state.currentQuestionNumber = index;
-        if (!state.welcome) { state.roundProgress[0].currentQuestionId = rounds[0].questions[index].id; }
+        if (!state.welcome && rounds[0].mode === 'classic') {
+            state.roundProgress[0].currentQuestionId = rounds[0].questions[index].id;
+        }
     }
 
-    static index(state: IGameState, rounds: IClassicRound[]): number {
+    static index(state: IGameState, rounds: IRound[]): number {
         const pos = rounds.findIndex(r => r.id === state.currentRoundId);
         check(pos >= 0 && Array.isArray(state.roundProgress) && state.roundProgress.length === rounds.length
             && Number.isSafeInteger(state.navigationRevision) && state.navigationRevision >= 0
@@ -201,7 +220,33 @@ export class Rounds {
         let index = 0;
         rounds.forEach((round, i) => {
             const p = state.roundProgress[i];
-            check(p?.roundId === round.id && p.mode === 'classic' && p.completed === (i < pos), 'progress ' + round.id);
+            check(p?.roundId === round.id && p.mode === round.mode && p.completed === (i < pos), 'progress ' + round.id);
+            if (round.mode === 'jeopardy') {
+                check(p.mode === 'jeopardy' && typeof state.oneTryPerTile === 'boolean' &&
+                    p.drawByTile && Object.keys(p.drawByTile).length === round.tiles.length &&
+                    round.tiles.every(t => t.questions.some(q => q.id === p.drawByTile[t.id])), 'draw ' + round.id);
+                const ids = new Set(round.tiles.map(t => t.id));
+                const used = new Set(p.usedTileIds);
+                const active = round.tiles.find(t => t.id === p.activeTileId);
+                check(Array.isArray(p.usedTileIds) && used.size === p.usedTileIds.length && p.usedTileIds.every(id => ids.has(id))
+                    && Number.isSafeInteger(p.boardPage) && p.boardPage >= 0 && p.boardPage < pageCount(round)
+                    && Number.isSafeInteger(p.attempt) && p.attempt >= 0 && typeof p.solutionRevealed === 'boolean'
+                    && (p.pickingTeamId === null || typeof p.pickingTeamId === 'string'), 'board ' + round.id);
+                if (p.stage === 'board') {
+                    check(p.activeTileId === null && p.currentQuestionId === null && !p.solutionRevealed && !p.winnerId,
+                        'idle board ' + round.id);
+                } else {
+                    check(i === pos && state.phase === 'question' && ['reading', 'open', 'buzzed', 'closed'].includes(p.stage)
+                        && active && p.boardPage === tilePage(round, active) && p.currentQuestionId === p.drawByTile[active.id]
+                        && used.has(active.id) === (p.stage === 'closed') && (p.stage === 'closed' || (!p.solutionRevealed && !p.winnerId))
+                        && (state.markedTeamIds?.length ?? 0) === (p.stage === 'buzzed' ? 1 : 0), 'active tile ' + round.id);
+                }
+                if (i < pos) { check(used.size === ids.size, 'unfinished board'); }
+                if (i > pos || (i === pos && state.phase !== 'question')) {
+                    check(!used.size && !p.pickingTeamId, 'future board');
+                }
+                return;
+            }
             if (i < pos || (i === pos && state.phase === 'question')) {
                 const at = round.questions.findIndex(q => q.id === p.currentQuestionId);
                 check(at >= 0 && (i === pos || at === round.questions.length - 1), 'question ' + round.id);

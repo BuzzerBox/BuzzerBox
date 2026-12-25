@@ -298,3 +298,22 @@ button.nav-button.mat-mdc-button-base:disabled {
 .round-break { margin: auto; padding: 1em; text-align: center; overflow-wrap: anywhere; }
 .round-break h1 { font-size: clamp(1.7rem, 4vw, 4rem); line-height: 1.15; }
 .round-break p { font-size: 1.2em; }
+
+.tile-status, .tile-solution {
+  padding: .7em;
+  font-size: clamp(1rem, 2.6vmin, 3rem);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.tile-status strong { margin-inline-end: 1.4em; }
+.tile-status.ready, .tile-solution { background: #106649; color: white; font-weight: 650; }
+.tile-actions { justify-content: center; gap: .6rem; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  :host(.screen) .tile-status { animation: open-tile .32s ease-out; }
+  @keyframes open-tile {
+    from { transform: scale(.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}

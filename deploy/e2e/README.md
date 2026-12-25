@@ -19,13 +19,14 @@ derived from [the example game](../test/example-game/Beispielspiel.json), checks
 the buzzer lock and release, and plays through to a 2–1 result.
 
 The [round tests](../../docs/tests/client/e2e/CE0031.md) cover scoring across rounds, intermission,
-reconnect and reserves. The [editor tests](../../docs/tests/client/e2e/CE0034.md) cover draft boards,
-pool transfers, version protection and archive and JSON transfers. To run both groups on their own,
+reconnect and reserves. The [editor tests](../../docs/tests/client/e2e/CE0034.md) cover board editing,
+pool transfers, version protection and archive and JSON transfers. The [board tests](../../docs/tests/client/e2e/CE0040.md) exercise tile selection, scoring, reconnects,
+media, themes and paging. To run these groups on their own,
 use a dedicated project and clean up that same project afterwards.
 
 ```sh
 docker compose -p buzzui-rounds -f deploy/e2e/compose.yml build
-docker compose -p buzzui-rounds -f deploy/e2e/compose.yml run --rm playwright npm test -- tests/rounds.spec.ts tests/round-editor.spec.ts
+docker compose -p buzzui-rounds -f deploy/e2e/compose.yml run --rm playwright npm test -- tests/rounds.spec.ts tests/round-editor.spec.ts tests/jeopardy.spec.ts
 docker compose -p buzzui-rounds -f deploy/e2e/compose.yml down
 ```
 

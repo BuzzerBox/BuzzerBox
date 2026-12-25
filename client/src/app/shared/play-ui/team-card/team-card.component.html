@@ -35,6 +35,9 @@
       @if (getQuestionPoints() !== 1) {
         <button mat-flat-button class="points-button question" (click)="addQuestionPoints()" [title]="'play.team.addQuestionPoints' | transloco">+{{getQuestionPoints()}}</button>
       }
+      @if (canDeductTile && getQuestionPoints() !== 1) {
+        <button mat-flat-button class="points-button remove-tile" (click)="deductTile()">−{{getQuestionPoints()}}</button>
+      }
       <!--    TODO: take care of this later-->
       <!--    <button mat-button (click)="markTeamInvert()">{{isMarked ? "Unm" : "M"}}arkiere Team</button>-->
     </mat-card-actions>

@@ -156,5 +156,5 @@ test('[CE0039] archives retain pools and JSON reports missing reserve media', as
   await uploadQuiz(master, 'JSON ' + name, file);
   await expect(master.locator('.import .warning')).toContainText('photo.png');
   await expect(master.locator('.import .warning')).toContainText('slides/1.jpg');
-  await expect((await versions(master, 'JSON ' + name)).locator('.split-button button')).toBeDisabled();
+  await expect((await versions(master, 'JSON ' + name)).locator('.split-button button')).toBeEnabled();
 });

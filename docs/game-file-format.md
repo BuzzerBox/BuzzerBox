@@ -137,7 +137,9 @@ five values from 100 to 500. The following example is a smaller valid draft.
 Categories have distinct non-empty names. Every positive integer value appears once. Array order sets
 the layout and each pair of IDs must have exactly one tile. IDs across rounds, categories, levels, tiles
 and questions must be unique within the definition. Empty pools and unfinished pool questions are
-allowed. A version containing any Jeopardy round stays unavailable for play, even with a complete board.
+allowed in drafts. Play requires a complete question in every cell and no invalid pool entries.
+Open questions need a solution. Choice questions need two to four nonempty choices including
+at least one correct answer. The level determines scoring for all candidates in that cell.
 Saving such a draft leaves earlier playable versions selectable. Further edits can update the same draft.
 
 ## State: `IGameInstanceState`
@@ -201,13 +203,32 @@ Saving such a draft leaves earlier playable versions selectable. Further edits c
 - `teams[].color` is the case color of the team's wireless buzzer, if it has one.
 - `phase` is `welcome` before the first round, `question` while playing or `intermission` before
   a later round. Only the question phase accepts buzzes. `currentRoundId` selects the round.
-- `roundProgress` follows the round order. Earlier rounds are complete at their last question.
+- `roundProgress` follows the round order. Earlier rounds are complete at their last classic question or after every tile is used.
   The current question ID is null before a round starts. Future rounds have no selected question.
   `navigationRevision` advances on accepted navigation so delayed commands cannot affect a later visit.
   The UI derives the local index and welcome flag on load.
 - `gameState.lockedOutTeamIds` lists the teams excluded for this question. Older saves have none.
   Remap their IDs like the marked teams when continuing. The server assigns a fresh `lockoutRevision`
   on setup.
+
+### Board state in format 5
+
+A game with a board stores a boolean `oneTryPerTile` under `gameState`. Each board entry in
+`roundProgress` contains the round ID, completion flag and these fields.
+
+| Field | Meaning |
+| --- | --- |
+| `drawByTile` | Map from every tile ID to one question ID from that exact pool, including future rounds. |
+| `usedTileIds` | Distinct spent tiles, including the closed tile while its result is visible. |
+| `activeTileId` and `currentQuestionId` | Null on the board, otherwise the chosen tile and its drawn question. |
+| `stage` | `board`, `reading`, `open`, `buzzed` or `closed`. |
+| `attempt` | Counter incremented for each accepted buzz. |
+| `pickingTeamId` and `winnerId` | Current picker and optional winner of the displayed tile. |
+| `solutionRevealed` | Whether the host disclosed the answer after closing the tile. |
+| `boardPage` | Zero-based page of up to six categories and five rows. Pages run across, then down. |
+
+An invalid mapping or inconsistent active tile makes the state invalid. Loading never draws
+replacement questions. Classic states need none of the new fields.
 
 ## Screen designs
 

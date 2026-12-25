@@ -329,5 +329,8 @@ Karma runs the Jasmine specs in Chrome.
 | [CU0319](CU0319.md) | Reordering and undoing a deletion restore the original question ID and media. |
 | [CU0320](CU0320.md) | A failed save preserves an unfinished pool for a second attempt. |
 | [CU0321](CU0321.md) | The master waits for confirmed round changes and ignores delayed acknowledgements. |
-| [CU0322](CU0322.md) | Direct navigation to a mixed version blocks preparation before registration. |
+| [CU0322](CU0322.md) | Direct navigation to a mixed draft with an empty tile blocks preparation before registration. |
 | [CU0323](CU0323.md) | The copy dialog checks classic question requirements before transferring by ID. |
+| [CU0324](CU0324.md) | Master selection stays local until a single tile ID is confirmed. |
+| [CU0325](CU0325.md) | Moving to another page discards the previous local selection. |
+| [CU0326](CU0326.md) | The audience board leaves used cells empty and hides host controls. |

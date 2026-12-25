@@ -47,3 +47,12 @@ Playwright runs the client and server together with virtual buzzers.
 | [CE0037](CE0037.md) | The version selector keeps an unplayed classic version available beside a mixed draft. |
 | [CE0038](CE0038.md) | A previously saved classic game can resume beside a newer Jeopardy draft. |
 | [CE0039](CE0039.md) | Transferring a board preserves pools and reports missing image and slideshow paths. |
+| [CE0040](CE0040.md) | A confirmed tile awards its full value and passes selection to the winning team. |
+| [CE0041](CE0041.md) | A saved game retains its draw, lockouts, pending grade and optional solution across reloads. |
+| [CE0042](CE0042.md) | When both teams are excluded the host can unlock them and close without a winner. |
+| [CE0043](CE0043.md) | A repeat attempt can earn one full award for a complete multiple-choice answer. |
+| [CE0044](CE0044.md) | Transitions through a board preserve points and restore classic deductions. |
+| [CE0045](CE0045.md) | Large boards share the same page across both axes and a screen reload. |
+| [CE0046](CE0046.md) | Manual score corrections on the last tile reach the final podium. |
+| [CE0047](CE0047.md) | The media check reports all missing files in a pool before the draw. |
+| [CE0048](CE0048.md) | An image question follows host visibility controls while the board displays a custom logo. |

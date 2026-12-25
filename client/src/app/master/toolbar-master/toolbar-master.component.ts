@@ -111,7 +111,7 @@ export class ToolbarMasterComponent implements OnInit, OnDestroy {
    * While a question is shown, i.e. not before the first one (the welcome) and not after the game
    */
   public hasQuestionProgress(): boolean {
-    return !this.isGameOver() && !this.game.isWelcome() && this.game.getGameStateData()?.phase !== 'intermission' && !!this.game.getCurrentQuestion();
+    return !this.game.board && !this.isGameOver() && !this.game.isWelcome() && this.game.getGameStateData()?.phase !== 'intermission' && !!this.game.getCurrentQuestion();
   }
 
   public getCurrentQuestionNumber(): number {

@@ -5,7 +5,7 @@ export interface IDataForScreenPacket extends IGamePacket {
     packetType: EPacketTypes.DATA_FOR_SCREEN;
     teams: ITeam[];
     questions?: IQuestion[];
-    rounds?: import('./IRound').IClassicRound[];
+    rounds?: import('./IRound').IRound[];
     gameState: IGameState;
     // A screen can join while the game is waiting for its master. Older servers omit this.
     masterConnected?: boolean;

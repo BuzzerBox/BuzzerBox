@@ -33,6 +33,56 @@
               }
             </section>
           } @else {
+          @if (game.board && !isWelcome()) {
+            @let board = game.board;
+            @if (board.stage === 'board') {
+              <app-board [isMaster]="isMaster" [round]="boardRound" [progress]="board"></app-board>
+              @if (isMaster && board.usedTileIds.length === boardRound.tiles.length) {
+                <mat-card-actions class="master-actions welcome-actions">
+                  @if (game.nextRound; as next) {
+                    <button mat-flat-button color="primary" (click)="advanceRound(next.name)">{{'rounds.next' | transloco}}</button>
+                  } @else {
+                    <button mat-flat-button color="primary" (click)="endGame()">{{'common.endGame' | transloco}}</button>
+                  }
+                </mat-card-actions>
+              }
+            } @else {
+              <div class="tile-status" role="status" [class.ready]="board.stage === 'open' && !game.getGameStateData().setBuzzerLock">
+                <strong>{{tileLabel}}</strong>
+                @if (board.stage === 'closed') {
+                  {{board.winnerId ? ('board.winner' | transloco: {team: game.findTeam(board.winnerId)?.name}) : ('board.none' | transloco)}}
+                } @else if (board.stage === 'buzzed') {
+                  {{'play.lock.buzzed' | transloco: {team: game.findTeam(game.getGameStateData().markedTeamIds[0])?.name} }}
+                } @else {
+                  {{(game.getGameStateData().setBuzzerLock ? 'board.locked' : 'board.ready') | transloco}}
+                }
+              </div>
+              <app-question-pane [question]="currentQuestion" [isMaster]="isMaster"></app-question-pane>
+              @if (board.solutionRevealed) {
+                <div class="tile-solution">{{'rounds.solution' | transloco}} · {{solution}}</div>
+              }
+              @if (isMaster) {
+                <mat-card-actions class="master-actions tile-actions">
+                  @if (lockedCount) {
+                    <button mat-stroked-button (click)="unlockAll()">{{'play.team.unlockAll' | transloco}}</button>
+                  }
+                  @if (board.stage === 'closed') {
+                    @if (!board.solutionRevealed) {
+                      <button mat-stroked-button (click)="game.boardCommand({packetType: packet.SHOW_SOLUTION})">{{'board.reveal' | transloco}}</button>
+                    }
+                    <button mat-flat-button color="primary" (click)="game.boardCommand({packetType: packet.RETURN_TO_BOARD})">{{'board.back' | transloco}}</button>
+                  } @else if (board.stage === 'buzzed') {
+                    <app-buzzer-lock></app-buzzer-lock>
+                  } @else {
+                    <button mat-stroked-button (click)="game.boardCommand({packetType: packet.CLOSE_TILE})">{{'board.close' | transloco}}</button>
+                    @if (board.stage === 'reading') {
+                      <button mat-flat-button color="primary" (click)="game.boardCommand({packetType: packet.OPEN_BUZZERS})">{{'board.release' | transloco}}</button>
+                    }
+                  }
+                </mat-card-actions>
+              }
+            }
+          } @else {
           @if (game.rounds?.length > 1) { <div class="round-label">{{game.activeRound?.name}}</div> }
           <app-question-pane [question]="currentQuestion" [isMaster]="isMaster" [welcome]="isWelcome()"></app-question-pane>
           @if (isMaster && isWelcome()) {
@@ -65,6 +115,7 @@
               }
               }
             </mat-card-actions>
+          }
           }
           }
         </mat-card>

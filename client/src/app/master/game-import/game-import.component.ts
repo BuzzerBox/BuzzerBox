@@ -1,7 +1,7 @@
 import {t} from '../../i18n/i18n';
 import {Component, EventEmitter, Input, OnDestroy, Output} from '@angular/core';
 import {Subscription} from 'rxjs';
-import {Rounds, IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
+import {boardProgress, Rounds, IGameBundle, IGameImportResult, IStorageLocation, StorageApiHelper} from '../../../../../shared/shared';
 import {StorageService} from '../../services/storage.service';
 import {GameFileHelper} from '../../helper/game-file.helper';
 import {FormatHelper} from '../../helper/format.helper';
@@ -22,9 +22,15 @@ export class GameImportComponent implements OnDestroy {
   @Output() imported = new EventEmitter<IGameImportResult>();
 
   public bundle: IGameBundle = null;
-  get questionCount(): number { return Rounds.assigned(this.bundle.game.rounds).length; }
+  get questionCount(): number { return Rounds.count(this.bundle.game.rounds); }
+  get poolCount(): number { return Rounds.poolCount(this.bundle.game.rounds); }
   get reserveCount(): number { return Rounds.reserveCount(this.bundle.game.rounds); }
   get startBlock(): string | undefined { return Rounds.startBlock(this.bundle.game.rounds); }
+  get boardState() {
+    const p = boardProgress(this.bundle.state?.gameState);
+    const round = this.bundle.game.rounds.find(r => r.id === p?.roundId);
+    return p && round?.mode === 'jeopardy' ? {count: p.usedTileIds.length, total: round.tiles.length} : undefined;
+  }
   get roundName(): string | undefined {
     return this.bundle.game.rounds.find(r => r.id === this.bundle.state?.gameState?.currentRoundId)?.name;
   }

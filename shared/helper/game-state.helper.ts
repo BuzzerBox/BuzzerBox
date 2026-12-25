@@ -35,7 +35,8 @@ export class GameStateHelper {
             }
         }
         gameState.scoring = ScoringHelper.complete(setup.scoring ?? gameState.scoring);
-        gameState.lockedOutTeamIds = gameState.scoring.lockAfterWrongAnswer && Array.isArray(gameState.lockedOutTeamIds)
+        const board = gameState.roundProgress?.find(r => r.roundId === gameState.currentRoundId)?.mode === 'jeopardy';
+        gameState.lockedOutTeamIds = (board ? gameState.oneTryPerTile : gameState.scoring.lockAfterWrongAnswer) && Array.isArray(gameState.lockedOutTeamIds)
             ? [...new Set(gameState.lockedOutTeamIds)] : [];
         if (setup.isNewState && setup.currentGameState == null) {
             gameState.welcome = true;

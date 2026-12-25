@@ -98,7 +98,8 @@ export class GameListComponent implements OnChanges {
       return t('games.summary.unsaved');
     }
     const latest = game.versions[0];
-    return (latest.startBlock ? t('rounds.' + latest.startBlock) + ' · ' : '') + tn('games.summary', game.states.length, {version: latest.version, questions: tn('games.questionCount', latest.questionCount)});
+    return (latest.startBlock ? t('rounds.' + latest.startBlock) + ' · ' : '') + tn('games.summary', game.states.length, {version: latest.version, questions: tn('games.questionCount', latest.questionCount)})
+      + (latest.poolCount ? ' · ' + t('board.poolCount', {count: latest.poolCount}) : '');
   }
 
   public getVersionDetails(version: IGameVersionInfo): string {
@@ -116,6 +117,9 @@ export class GameListComponent implements OnChanges {
   public getStateDetails(game: IGameInfo, state: IGameStateInfo): string {
     if (state.invalid) { return t('rounds.invalid'); }
     if (state.intermission) { return state.roundName + ' · ' + t('rounds.pause'); }
+    if (state.usedTiles != null) {
+      return (state.roundName ? state.roundName + ' · ' : '') + t('board.used', {count: state.usedTiles, total: state.roundQuestions});
+    }
     const questionCount = state.roundQuestions ?? this.getQuestionCount(game, state.gameVersion);
     const date = FormatHelper.formatDateTime(state.updatedAt);
     return state.finished ? t('games.state.finished', {date})

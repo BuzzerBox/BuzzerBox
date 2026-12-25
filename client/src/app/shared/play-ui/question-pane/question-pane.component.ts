@@ -6,7 +6,7 @@ import {
   EGradeResults,
   EMediaStates,
   EQuestionAnswerStates,
-  GameStateHelper,
+  GameStateHelper, Rounds,
   MediaHelper,
   IAnswer,
   IAnswerSetStatePacket,
@@ -160,7 +160,10 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
     return this.game.getGameStateData()?.gameName;
   }
 
+  get isBoard(): boolean { return !!this.game.board; }
+
   public getTotalQuestionNumber(): number {
+    if (this.welcome && this.game.rounds?.length) { return Rounds.count(this.game.rounds); }
     return this.game.getQuestions().length;
   }
 
@@ -374,7 +377,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
 
   public onClickAnswer(answer, button: HTMLButtonElement): void {
     // answers hidden on the screens can be seen but not used by the master (a tap on their outline asks to reveal them)
-    if (!this.isMaster || !this.showAnswers || this.activatedAnswers.includes(answer) || this.correctAnswersThatAreLeft === 0) {
+    if (this.isBoard || !this.isMaster || !this.showAnswers || this.activatedAnswers.includes(answer) || this.correctAnswersThatAreLeft === 0) {
       return;
     }
 
@@ -436,7 +439,7 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   public isActivated(answer: IAnswer): boolean {
-    return this.activatedAnswers.includes(answer);
+    return this.isBoard ? this.game.board.solutionRevealed && answer.isCorrect : this.activatedAnswers.includes(answer);
   }
 
   public logInAnswer(answer: IAnswer, setInService: boolean = true): void {
@@ -545,10 +548,12 @@ export class QuestionPaneComponent implements OnInit, OnChanges, OnDestroy {
         teamName: team.name,
         questionText: this.getQuestionText(),
         points: GameService.getQuestionPoints(this.question),
-        answers: this.getGradeAnswerOptions(),
+        answers: this.isBoard ? [] : this.getGradeAnswerOptions(),
+        solution: this.isBoard ? (this.question.show
+          ? this.question.answers.filter(a => a.isCorrect).map(a => a.text).join(' · ') : this.question.solution) : undefined,
         answersHiddenOnScreens: !this.showAnswers,
         scoring: this.game.getScoring(),
-        isMultiAnswer: GameStateHelper.isMultiAnswerQuestion(this.question),
+        isMultiAnswer: !this.isBoard && GameStateHelper.isMultiAnswerQuestion(this.question),
         correctAnswersLeft: this.correctAnswersThatAreLeft
       }
     });

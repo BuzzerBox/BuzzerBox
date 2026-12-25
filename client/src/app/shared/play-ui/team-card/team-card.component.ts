@@ -122,6 +122,12 @@ export class TeamCardComponent implements OnInit, DoCheck, OnDestroy {
     return GameService.getQuestionPoints(this.game.getCurrentQuestion());
   }
 
+  get canDeductTile(): boolean { return !!this.game.board?.activeTileId; }
+
+  public deductTile(): void {
+    this.game.addPoints(this.team, -this.getQuestionPoints());
+  }
+
   public addQuestionPoints(): void {
     this.game.addPoints(this.team, this.getQuestionPoints());
   }

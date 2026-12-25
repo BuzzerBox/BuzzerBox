@@ -9,6 +9,7 @@ import {IAnswer} from './IAnswer';
 export interface IGradeAnswerPacket extends IGamePacket {
     packetType: EPacketTypes.GRADE_ANSWER;
     teamId: string;
+    attempt?: number;
     result: EGradeResults;
     /**
      * Whether the screens show the answer options, so a correct answer lights up there
